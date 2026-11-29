@@ -19,7 +19,7 @@ The **3Dconnexion** menu has two entries:
 | **3Dconnexion keys…** | Opens the dialog described below |
 | **Reload add-on** | Loads a newly installed version without restarting Alibre (used after `install.cmd` while Alibre is open) |
 
-![Dialog overview](dialog.png)
+<img src="dialog.png" width="560" alt="Dialog overview">
 
 > **You never have to make macros in the 3Dconnexion settings yourself.**
 > When you choose a function for a key and click **Save to devices**, the add-on creates everything 3DxWare needs on its own: a **macro** with the function's keyboard shortcut, a **button action** with its name and icon, and the **key assignment** on your SpaceMouse Enterprise or Keyboard Pro. It does this for every context (Part, Assembly, Sketch, Drawing) and swaps them automatically when you change window in Alibre. You will see these entries in the 3Dconnexion app as macros and actions whose names start with **KOCH_** – leave them alone; the add-on keeps them up to date and removes them again when you uninstall.
@@ -49,9 +49,12 @@ Each context has its own layout. The tab you choose decides which layout you are
 
 The add-on shows a button for each 3Dconnexion device that 3DxWare knows about. If it can't tell, it shows both. **Radial menu** is always there, because it works on every SpaceMouse. **Each device has its own layout for each context**, so you get 4 × 3 = 12 layouts in total.
 
+
+<img src="keyboard-pro.png" width="420" alt="Keyboard Pro keys">
+
 #### The radial menu (every SpaceMouse, also the Compact)
 
-![Radial menu tab](radial-menu.png)
+<img src="radial-menu.png" width="420" alt="Radial menu tab">
 
 A radial menu is a ring of 8 functions that pops up around the mouse pointer. It is the way to get more than two commands out of a **SpaceMouse Compact** (idea: HaroldL), but it works on every model.
 

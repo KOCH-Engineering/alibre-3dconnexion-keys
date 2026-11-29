@@ -12,9 +12,12 @@ With this Alibre Design add-on you choose what the **12 LCD keys of a 3Dconnexio
 
 Alibre Design has no native 3Dconnexion integration for these keys, so the add-on adds one.
 
-![3Dconnexion keys dialog](docs/dialog.png)
+<p align="center"><img src="docs/dialog.png" width="560" alt="3Dconnexion keys dialog – SpaceMouse Enterprise LCD keys"></p>
 
-![Radial menu for any SpaceMouse](docs/radial-menu.png)
+<table align="center"><tr>
+<td align="center"><img src="docs/keyboard-pro.png" width="380" alt="Keyboard Pro keys"><br><sub>Keyboard Pro – 12 macro keys</sub></td>
+<td align="center"><img src="docs/radial-menu.png" width="380" alt="Radial menu for any SpaceMouse"><br><sub>Radial menu – any SpaceMouse, also the Compact</sub></td>
+</tr></table>
 
 ## Features
 
