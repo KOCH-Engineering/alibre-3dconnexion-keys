@@ -237,10 +237,10 @@ Namespace KochSpaceMouse
             sb.AppendLine("Start-Sleep -Seconds 2")
             sb.AppendLine("try {")
             sb.AppendLine("  $p = Start-Process -FilePath " & q(exe) & " -ArgumentList '/S' -Verb RunAs -Wait -PassThru")
-            sb.AppendLine("  if ($p.ExitCode -eq 0) { [System.Windows.Forms.MessageBox]::Show(" & q(Product & " was updated to " & rel.Version.ToString(3) & ".") & ", " & q(title) & ") | Out-Null }")
-            sb.AppendLine("  else { [System.Windows.Forms.MessageBox]::Show(" & q("The update did not finish (code ") & " + $p.ExitCode + " & q("). You can run the installer yourself:" & vbCrLf & exe) & ", " & q(title) & ") | Out-Null }")
+            sb.AppendLine("  if ($p.ExitCode -eq 0) { [System.Windows.Forms.MessageBox]::Show(" & q("KOCH Engineering – " & Product & " (add-on for Alibre Design) was updated to " & rel.Version.ToString(3) & "." & vbCrLf & vbCrLf & "It is ready the next time you start Alibre Design.") & ", " & q(title) & ") | Out-Null }")
+            sb.AppendLine("  else { [System.Windows.Forms.MessageBox]::Show(" & q("KOCH Engineering – " & Product & ": the update did not finish (code ") & " + $p.ExitCode + " & q("). You can run the installer yourself:" & vbCrLf & exe) & ", " & q(title) & ") | Out-Null }")
             sb.AppendLine("} catch {")
-            sb.AppendLine("  [System.Windows.Forms.MessageBox]::Show(" & q("The update was not installed. You can run the installer yourself:" & vbCrLf & exe) & ", " & q(title) & ") | Out-Null")
+            sb.AppendLine("  [System.Windows.Forms.MessageBox]::Show(" & q("KOCH Engineering – " & Product & ": the update was not installed. You can run the installer yourself:" & vbCrLf & exe) & ", " & q(title) & ") | Out-Null")
             sb.AppendLine("}")
             IO.File.WriteAllText(ps1, sb.ToString(), New UTF8Encoding(True))
             Dim psi As New ProcessStartInfo("powershell.exe",
