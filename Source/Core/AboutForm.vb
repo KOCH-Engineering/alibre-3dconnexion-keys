@@ -40,7 +40,14 @@ Namespace KochSpaceMouse
                                            .Location = New Point(0, y), .Size = New Size(ClientSize.Width, 18)}
             AddHandler upd.LinkClicked, Sub() Updater.CheckNow(Me)
             Controls.Add(upd)
-            y = upd.Bottom + 14
+            y = upd.Bottom
+            ' the daily check can be switched off here at any time
+            Dim auto As New CheckBox With {.Text = "Check automatically once a day", .Font = New Font("Segoe UI", 8.0F),
+                                           .ForeColor = Color.Gray, .AutoSize = True, .Checked = Updater.AutoCheck}
+            auto.Location = New Point((ClientSize.Width - auto.PreferredSize.Width) \ 2, y)
+            AddHandler auto.CheckedChanged, Sub() Updater.AutoCheck = auto.Checked
+            Controls.Add(auto)
+            y = auto.Bottom + 12
             y = CenteredLink("KOCH Engineering", New Font("Segoe UI", 11.0F, FontStyle.Bold), LinkedIn, y)
             y = CenteredLink("Henrik J. Koch", New Font("Segoe UI", 10.0F), LinkedIn, y)
             y = Centered("Denmark", New Font("Segoe UI", 10.0F), Color.DimGray, y)

@@ -107,7 +107,7 @@ Once a day the add-on asks GitHub for the latest release of this repository (`ap
 - **Nothing about you is sent.** The check is an ordinary anonymous HTTPS request to GitHub – no data about you, your PC, your files or Alibre. KOCH Engineering runs no server and receives nothing.
 - **Nothing is installed without you.** You click **Update**, and Windows asks for permission when the installer runs (after you close Alibre Design).
 - **The download is checked** against the SHA-256 checksum GitHub publishes for the release, and checked again just before it runs.
-- **You can switch it off** with *Check for updates automatically* in the update window.
+- **You can switch it off** at any time: **About → Check automatically once a day** (also in the update window).
 
 ## Build from source (developers)
 
