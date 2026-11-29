@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 – 2026-11-29
+- **Automatic updates**: once a day the add-on checks GitHub for a newer release. A window shows what's new; **Update** downloads the installer, checks its SHA-256 and installs it silently when you close Alibre Design (Windows asks for permission once). **Later**, **Skip this version**, and *Check for updates automatically* can be switched off. **About → Check for updates** checks at once.
+- The installer can run silently (`/S`), used by the update.
+
 ## 0.8.3 – 2026-11-29
 - Radial menu preview: the slot number sits near the MENU circle and the icon further out, both on the slot's centre line (the number of a filled slot could look like it belonged to the slot next to it).
 

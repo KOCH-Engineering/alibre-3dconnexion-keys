@@ -12,7 +12,7 @@ Unicode true
 !include "LogicLib.nsh"
 
 !define APPNAME   "KOCH 3Dconnexion Keys (Alibre add-on)"
-!define VERSION   "0.8.3"
+!define VERSION   "0.9.0"
 !define PUBLISHER "KOCH Engineering"
 !define ADDONID   "{C79D2D04-31E5-4887-83CC-6B2F46C2E768}"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\KochSpaceMouse"
@@ -57,6 +57,15 @@ VIAddVersionKey "Comments" "Developed by ${PUBLISHER} (Henrik J. Koch, Denmark)"
   Pop $0
   Pop $1
   ${If} $0 == 0
+    ${If} ${Silent}
+      ; silent update: wait up to a minute for Alibre to finish closing
+      IntOp $R9 $R9 + 1
+      ${If} $R9 < 30
+        Sleep 2000
+        Goto check_again
+      ${EndIf}
+      Abort
+    ${EndIf}
     MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Alibre Design is running. Close Alibre Design and click Retry." IDRETRY check_again
     Abort
   ${EndIf}
@@ -66,7 +75,7 @@ Function .onInit
   SetShellVarContext all
   StrCpy $INSTDIR "$APPDATA\Alibre AddOns\KochSpaceMouse"
   ${IfNot} ${RunningX64}
-    MessageBox MB_ICONSTOP "Alibre Design requires 64-bit Windows."
+    MessageBox MB_ICONSTOP "Alibre Design requires 64-bit Windows." /SD IDOK
     Abort
   ${EndIf}
   SetRegView 64
@@ -82,12 +91,12 @@ Function .onInit
   done:
   FindClose $R1
   ${If} $R0 == 0
-    MessageBox MB_YESNO|MB_ICONQUESTION "No Alibre Design installation was found on this computer. Install anyway?" IDYES +2
+    MessageBox MB_YESNO|MB_ICONQUESTION "No Alibre Design installation was found on this computer. Install anyway?" /SD IDYES IDYES +2
     Abort
   ${EndIf}
   ; 3DxWare installed?
   ${IfNot} ${FileExists} "$PROGRAMFILES64\3Dconnexion\3DxWare\*.*"
-    MessageBox MB_YESNO|MB_ICONQUESTION "3Dconnexion 3DxWare was not found. The add-on needs 3DxWare 10 to talk to your SpaceMouse / Keyboard Pro.$\r$\n$\r$\nInstall anyway?" IDYES +2
+    MessageBox MB_YESNO|MB_ICONQUESTION "3Dconnexion 3DxWare was not found. The add-on needs 3DxWare 10 to talk to your SpaceMouse / Keyboard Pro.$\r$\n$\r$\nInstall anyway?" /SD IDYES IDYES +2
     Abort
   ${EndIf}
 FunctionEnd

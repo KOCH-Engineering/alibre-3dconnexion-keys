@@ -45,6 +45,10 @@ Namespace KochSpaceMouse
             _timer = New Timer With {.Interval = 500}
             AddHandler _timer.Tick, AddressOf OnTick
             _timer.Start()
+            Try
+                Updater.Start("3Dconnexion Keys", "alibre-3dconnexion-keys", "KOCH-3Dconnexion-Keys-Setup-", Version, log, 50000)
+            Catch
+            End Try
         End Sub
 
         Private _designTicks As Integer
