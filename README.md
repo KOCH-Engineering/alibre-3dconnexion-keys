@@ -1,6 +1,6 @@
 ![banner](docs/banner.png)
 
-# KOCH 3Dconnexion Keys – SpaceMouse & Keyboard Pro keys for Alibre Design
+# KOCH 3Dconnexion Keys – keys and radial menu for every 3Dconnexion SpaceMouse in Alibre Design
 
 [![Latest release](https://img.shields.io/github/v/release/KOCH-Engineering/alibre-3dconnexion-keys?label=latest&color=f7931e)](https://github.com/KOCH-Engineering/alibre-3dconnexion-keys/releases/latest) [![Downloads](https://img.shields.io/github/downloads/KOCH-Engineering/alibre-3dconnexion-keys/total?label=downloads&color=185fa5)](https://github.com/KOCH-Engineering/alibre-3dconnexion-keys/releases) ![License: MIT](https://img.shields.io/badge/license-MIT-555)
 
@@ -8,7 +8,7 @@
 
 💬 **Questions, ideas or bugs?** Join the discussion in the [Alibre forum](https://www.alibre.com/forum/index.php?threads/three-free-add-ons-for-alibre-design-%E2%80%93-export-parts-send-to-prusaslicer-3dconnexion-keys.27260/) or open a GitHub issue.
 
-With this Alibre Design add-on you choose what the **12 LCD keys of a 3Dconnexion SpaceMouse Enterprise** and the **12 macro keys of a 3Dconnexion Keyboard Pro** do. Each key gets a name and an icon, the way SOLIDWORKS users already have it. Part, Assembly, Sketch and Drawing each get their own layout, and the keys **switch automatically** when you move between them in Alibre.
+With this Alibre Design add-on you choose what the **12 LCD keys of a 3Dconnexion SpaceMouse Enterprise**, the **12 macro keys of a 3Dconnexion Keyboard Pro** and a **radial menu on the MENU button of any SpaceMouse** (also the two-button SpaceMouse Compact) do. Each key and slot gets a name and an icon, the way SOLIDWORKS users already have it. Part, Assembly, Sketch and Drawing each get their own layout, and everything **switches automatically** when you move between them in Alibre. **Any Alibre ribbon command** works – no keyboard shortcut needed.
 
 Alibre Design has no native 3Dconnexion integration for these keys, so the add-on adds one.
 
