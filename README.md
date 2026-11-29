@@ -14,6 +14,8 @@ Alibre Design has no native 3Dconnexion integration for these keys, so the add-o
 
 ![3Dconnexion keys dialog](docs/dialog.png)
 
+![Radial menu for any SpaceMouse](docs/radial-menu.png)
+
 ## Features
 
 - **12 LCD keys** on the SpaceMouse Enterprise, each with a name and an icon on the display.

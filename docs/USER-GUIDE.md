@@ -51,6 +51,8 @@ The add-on shows a button for each 3Dconnexion device that 3DxWare knows about. 
 
 #### The radial menu (every SpaceMouse, also the Compact)
 
+![Radial menu tab](radial-menu.png)
+
 A radial menu is a ring of 8 functions that pops up around the mouse pointer. It is the way to get more than two commands out of a **SpaceMouse Compact** (idea: HaroldL), but it works on every model.
 
 1. Press the **MENU** button: the left button on the Compact, the MENU key on the Pro and Enterprise.
