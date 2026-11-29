@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.1 – 2026-11-29
+- **Fix: radial menu on the SpaceMouse Compact** (and Wireless). Their left button is looked up as `V3DK_MENU_1`, where 3DxWare's own "Common Tools" menu is bound, so the Alibre menu did not appear. The add-on now binds both `V3DK_MENU` and `V3DK_MENU_1`. Thanks to HaroldL for testing.
+
 ## 0.8.0 – 2026-11-28
 Release of the 0.7.x work:
 - **Radial menu for every SpaceMouse**, also the two-button SpaceMouse Compact (idea: HaroldL): 8 functions around the pointer on the MENU button, one menu per Part, Assembly, Sketch and Drawing.

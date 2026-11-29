@@ -171,7 +171,9 @@ Namespace KochSpaceMouse
         '                                (left button on the SpaceMouse Compact, MENU key on Pro/Enterprise)
 
         Public Const StandardMouseId As String = "ID_Standard_3D_Mouse"
-        Public Const MenuInput As String = "V3DK_MENU"
+        ' The MENU button: V3DK_MENU on Pro/Enterprise; the SpaceMouse Compact's (and Wireless') left button is
+        ' looked up as V3DK_MENU_1 first (3DxWare binds its "Common Tools" radial menu there), so bind both
+        Public Shared ReadOnly MenuInputs As String() = {"V3DK_MENU", "V3DK_MENU_1"}
         Private Const RadialMenuId As String = "KOCH_MenuRM_Alibre"
         Private Const RadialActionId As String = "KOCH_RadialMenu_Alibre"
 
@@ -183,7 +185,7 @@ Namespace KochSpaceMouse
                 menus.Elements("Menu").Where(Function(m) IdOf(m).StartsWith(Prefix)).ToList().ForEach(Sub(m) m.Remove())
             End If
             Dim bank = GetBank(root, StandardMouseId)
-            bank.Elements("Button").Where(Function(b) InputOf(b) = MenuInput AndAlso OutputOf(b).StartsWith(Prefix)).ToList().ForEach(Sub(b) b.Remove())
+            bank.Elements("Button").Where(Function(b) MenuInputs.Contains(InputOf(b)) AndAlso OutputOf(b).StartsWith(Prefix)).ToList().ForEach(Sub(b) b.Remove())
 
             If radial Is Nothing OrElse radial.All(Function(f) f Is Nothing) Then
                 ' nothing chosen: leave the MENU button to 3DxWare
@@ -229,10 +231,12 @@ Namespace KochSpaceMouse
                 New XElement("MenuID", RadialMenuId)))
 
             ' MENU button -> our menu (a button the user mapped there himself is replaced; 3DxWare's default comes back when the menu is emptied)
-            bank.Elements("Button").Where(Function(b) InputOf(b) = MenuInput).ToList().ForEach(Sub(b) b.Remove())
-            bank.Add(New XElement("Button",
-                New XElement("Input", New XElement("ActionID", MenuInput)),
-                New XElement("Output", New XElement("ActionID", RadialActionId))))
+            bank.Elements("Button").Where(Function(b) MenuInputs.Contains(InputOf(b))).ToList().ForEach(Sub(b) b.Remove())
+            For Each menuIn In MenuInputs
+                bank.Add(New XElement("Button",
+                    New XElement("Input", New XElement("ActionID", menuIn)),
+                    New XElement("Output", New XElement("ActionID", RadialActionId))))
+            Next
         End Sub
 
         Private Shared Function OutputOf(button As XElement) As String
