@@ -32,6 +32,7 @@ Namespace KochSpaceMouse
         Public Shared Property Repo As String = ""               ' "alibre-send-to-slicer"
         Public Shared Property InstallerPrefix As String = ""    ' "KOCH-Send-to-Slicer-Setup-"
         Public Shared Property Current As String = "0.0.0"
+        Public Shared Property IconFile As String = ""           ' the add-on's .ico, shown in the update window
         Private Shared _log As Action(Of String) = Sub(s As String)
                                                    End Sub
         Private Shared _invoker As Control
@@ -51,7 +52,8 @@ Namespace KochSpaceMouse
 
         ''' <summary>Called by the plug-in at start: checks once a day, after a delay, when an Alibre window is active.</summary>
         Public Shared Sub Start(product As String, repo As String, installerPrefix As String, current As String,
-                                log As Action(Of String), delayMs As Integer)
+                                log As Action(Of String), delayMs As Integer, Optional iconFile As String = "")
+            Updater.IconFile = iconFile
             Updater.Product = product
             Updater.Repo = repo
             Updater.InstallerPrefix = installerPrefix
@@ -338,24 +340,38 @@ Namespace KochSpaceMouse
 
         Public Sub New(rel As Updater.Release)
             _rel = rel
-            Text = Updater.Product & " – update"
+            Text = "KOCH Engineering – " & Updater.Product & " update"
             FormBorderStyle = FormBorderStyle.FixedDialog
             MaximizeBox = False : MinimizeBox = False : ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
             Font = New Font("Segoe UI", 9.0F)
             BackColor = Color.White
-            ClientSize = New Size(500, 360)
+            ClientSize = New Size(500, 380)
 
+            ' the add-on's icon, name and who it is from
+            Dim tx = 18
+            Try
+                If Updater.IconFile <> "" AndAlso File.Exists(Updater.IconFile) Then
+                    Using i As New Icon(Updater.IconFile, 48, 48)
+                        Controls.Add(New PictureBox With {.Image = i.ToBitmap(), .SizeMode = PictureBoxSizeMode.Zoom,
+                                                          .Size = New Size(48, 48), .Location = New Point(18, 14)})
+                    End Using
+                    tx = 76
+                End If
+            Catch
+            End Try
             Controls.Add(New Label With {.Text = Updater.Product & " " & rel.Version.ToString(3) & " is available",
-                                         .Font = New Font("Segoe UI", 13.0F, FontStyle.Bold), .AutoSize = True, .Location = New Point(18, 16)})
+                                         .Font = New Font("Segoe UI", 13.0F, FontStyle.Bold), .AutoSize = True, .Location = New Point(tx, 12)})
+            Controls.Add(New Label With {.Text = "KOCH Engineering · add-on for Alibre Design", .ForeColor = Color.FromArgb(&H18, &H5F, &HA5),
+                                         .AutoSize = True, .Location = New Point(tx + 2, 40)})
             Controls.Add(New Label With {.Text = "You have version " & Updater.Current & ". What's new:", .ForeColor = Color.DimGray,
-                                         .AutoSize = True, .Location = New Point(20, 50)})
+                                         .AutoSize = True, .Location = New Point(20, 72)})
             Dim notes As New TextBox With {.Multiline = True, .ReadOnly = True, .ScrollBars = ScrollBars.Vertical,
                                            .BackColor = Color.FromArgb(&HF6, &HF7, &HF9), .BorderStyle = BorderStyle.FixedSingle,
-                                           .Location = New Point(20, 72), .Size = New Size(460, 170),
+                                           .Location = New Point(20, 94), .Size = New Size(460, 168), .TabStop = False,
                                            .Text = Updater.PlainNotes(rel.Notes)}
             Controls.Add(notes)
-            Dim page As New LinkLabel With {.Text = "Release page on GitHub", .AutoSize = True, .Location = New Point(18, 248),
+            Dim page As New LinkLabel With {.Text = "Release page on GitHub", .AutoSize = True, .Location = New Point(18, 268),
                                             .LinkBehavior = LinkBehavior.HoverUnderline}
             AddHandler page.LinkClicked, Sub()
                                              Try
@@ -364,22 +380,22 @@ Namespace KochSpaceMouse
                                              End Try
                                          End Sub
             Controls.Add(page)
-            _auto = New CheckBox With {.Text = "Check for updates automatically", .AutoSize = True, .Location = New Point(300, 247),
+            _auto = New CheckBox With {.Text = "Check for updates automatically", .AutoSize = True, .Location = New Point(300, 267),
                                        .Checked = Updater.AutoCheck}
             AddHandler _auto.CheckedChanged, Sub() Updater.AutoCheck = _auto.Checked
             Controls.Add(_auto)
-            _status = New Label With {.AutoSize = False, .Location = New Point(20, 274), .Size = New Size(460, 34), .ForeColor = Color.FromArgb(&H18, &H5F, &HA5),
+            _status = New Label With {.AutoSize = False, .Location = New Point(20, 294), .Size = New Size(460, 34), .ForeColor = Color.FromArgb(&H18, &H5F, &HA5),
                                       .Text = "The update is installed when you close Alibre Design. Windows asks for permission once."}
             Controls.Add(_status)
 
-            _update = New Button With {.Text = "Update", .Size = New Size(150, 32), .Location = New Point(20, 314),
+            _update = New Button With {.Text = "Update", .Size = New Size(150, 32), .Location = New Point(20, 334),
                                        .FlatStyle = FlatStyle.Flat, .BackColor = Color.FromArgb(&H19, &H19, &H19), .ForeColor = Color.White}
             _update.FlatAppearance.BorderSize = 0
             AddHandler _update.Click, AddressOf OnUpdate
-            _later = New Button With {.Text = "Later", .Size = New Size(100, 32), .Location = New Point(260, 314), .FlatStyle = FlatStyle.Flat}
+            _later = New Button With {.Text = "Later", .Size = New Size(100, 32), .Location = New Point(260, 334), .FlatStyle = FlatStyle.Flat}
             _later.FlatAppearance.BorderColor = Color.Silver
             AddHandler _later.Click, Sub() Close()
-            _skip = New Button With {.Text = "Skip this version", .Size = New Size(120, 32), .Location = New Point(366, 314), .FlatStyle = FlatStyle.Flat}
+            _skip = New Button With {.Text = "Skip this version", .Size = New Size(120, 32), .Location = New Point(366, 334), .FlatStyle = FlatStyle.Flat}
             _skip.FlatAppearance.BorderColor = Color.Silver
             AddHandler _skip.Click, Sub()
                                         Updater.Skip(_rel.Version)
@@ -388,6 +404,7 @@ Namespace KochSpaceMouse
             Controls.AddRange({_update, _later, _skip})
             AcceptButton = _update
             CancelButton = _later
+            ActiveControl = _update      ' not the notes box (its text would show selected)
             If rel.AssetUrl = "" Then
                 _update.Enabled = False
                 _status.Text = "This release has no installer attached - see the release page."
@@ -397,6 +414,7 @@ Namespace KochSpaceMouse
         Private Sub OnUpdate(sender As Object, e As EventArgs)
             _update.Enabled = False : _skip.Enabled = False
             _update.Text = "Downloading…"
+            _update.BackColor = Color.FromArgb(&H55, &H55, &H55)
             _status.Text = "Downloading " & _rel.AssetName & " …"
             Dim th As New Thread(Sub()
                                      Dim err As String
@@ -421,7 +439,15 @@ Namespace KochSpaceMouse
                 _update.Enabled = True
                 Return
             End If
-            _update.Text = "Ready"
+            ' a clear "done" state instead of a greyed-out black button
+            _update.Text = "✓  Ready"
+            _update.BackColor = Color.FromArgb(&HE3, &HF4, &HE6)
+            _update.ForeColor = Color.FromArgb(&H1E, &H6B, &H2E)
+            _update.FlatAppearance.BorderSize = 1
+            _update.FlatAppearance.BorderColor = Color.FromArgb(&H8C, &HC9, &H97)
+            _update.Enabled = True
+            RemoveHandler _update.Click, AddressOf OnUpdate
+            AddHandler _update.Click, Sub() Close()
             _status.Text = "Downloaded and checked. " & Updater.Product & " " & _rel.Version.ToString(3) &
                            " is installed when you close Alibre Design – Windows asks for permission once."
             _later.Text = "Close"

@@ -46,7 +46,7 @@ Namespace KochSpaceMouse
             AddHandler _timer.Tick, AddressOf OnTick
             _timer.Start()
             Try
-                Updater.Start("3Dconnexion Keys", "alibre-3dconnexion-keys", "KOCH-3Dconnexion-Keys-Setup-", Version, log, 50000)
+                Updater.Start("3Dconnexion Keys", "alibre-3dconnexion-keys", "KOCH-3Dconnexion-Keys-Setup-", Version, log, 50000, IO.Path.Combine(installFolder, "SpaceMouse.ico"))
             Catch
             End Try
         End Sub
