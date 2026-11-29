@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.3 – 2026-11-29
+- Radial menu preview: the slot number sits near the MENU circle and the icon further out, both on the slot's centre line (the number of a filled slot could look like it belonged to the slot next to it).
+
 ## 0.8.2 – 2026-11-29
 - Radial menu with **8 or 4 slots** – choose next to the device switch. 4 slots are bigger and easier to choose by tilting the cap (slot 1 at the top, then right, bottom, left). Slots 5–8 are kept when you switch to 4.
 

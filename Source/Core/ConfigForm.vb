@@ -839,18 +839,19 @@ Namespace KochSpaceMouse
                     For i = 0 To Slots - 1
                         Dim rad = SlotAngle(i) * Math.PI / 180
                         Dim cos = CSng(Math.Cos(rad)), sin = CSng(Math.Sin(rad))
-                        Dim rm = (ro + ri) / 2
-                        Dim mx = c.X + rm * cos, my = c.Y + rm * sin
                         Dim f = _owner.Settings.Find(layout(i))
                         Const isz = 26
-                        If f Is Nothing Then
-                            TextRenderer.DrawText(g, CStr(i + 1), numFont, New Rectangle(CInt(mx - 15), CInt(my - 9), 30, 18), Red,
-                                                  TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
-                        Else
+                        ' slot number near the MENU circle, icon further out - both on the slot's centre line
+                        Dim rn = ri + 11
+                        Dim nx = c.X + rn * cos, ny = c.Y + rn * sin
+                        TextRenderer.DrawText(g, CStr(i + 1), numFont, New Rectangle(CInt(nx - 12), CInt(ny - 9), 24, 18), Red,
+                                              TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
+                        If f IsNot Nothing Then
+                            Dim ri2 = ro - isz / 2.0F - 6
+                            Dim ix = c.X + ri2 * cos, iy = c.Y + ri2 * sin
                             Using icon = _owner.IconFor(f, isz)
-                                g.DrawImage(icon, CInt(mx - isz / 2), CInt(my - isz / 2))
+                                g.DrawImage(icon, CInt(ix - isz / 2), CInt(iy - isz / 2))
                             End Using
-                            g.DrawString(CStr(i + 1), numFont, redBrush, mx - isz / 2.0F - 10, my - isz / 2.0F - 6)
                         End If
                         ' name outside the circle, pointing away from the centre
                         Dim name = If(f Is Nothing, "empty", f.Name)
