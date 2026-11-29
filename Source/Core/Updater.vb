@@ -227,6 +227,16 @@ Namespace KochSpaceMouse
                 exe = Directory.GetFiles(outDir, "*.exe", SearchOption.AllDirectories).FirstOrDefault()
                 If exe Is Nothing Then Return "The downloaded zip contains no installer."
             End If
+            ' Windows shows the file name in its permission prompt (the installer is not code-signed),
+            ' so give it a name that says who it is from
+            Try
+                Dim named = Path.Combine(dir, "KOCH Engineering - " & Product & " update " & rel.Version.ToString(3) & ".exe")
+                If Not String.Equals(named, exe, StringComparison.OrdinalIgnoreCase) Then
+                    IO.File.Copy(exe, named, True)
+                    exe = named
+                End If
+            Catch
+            End Try
             ' a small script waits for Alibre to close, runs the installer silently and says how it went
             Dim ps1 = Path.Combine(dir, "install-when-alibre-closes.ps1")
             Dim q = Function(s As String) "'" & s.Replace("'", "''") & "'"
