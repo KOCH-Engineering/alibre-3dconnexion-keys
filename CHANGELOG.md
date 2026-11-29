@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Update: the installer is checked once more just before it runs. README: *Updates and privacy*.
+
 ## 0.9.0 – 2026-11-29
 - **Automatic updates**: once a day the add-on checks GitHub for a newer release. A window shows what's new; **Update** downloads the installer, checks its SHA-256 and installs it silently when you close Alibre Design (Windows asks for permission once). **Later**, **Skip this version**, and *Check for updates automatically* can be switched off. **About → Check for updates** checks at once.
 - The installer can run silently (`/S`), used by the update.

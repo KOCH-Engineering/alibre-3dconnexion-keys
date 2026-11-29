@@ -100,6 +100,15 @@ Alibre Design ──(AlibreX API: active window type)──► KOCH 3Dconnexion 
 - **Profile:** only entries whose IDs start with `KOCH_` are added or removed. Everything else in your 3DxWare profile is left as it is.
 - **Command list:** the add-on walks Alibre's DevExpress ribbons through reflection and reads each button's caption, tag, super-tip (for the shortcut) and SVG icon.
 
+## Updates and privacy
+
+Once a day the add-on asks GitHub for the latest release of this repository (`api.github.com/repos/KOCH-Engineering/…/releases/latest`). If there is a newer version, a window shows what's new and offers **Update**, **Later** or **Skip this version**. **About → Check for updates** checks at once.
+
+- **Nothing about you is sent.** The check is an ordinary anonymous HTTPS request to GitHub – no data about you, your PC, your files or Alibre. KOCH Engineering runs no server and receives nothing.
+- **Nothing is installed without you.** You click **Update**, and Windows asks for permission when the installer runs (after you close Alibre Design).
+- **The download is checked** against the SHA-256 checksum GitHub publishes for the release, and checked again just before it runs.
+- **You can switch it off** with *Check for updates automatically* in the update window.
+
 ## Build from source (developers)
 
 ```

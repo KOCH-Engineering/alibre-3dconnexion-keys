@@ -237,6 +237,11 @@ Namespace KochSpaceMouse
                 End If
             Catch
             End Try
+            ' the hash of the exact file that will run - checked again just before it starts
+            Dim runHash As String
+            Using sha2 = SHA256.Create(), fs2 = IO.File.OpenRead(exe)
+                runHash = BitConverter.ToString(sha2.ComputeHash(fs2)).Replace("-", "")
+            End Using
             ' a small script waits for Alibre to close, runs the installer silently and says how it went
             Dim ps1 = Path.Combine(dir, "install-when-alibre-closes.ps1")
             Dim q = Function(s As String) "'" & s.Replace("'", "''") & "'"
@@ -245,6 +250,10 @@ Namespace KochSpaceMouse
             sb.AppendLine("Add-Type -AssemblyName System.Windows.Forms")
             sb.AppendLine("try { Wait-Process -Id " & Process.GetCurrentProcess().Id & " -ErrorAction SilentlyContinue } catch {}")
             sb.AppendLine("Start-Sleep -Seconds 2")
+            sb.AppendLine("if ((Get-FileHash -Algorithm SHA256 -LiteralPath " & q(exe) & ").Hash -ne " & q(runHash) & ") {")
+            sb.AppendLine("  [System.Windows.Forms.MessageBox]::Show(" & q("KOCH Engineering – " & Product & ": the downloaded installer was changed after it was checked, so it was not run.") & ", " & q(title) & ") | Out-Null")
+            sb.AppendLine("  exit 1")
+            sb.AppendLine("}")
             sb.AppendLine("try {")
             sb.AppendLine("  $p = Start-Process -FilePath " & q(exe) & " -ArgumentList '/S' -Verb RunAs -Wait -PassThru")
             sb.AppendLine("  if ($p.ExitCode -eq 0) { [System.Windows.Forms.MessageBox]::Show(" & q("KOCH Engineering – " & Product & " (add-on for Alibre Design) was updated to " & rel.Version.ToString(3) & "." & vbCrLf & vbCrLf & "It is ready the next time you start Alibre Design.") & ", " & q(title) & ") | Out-Null }")
