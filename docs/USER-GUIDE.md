@@ -58,7 +58,9 @@ A radial menu is a ring of 8 functions that pops up around the mouse pointer. It
 3. Click a slot with the mouse, or tilt the SpaceMouse cap towards it.
 4. The command runs and the ring closes.
 
-Like the keys, the ring has its own 8 functions for Part, Assembly, Sketch and Drawing, and it follows the active Alibre window. If you leave all 8 slots *(empty)*, the MENU button keeps 3DxWare's own menu.
+Choose **8 slots** or **4 slots** with the small switch that appears next to *Radial menu*. Four slots are bigger and easier to choose by tilting the cap (slot 1 at the top, then right, bottom, left); the functions in slots 5–8 are kept if you switch back to 8.
+
+Like the keys, the ring has its own functions for Part, Assembly, Sketch and Drawing, and it follows the active Alibre window. If you leave all 8 slots *(empty)*, the MENU button keeps 3DxWare's own menu.
 
 ### 2.3 Key preview
 

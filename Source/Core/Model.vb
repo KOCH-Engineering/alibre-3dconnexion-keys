@@ -59,6 +59,8 @@ Namespace KochSpaceMouse
         ''' <summary>Context -> 12 function ids ("" = 3DxWare default for that key).</summary>
         Public Property Layouts As New Dictionary(Of String, String())
         Public Property AutoSwitch As Boolean = True
+        ' Radial menu with 8 slots (default) or 4 bigger ones (easier to hit by tilting the cap)
+        Public Property RadialSize As Integer = 8
 
         Public Shared ReadOnly Property Folder As String
             Get
@@ -145,7 +147,8 @@ Namespace KochSpaceMouse
         Public Function ToXml() As XDocument
             Dim root As New XElement("SpaceMouse",
                 New XAttribute("version", "1"),
-                New XElement("AutoSwitch", AutoSwitch))
+                New XElement("AutoSwitch", AutoSwitch),
+                New XElement("RadialSize", RadialSize))
             Dim fx As New XElement("Functions")
             For Each f In Functions
                 fx.Add(New XElement("Function",
@@ -175,6 +178,8 @@ Namespace KochSpaceMouse
             Dim root = doc.Root
             Dim a = root.Element("AutoSwitch")
             If a IsNot Nothing Then s.AutoSwitch = (a.Value.Trim().ToLowerInvariant() = "true")
+            Dim rs = root.Element("RadialSize")
+            If rs IsNot Nothing AndAlso rs.Value.Trim() = "4" Then s.RadialSize = 4
             Dim fx = root.Element("Functions")
             If fx IsNot Nothing Then
                 For Each e In fx.Elements("Function")

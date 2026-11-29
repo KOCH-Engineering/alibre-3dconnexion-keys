@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.2 – 2026-11-29
+- Radial menu with **8 or 4 slots** – choose next to the device switch. 4 slots are bigger and easier to choose by tilting the cap (slot 1 at the top, then right, bottom, left). Slots 5–8 are kept when you switch to 4.
+
 ## 0.8.1 – 2026-11-29
 - **Fix: radial menu on the SpaceMouse Compact** (and Wireless). Their left button is looked up as `V3DK_MENU_1`, where 3DxWare's own "Common Tools" menu is bound, so the Alibre menu did not appear. The add-on now binds both `V3DK_MENU` and `V3DK_MENU_1`. Thanks to HaroldL for testing.
 

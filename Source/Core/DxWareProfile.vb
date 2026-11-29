@@ -211,7 +211,7 @@ Namespace KochSpaceMouse
                 New XElement("ID", RadialMenuId),
                 New XElement("Name", menuName.Trim()),
                 New XElement("GesturesEnabled", "true"),
-                New XElement("Style", "EightButton"))
+                New XElement("Style", If(radial.Length <= 4, "FourButton", "EightButton")))
             For i = 0 To Math.Min(radial.Length, Contexts.RadialSlots) - 1
                 Dim f = radial(i)
                 If f Is Nothing Then Continue For

@@ -113,11 +113,11 @@ Namespace KochSpaceMouse
                 Dim rmIds = _settings.Layout(ctx & Contexts.RadialSuffix)
                 Dim fs(Contexts.KeyCount - 1) As KeyFunction
                 Dim kb(Contexts.KeyCount - 1) As KeyFunction
-                Dim rm(Contexts.RadialSlots - 1) As KeyFunction
+                Dim rm(_settings.RadialSize - 1) As KeyFunction
                 For i = 0 To Contexts.KeyCount - 1
                     fs(i) = Effective(_settings.Find(ids(i)))
                     kb(i) = Effective(_settings.Find(kbIds(i)))
-                    If i < Contexts.RadialSlots Then rm(i) = Effective(_settings.Find(rmIds(i)))
+                    If i < rm.Length Then rm(i) = Effective(_settings.Find(rmIds(i)))
                 Next
                 Dim file = DxWareProfile.Write(fs, kb, rm, ctx, AddressOf Icons.LcdPng)
                 _applied = ctx

@@ -22,6 +22,7 @@ Namespace KochSpaceMouse
 
         Private ReadOnly _tabs As New List(Of ContextTab)
         Private ReadOnly _devices As New List(Of Button)
+        Private ReadOnly _sizes As New List(Of Button)
         Private ReadOnly _lcd As LcdPreview
         Private ReadOnly _combos(Contexts.KeyCount - 1) As FunctionPicker
         Private ReadOnly _rows(Contexts.KeyCount - 1) As Panel
@@ -133,6 +134,17 @@ Namespace KochSpaceMouse
                 _devices.Add(b)
                 Controls.Add(b)
                 dx += 149     ' borders overlap: one segmented control
+            Next
+            ' radial menu only: 8 slots or 4 bigger ones
+            For Each n In {8, 4}
+                Dim b As New Button With {.Text = n & " slots", .FlatStyle = FlatStyle.Flat, .Size = New Size(64, 24),
+                                          .Location = New Point(If(n = 8, 560, 623), 93), .Tag = n, .Font = New Font("Segoe UI", 8.5F),
+                                          .Cursor = Cursors.Hand, .TabStop = False, .Visible = False}
+                b.FlatAppearance.BorderColor = Color.Silver
+                AddHandler b.Click, AddressOf OnRadialSize
+                devTip.SetToolTip(b, If(n = 8, "8 slots: more functions", "4 slots: bigger targets, easier to choose by tilting the cap"))
+                _sizes.Add(b)
+                Controls.Add(b)
             Next
             StyleSelectors()
 
@@ -264,7 +276,7 @@ Namespace KochSpaceMouse
             Dim usedOn = -1
             If f IsNot Nothing AndAlso inList Then
                 Dim l = CurrentLayout
-                For k = 0 To l.Length - 1
+                For k = 0 To SlotCount - 1
                     If k <> keyIx AndAlso l(k) = f.Id Then
                         usedOn = k
                         Exit For
@@ -370,9 +382,18 @@ Namespace KochSpaceMouse
         ''' <summary>12 keys, or 8 slots for the radial menu.</summary>
         Friend ReadOnly Property SlotCount As Integer
             Get
-                Return If(RadialMode, Contexts.RadialSlots, Contexts.KeyCount)
+                Return If(RadialMode, _settings.RadialSize, Contexts.KeyCount)
             End Get
         End Property
+
+        Private Sub OnRadialSize(sender As Object, e As EventArgs)
+            Dim n = CInt(CType(sender, Control).Tag)
+            If n = _settings.RadialSize Then Return
+            _settings.RadialSize = n
+            If _selected >= n Then _selected = 0
+            StyleSelectors()
+            LoadContext()
+        End Sub
 
         Private Sub OnDevice(sender As Object, e As EventArgs)
             Dim d = CInt(CType(sender, Control).Tag)
@@ -387,6 +408,13 @@ Namespace KochSpaceMouse
         Private Sub StyleSelectors()
             For Each t In _tabs
                 t.Selected = (CStr(t.Tag) = _context)
+            Next
+            For Each b In _sizes
+                Dim sel = (CInt(b.Tag) = _settings.RadialSize)
+                b.Visible = RadialMode
+                b.BackColor = If(sel, AccentBg, Color.White)
+                b.ForeColor = If(sel, Accent, Color.FromArgb(&H55, &H55, &H55))
+                b.FlatAppearance.BorderColor = If(sel, Accent, Color.Silver)
             Next
             For Each b In _devices
                 Dim sel = (CInt(b.Tag) = _device)
@@ -749,8 +777,20 @@ Namespace KochSpaceMouse
                 End Get
             End Property
 
+            Private ReadOnly Property Slots As Integer
+                Get
+                    Return _owner.SlotCount
+                End Get
+            End Property
+
+            Private ReadOnly Property SlotStep As Single
+                Get
+                    Return 360.0F / Slots
+                End Get
+            End Property
+
             Private Function SlotAngle(i As Integer) As Single
-                Return -90.0F + i * 45.0F           ' degrees, GDI+ (0 = right, clockwise)
+                Return -90.0F + i * SlotStep          ' degrees, GDI+ (0 = right, clockwise)
             End Function
 
             Private Function SlotAt(p As Point) As Integer
@@ -758,9 +798,10 @@ Namespace KochSpaceMouse
                 Dim dx = p.X - c.X, dy = p.Y - c.Y
                 Dim r = Math.Sqrt(dx * dx + dy * dy)
                 If r < Outer * 0.3 OrElse r > Outer + 22 Then Return -1
-                Dim a = Math.Atan2(dy, dx) * 180 / Math.PI + 90 + 22.5   ' 0 at the top, clockwise
+                Dim a = Math.Atan2(dy, dx) * 180 / Math.PI + 90 + SlotStep / 2   ' 0 at the top, clockwise
                 If a < 0 Then a += 360
-                Return CInt(Math.Floor(a / 45)) Mod 8
+                If a >= 360 Then a -= 360
+                Return CInt(Math.Floor(a / SlotStep)) Mod Slots
             End Function
 
             Private Sub PaintRadial(g As Graphics)
@@ -774,12 +815,12 @@ Namespace KochSpaceMouse
                       selBrush As New SolidBrush(Color.FromArgb(&HC8, &HDF, &HF5)),
                       selPen As New Pen(Accent, 2)
                     g.FillEllipse(Brushes.White, c.X - ro, c.Y - ro, 2 * ro, 2 * ro)
-                    For i = 0 To Contexts.RadialSlots - 1
-                        Dim a0 = SlotAngle(i) - 22.5F
+                    For i = 0 To Slots - 1
+                        Dim a0 = SlotAngle(i) - SlotStep / 2
                         If i = _owner.SelectedKey Then
                             Using path As New GraphicsPath()
-                                path.AddArc(c.X - ro, c.Y - ro, 2 * ro, 2 * ro, a0, 45)
-                                path.AddArc(c.X - ri, c.Y - ri, 2 * ri, 2 * ri, a0 + 45, -45)
+                                path.AddArc(c.X - ro, c.Y - ro, 2 * ro, 2 * ro, a0, SlotStep)
+                                path.AddArc(c.X - ri, c.Y - ri, 2 * ri, 2 * ri, a0 + SlotStep, -SlotStep)
                                 path.CloseFigure()
                                 g.FillPath(selBrush, path)
                                 g.DrawPath(selPen, path)
@@ -795,7 +836,7 @@ Namespace KochSpaceMouse
                     TextRenderer.DrawText(g, "MENU", numFont, New Rectangle(CInt(c.X - ri), CInt(c.Y - 8), CInt(2 * ri), 16), Color.Gray,
                                           TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
 
-                    For i = 0 To Contexts.RadialSlots - 1
+                    For i = 0 To Slots - 1
                         Dim rad = SlotAngle(i) * Math.PI / 180
                         Dim cos = CSng(Math.Cos(rad)), sin = CSng(Math.Sin(rad))
                         Dim rm = (ro + ri) / 2
