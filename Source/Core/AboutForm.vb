@@ -34,7 +34,13 @@ Namespace KochSpaceMouse
             End Try
 
             y = Centered("3Dconnexion Keys", New Font("Segoe UI", 12.0F, FontStyle.Bold), Color.Black, y) + 2
-            y = Centered("for Alibre Design · version " & Plugin.Version, Font, Color.Gray, y) + 16
+            y = Centered("for Alibre Design · version " & Plugin.Version, Font, Color.Gray, y)
+            Dim upd As New LinkLabel With {.Text = "Check for updates", .Font = New Font("Segoe UI", 8.25F), .AutoSize = False,
+                                           .LinkBehavior = LinkBehavior.HoverUnderline, .TextAlign = ContentAlignment.MiddleCenter,
+                                           .Location = New Point(0, y), .Size = New Size(ClientSize.Width, 18)}
+            AddHandler upd.LinkClicked, Sub() Updater.CheckNow(Me)
+            Controls.Add(upd)
+            y = upd.Bottom + 14
             y = CenteredLink("KOCH Engineering", New Font("Segoe UI", 11.0F, FontStyle.Bold), LinkedIn, y)
             y = CenteredLink("Henrik J. Koch", New Font("Segoe UI", 10.0F), LinkedIn, y)
             y = Centered("Denmark", New Font("Segoe UI", 10.0F), Color.DimGray, y)
@@ -42,12 +48,6 @@ Namespace KochSpaceMouse
             y = CenteredLink("Source code and user guide on GitHub", Font, GitHub, y)
             y = Centered("Built with Claude (Anthropic)", New Font("Segoe UI", 8.0F, FontStyle.Italic), Color.Gray, y + 4)
             y = CenteredLink("Find it useful?  ☕ Buy me a coffee", New Font("Segoe UI", 8.25F), "https://buymeacoffee.com/henrikkoch", y + 6)
-            Dim upd As New LinkLabel With {.Text = "Check for updates", .Font = New Font("Segoe UI", 8.25F), .AutoSize = False,
-                                           .LinkBehavior = LinkBehavior.HoverUnderline, .TextAlign = ContentAlignment.MiddleCenter,
-                                           .Location = New Point(0, y + 2), .Size = New Size(ClientSize.Width, 18)}
-            AddHandler upd.LinkClicked, Sub() Updater.CheckNow(Me)
-            Controls.Add(upd)
-            y = upd.Bottom
 
             Dim ok As New Button With {.Text = "Close", .Size = New Size(84, 28), .DialogResult = DialogResult.OK}
             ok.Location = New Point((ClientSize.Width - ok.Width) \ 2, y + 12)
