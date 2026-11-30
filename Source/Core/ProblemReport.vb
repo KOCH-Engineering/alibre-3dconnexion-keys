@@ -112,6 +112,7 @@ Namespace KochSpaceMouse
                 opened = True
             Catch
             End Try
+            Hide()                         ' only the result window is left on the screen
             ShowWhere(zipPath, opened)
             DialogResult = DialogResult.OK
             Close()
@@ -131,18 +132,21 @@ Namespace KochSpaceMouse
                                       .Font = New Font("Segoe UI", 9.0F), .ClientSize = New Size(520, 216)}
                 f.Controls.Add(New Label With {.Text = "Your report is ready", .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
                                                .Location = New Point(18, 14), .AutoSize = True})
+                ' whether an e-mail really opened can't be known (mailto may go to a browser that does nothing) - so
+                ' always show the address too
                 f.Controls.Add(New Label With {
-                    .Text = If(mailOpened,
-                               "Attach this file to the e-mail that has opened, and send it:",
-                               "No e-mail program opened. Please send this file to " & MailTo & " (the address is copied to the clipboard):"),
+                    .Text = "Please send this file to " & MailTo & "." & vbCrLf &
+                            If(mailOpened, "Your e-mail program should have opened a message for it – if not, write to the address yourself.",
+                                           "No e-mail program opened – write to the address yourself (it is copied to the clipboard)."),
                     .Location = New Point(20, 48), .Size = New Size(480, 36)})
                 f.Controls.Add(New TextBox With {.Text = zipPath, .ReadOnly = True, .Location = New Point(20, 88), .Width = 480, .BackColor = Color.White})
-                f.Controls.Add(New Label With {.Text = "Tip: drag the file from the folder window into the e-mail.",
+                f.Controls.Add(New Label With {.Text = "Tip: drag the file from the folder window into the e-mail, or use Copy path in the e-mail's Attach dialog.",
                                                .ForeColor = Color.DimGray, .Location = New Point(20, 118), .AutoSize = True})
                 Dim showIt As New Button With {.Text = "Show in folder", .Size = New Size(120, 30), .Location = New Point(20, 166)}
                 AddHandler showIt.Click, Sub()
                                              Try
                                                  Process.Start("explorer.exe", "/select,""" & zipPath & """")
+                                                 f.TopMost = False       ' let the folder window come in front
                                              Catch
                                              End Try
                                          End Sub
@@ -153,10 +157,18 @@ Namespace KochSpaceMouse
                                              Catch
                                              End Try
                                          End Sub
+                Dim copyMail As New Button With {.Text = "Copy address", .Size = New Size(110, 30), .Location = New Point(256, 166)}
+                AddHandler copyMail.Click, Sub()
+                                               Try
+                                                   Clipboard.SetText(MailTo)
+                                               Catch
+                                               End Try
+                                           End Sub
+                f.Controls.Add(copyMail)
                 Dim ok As New Button With {.Text = "Done", .Size = New Size(100, 30), .Location = New Point(400, 166), .DialogResult = DialogResult.OK}
                 f.Controls.Add(showIt) : f.Controls.Add(copyIt) : f.Controls.Add(ok)
                 f.AcceptButton = ok : f.CancelButton = ok
-                f.ShowDialog(Me)
+                f.ShowDialog()
             End Using
         End Sub
 
