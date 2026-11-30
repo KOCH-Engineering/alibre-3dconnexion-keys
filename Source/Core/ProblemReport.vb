@@ -95,10 +95,6 @@ Namespace KochSpaceMouse
                 MessageBox.Show(Me, "The report could not be created: " & ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End Try
-            Try
-                Process.Start("explorer.exe", "/select,""" & zipPath & """")
-            Catch
-            End Try
             Dim subject = "[" & _product & " " & _version & "] Problem report"
             Dim note = _note.Text.Trim()
             If note.Length > 1200 Then note = note.Substring(0, 1200) & " ..."
@@ -144,11 +140,8 @@ Namespace KochSpaceMouse
                                                .ForeColor = Color.DimGray, .Location = New Point(20, 118), .AutoSize = True})
                 Dim showIt As New Button With {.Text = "Show in folder", .Size = New Size(120, 30), .Location = New Point(20, 166)}
                 AddHandler showIt.Click, Sub()
-                                             Try
-                                                 Process.Start("explorer.exe", "/select,""" & zipPath & """")
-                                                 f.TopMost = False       ' let the folder window come in front
-                                             Catch
-                                             End Try
+                                             f.TopMost = False           ' let the folder window come in front
+                                             ShowInFolder(zipPath)
                                          End Sub
                 Dim copyIt As New Button With {.Text = "Copy path", .Size = New Size(100, 30), .Location = New Point(148, 166)}
                 AddHandler copyIt.Click, Sub()
@@ -170,6 +163,40 @@ Namespace KochSpaceMouse
                 f.AcceptButton = ok : f.CancelButton = ok
                 f.ShowDialog()
             End Using
+        End Sub
+
+        <Runtime.InteropServices.DllImport("shell32.dll", CharSet:=Runtime.InteropServices.CharSet.Unicode)>
+        Private Shared Function ILCreateFromPath(path As String) As IntPtr
+        End Function
+        <Runtime.InteropServices.DllImport("shell32.dll")>
+        Private Shared Sub ILFree(pidl As IntPtr)
+        End Sub
+        <Runtime.InteropServices.DllImport("shell32.dll")>
+        Private Shared Function SHOpenFolderAndSelectItems(pidlFolder As IntPtr, cidl As UInteger, apidl As IntPtr, flags As UInteger) As Integer
+        End Function
+        <Runtime.InteropServices.DllImport("user32.dll")>
+        Private Shared Function AllowSetForegroundWindow(processId As Integer) As Boolean
+        End Function
+
+        ' Opens the folder with the file selected, in front: Explorer runs in another process, which Windows
+        ' otherwise may not let come to the front (it only flashed on the taskbar)
+        Private Shared Sub ShowInFolder(file As String)
+            Try
+                AllowSetForegroundWindow(-1)
+                Dim pidl = ILCreateFromPath(file)
+                If pidl <> IntPtr.Zero Then
+                    Try
+                        If SHOpenFolderAndSelectItems(pidl, 0, IntPtr.Zero, 0) = 0 Then Return
+                    Finally
+                        ILFree(pidl)
+                    End Try
+                End If
+            Catch
+            End Try
+            Try
+                Process.Start("explorer.exe", "/select,""" & file & """")
+            Catch
+            End Try
         End Sub
 
         Private Function Build() As String
