@@ -1,18 +1,31 @@
 # Changelog
 
-## Unreleased
-- An Alibre command with the same shortcut as a built-in function (Alibre's *Extrude Boss* = the built-in *Boss Extrude*, Ctrl+Alt+B) is listed once.
-- The settings window is no longer modal: Alibre can be used while it is open (go into a sketch, take screenshots …), it has its own taskbar button, and the *Alibre is in … mode* line follows Alibre live. Opening it again brings the open one forward.
-- Sketch mode is detected from Alibre's *2D Sketch* tab (shown only while a sketch is edited); the Trim/Extend check is the fallback.
-- **Running commands, fixed**: Alibre has many commands twice - a ribbon button (often inside a flyout, e.g. *Extrude Boss* under *Boss*) and a hidden menu item. Clicking the hidden one could do nothing (*Extrude Boss*) or fail (*Coradial Constraint*, *Wrap* …). Now a command with a shortcut is typed into the Alibre window, like you would; one without is clicked through its ribbon button, also inside flyouts. The log says which (*Typed* / *Ran*), and a failing command logs the full error.
-- **Report a problem…** (About window): write what happened; the add-on saves a zip with its log and settings on your Desktop and opens an e-mail to KOCH Engineering - you attach the zip and send it. Nothing is sent automatically. File names and your Windows user name are hidden in the report by default.
-- The dialog opens on the mode Alibre is in - Sketch too (it opened on Part) - and shows it: a green dot on that tab and *● Alibre is in Sketch mode*. The other tabs can still be picked.
-- **Fix: Sketch switched to Part** when Alibre was not the window in front - e.g. while 3Dconnexion's radial menu or this add-on's dialog was open - so Part functions could show while sketching (HaroldL). The layout now only changes while an Alibre design window is in front - not while one of Alibre's own dialogs is (e.g. *Edit Sketch*).
-- **Functions per mode, like the ribbon**: the add-on learns which Alibre commands can be clicked in each mode (Part, Assembly, Sketch, Drawing) and which ribbon tabs belong to it, by watching the ribbon while you work. The function list starts with the mode's own tab grouped as in Alibre (e.g. *2D Sketch › Sketch Figures*, *2D Sketch › Sketch Tools*), then *Your functions*. *Show all functions* adds the other tabs, menu commands and the functions that don't work in this mode (marked). Until a mode has been seen, the dialog says so and the list is a guess. A key already set keeps its function until you change or clear it.
-- Clear a key or radial slot (SpaceMouse, Keyboard Pro and radial menu): the ✕ next to a filled row, the Delete key, or *✕ Clear this key/slot* at the top of the function list
-- **Fix: mixed radial menus** (HaroldL): each context now has its own radial menu with its own ID (Part, Assembly, Sketch, Drawing), all kept in the 3DxWare profile; a context switch only moves the MENU binding. Re-using one ID mixed slots from the previous menu into the new one.
-- Log line when the ribbon has no sketch tools to detect sketch mode with.
+## 0.10.0 – 2026-11-30
+
+**Fixes for HaroldL's report – the keys follow Alibre reliably**
+- **Sketch no longer switches to Part** when another window comes to the front – 3Dconnexion's radial menu, one of Alibre's own dialogs (e.g. *Edit Sketch*), this add-on's window or another program. The layout only changes while an Alibre design window is in front.
+- **Sketch is detected from Alibre's *2D Sketch* tab**, shown only while a sketch is edited (the Trim/Extend check is the fallback).
+- **No more mixed radial menus:** each mode has its own radial menu in the 3DxWare profile; a mode change only moves the MENU button to it. Before, slots of the previous menu, or 3Dconnexion's own, could show up.
+
+**Commands run reliably**
+- Alibre has many commands twice: a ribbon button (often inside a flyout, e.g. *Extrude Boss* under *Boss*) and a hidden menu item. Clicking the hidden one could do nothing (*Extrude Boss*) or fail (*Coradial Constraint*, *Wrap*, *Activate ZX* …). Now a command with a shortcut is typed into the Alibre window, as you would; one without is clicked through its ribbon button, also inside flyouts.
+- A command that is the same as a built-in function (Alibre's *Extrude Boss* = *Boss Extrude*, Ctrl+Alt+B) is listed once.
+
+**Lists that fit the mode**
+- The add-on learns, by looking at Alibre's ribbon while you work, which tabs belong to each mode and which commands can be clicked there. The function list starts with the mode's own tab, grouped as in Alibre (in Sketch: *2D Sketch › Sketch Figures*, *Sketch Tools*, *Constraints* …), then *Your functions*. **Show all functions** adds the other tabs, menu commands and, marked, the functions that don't work in this mode.
+- Until a mode has been seen, its tab says *mode not seen yet – list is a guess*.
+
+**The window**
+- Opens on the mode Alibre is in – Sketch too – and shows it: a green dot on the tab and *● Alibre is in Sketch mode*, following Alibre live.
+- Not modal any more: keep working in Alibre while it is open (go into a sketch, take screenshots …). It has its own taskbar button.
+- **Clear a key or radial slot**: ✕ next to the row, the Delete key, or *✕ Clear this key / slot* at the top of the list.
+
+**Help us help you**
+- **About → Report a problem…**: write what happened; the add-on saves a zip with its log and settings on your Desktop and opens an e-mail to KOCH Engineering – you attach it and send it. Nothing is sent automatically; names of your files and your Windows user name are hidden by default. See *Something not working?* in the user guide.
+
+**Other**
 - Update: the installer is checked once more just before it runs. README: *Updates and privacy*.
+- User guide and README updated.
 
 ## 0.9.0 – 2026-11-29
 - **Automatic updates**: once a day the add-on checks GitHub for a newer release. A window shows what's new; **Update** downloads the installer, checks its SHA-256 and installs it silently when you close Alibre Design (Windows asks for permission once). **Later**, **Skip this version**, and *Check for updates automatically* can be switched off. **About → Check for updates** checks at once.
