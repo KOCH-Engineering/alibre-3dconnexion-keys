@@ -75,12 +75,12 @@ Namespace KochSpaceMouse
                     End Try
                 End If
             End If
-            If ctx <> "" Then _runner.Track(Form.ActiveForm)
             ' Only an Alibre window in front tells the mode. With another program in front - also 3Dconnexion's own
             ' radial menu window - or this add-on's dialog, keep the current layout: the sketch check can't see the
             ' ribbon then and would wrongly switch a sketch to Part.
             Dim front = Form.ActiveForm
             If ctx <> "" AndAlso (front Is Nothing OrElse front.GetType().Assembly Is GetType(Plugin).Assembly) Then Return
+            If ctx <> "" Then _runner.Track(front)       ' the Alibre window the keys act on (never this add-on's window)
             ' Alibre's own dialogs (e.g. 'EDIT SKETCH') have no ribbon: they say nothing about the mode - keep it
             If ctx <> "" AndAlso Not AlibreCommands.HasRibbon(front) Then Return
             ' a part window with the sketch tools enabled is a sketch (the loader's API check does not see it)
@@ -100,6 +100,7 @@ Namespace KochSpaceMouse
                     _log("Sketch tools " & If(sk.Value, "enabled -> Sketch", "disabled -> Part"))
                 End If
             End If
+            If ctx <> "" AndAlso ctx <> _current AndAlso _config IsNot Nothing AndAlso Not _config.IsDisposed Then _config.SetAlibreMode(ctx)
             If ctx <> "" Then _current = ctx
             LearnMode(ctx)
             If Not _settings.AutoSwitch Then Return
@@ -199,15 +200,35 @@ Namespace KochSpaceMouse
             Catch
             End Try
             If ctx <> "" AndAlso _current <> "" Then ctx = _current    ' open on the mode you are in - Sketch too
-            ' edit a copy, so Cancel really cancels
+            ' already open: bring it forward
+            If _config IsNot Nothing AndAlso Not _config.IsDisposed Then
+                If _config.WindowState = FormWindowState.Minimized Then _config.WindowState = FormWindowState.Normal
+                _config.Activate()
+                Return
+            End If
+            ' edit a copy, so Cancel really cancels. Not modal: Alibre can be used while it is open.
             Dim copy = Settings.FromXml(_settings.ToXml())
-            Using f As New ConfigForm(copy, ctx)
-                If f.ShowDialog(owner) <> DialogResult.OK Then Return
-            End Using
+            Dim f As New ConfigForm(copy, ctx)
+            Try
+                f.Icon = Drawing.Icon.ExtractAssociatedIcon(IO.Path.Combine(_installFolder, "SpaceMouse.ico"))
+            Catch
+            End Try
+            _config = f
+            AddHandler f.FormClosed, Sub()
+                                         _config = Nothing
+                                         If f.DialogResult = DialogResult.OK Then Saved(copy, owner)
+                                         f.Dispose()
+                                     End Sub
+            f.Show()
+        End Sub
+
+        Private _config As ConfigForm
+
+        Private Sub Saved(copy As Settings, owner As IWin32Window)
             _settings = copy
             _settings.Save()
             UpdateRunner()
-            Dim target = If(ctx = "", "Part", ctx)
+            Dim target = If(_current <> "", _current, "Part")
             Apply(target)
             MessageBox.Show(owner, "Saved. The keys now show the " & target & " layout." &
                             If(_settings.AutoSwitch, vbCrLf & "They will follow the active Alibre window.", ""),

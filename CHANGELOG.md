@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The settings window is no longer modal: Alibre can be used while it is open (go into a sketch, take screenshots …), it has its own taskbar button, and the *Alibre is in … mode* line follows Alibre live. Opening it again brings the open one forward.
 - Sketch mode is detected from Alibre's *2D Sketch* tab (shown only while a sketch is edited); the Trim/Extend check is the fallback.
 - Commands are clicked through their ribbon button, as when you click it (some, e.g. *Coradial Constraint*, failed when clicked without one). A failing command logs the full error.
 - **Report a problem…** (About window): write what happened; the add-on saves a zip with its log and settings on your Desktop and opens an e-mail to KOCH Engineering - you attach the zip and send it. Nothing is sent automatically. File names and your Windows user name are hidden in the report by default.

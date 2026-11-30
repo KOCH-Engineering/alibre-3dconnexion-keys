@@ -38,7 +38,9 @@ Namespace KochSpaceMouse
         Private Shared ReadOnly DefaultItem As String = "(3DxWare default)"
         Private Shared ReadOnly Red As Color = Color.FromArgb(&HC6, &H28, &H28)
         Private Shared ReadOnly Accent As Color = Color.FromArgb(&H18, &H5F, &HA5)
-        Private ReadOnly _alibreMode As String          ' the mode Alibre is in now ("" = no design window)
+        Private _alibreMode As String
+        Private ReadOnly _modeLabel As New Label With {.ForeColor = Color.FromArgb(&H2E, &H9E, &H4F), .Location = New Point(545, 57), .Size = New Size(195, 18), .TextAlign = ContentAlignment.MiddleRight}
+                ' the mode Alibre is in now ("" = no design window)
         Private Shared ReadOnly NowGreen As Color = Color.FromArgb(&H2E, &H9E, &H4F)
         Private Shared ReadOnly AccentBg As Color = Color.FromArgb(&HE6, &HF1, &HFB)
 
@@ -52,8 +54,9 @@ Namespace KochSpaceMouse
             FormBorderStyle = FormBorderStyle.FixedDialog
             MaximizeBox = False
             MinimizeBox = False
-            StartPosition = FormStartPosition.CenterParent
-            ShowInTaskbar = False
+            ' not modal: Alibre can be used (and screenshots taken) while this window is open; it has its own taskbar button
+            StartPosition = FormStartPosition.CenterScreen
+            ShowInTaskbar = True
             AutoScaleMode = AutoScaleMode.Dpi
             ClientSize = New Size(760, 676)
             BackColor = Color.White
@@ -119,10 +122,8 @@ Namespace KochSpaceMouse
                 x += 130
             Next
             Controls.Add(New Label With {.BackColor = Color.Gainsboro, .Location = New Point(20, 81), .Size = New Size(720, 1)})
-            If _alibreMode <> "" Then
-                Controls.Add(New Label With {.Text = "●  Alibre is in " & _alibreMode & " mode", .ForeColor = NowGreen,
-                                             .Location = New Point(545, 57), .Size = New Size(195, 18), .TextAlign = ContentAlignment.MiddleRight})
-            End If
+            Controls.Add(_modeLabel)
+            SetAlibreMode(_alibreMode)
 
             ' device: small segmented buttons (what the layout is written to)
             Dim hasMouse, hasKeyboard As Boolean
@@ -231,7 +232,10 @@ Namespace KochSpaceMouse
             AddHandler edit.Click, AddressOf OnEditFunctions
             AddHandler imp.Click, AddressOf OnImport
             AddHandler exp.Click, AddressOf OnExport
-            AddHandler cancel.Click, Sub() DialogResult = DialogResult.Cancel
+            AddHandler cancel.Click, Sub()
+                                         DialogResult = DialogResult.Cancel
+                                         Close()
+                                     End Sub
             AddHandler save.Click, AddressOf OnSave
             CancelButton = cancel
 
@@ -592,6 +596,17 @@ Namespace KochSpaceMouse
             Return result
         End Function
 
+        ''' <summary>Shows which mode Alibre is in (the window stays open while you work in Alibre).</summary>
+        Friend Sub SetAlibreMode(mode As String)
+            If Not Contexts.All.Contains(mode) Then mode = ""
+            _alibreMode = mode
+            _modeLabel.Text = If(mode = "", "", "●  Alibre is in " & mode & " mode")
+            For Each t In _tabs
+                t.IsAlibreMode = (CStr(t.Tag) = mode)
+                t.Invalidate()
+            Next
+        End Sub
+
         Private Sub UpdateIconButton(i As Integer)
             Dim btn = CType(_rows(i).Controls(4), Button)    ' 0 label, 1 number, 2 picker, 3 clear (✕), 4 icon
             Dim f = _settings.Find(CurrentLayout(i))
@@ -728,6 +743,7 @@ Namespace KochSpaceMouse
                 If r <> DialogResult.Yes Then Return
             End If
             DialogResult = DialogResult.OK
+            Close()
         End Sub
 
         ' ---------------------------------------------------------------- LCD preview
