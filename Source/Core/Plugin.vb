@@ -81,6 +81,8 @@ Namespace KochSpaceMouse
             ' ribbon then and would wrongly switch a sketch to Part.
             Dim front = Form.ActiveForm
             If ctx <> "" AndAlso (front Is Nothing OrElse front.GetType().Assembly Is GetType(Plugin).Assembly) Then Return
+            ' Alibre's own dialogs (e.g. 'EDIT SKETCH') have no ribbon: they say nothing about the mode - keep it
+            If ctx <> "" AndAlso Not AlibreCommands.HasRibbon(front) Then Return
             ' a part window with the sketch tools enabled is a sketch (the loader's API check does not see it)
             If ctx = "Part" AndAlso Form.ActiveForm IsNot Nothing Then
                 Dim sk As Boolean? = Nothing

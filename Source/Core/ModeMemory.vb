@@ -35,6 +35,10 @@ Namespace KochSpaceMouse
                 Next
             Catch
             End Try
+            ' a mode learned without its ribbon tabs was learned from a dialog - forget it
+            For Each m In _seen.Keys.Where(Function(k) Not _pages.ContainsKey(k)).ToList()
+                _seen.Remove(m)
+            Next
         End Sub
 
         Private Function AddName(mode As String, name As String) As Boolean
@@ -56,6 +60,7 @@ Namespace KochSpaceMouse
         ''' <summary>Adds what was clickable now; returns how many were new.</summary>
         Public Function Learn(mode As String, names As IEnumerable(Of String), pages As List(Of String)) As Integer
             EnsureLoaded()
+            If pages Is Nothing OrElse pages.Count = 0 Then Return 0      ' not a design window
             Dim added = 0
             Dim first = Not _seen.ContainsKey(mode)
             For Each n In names

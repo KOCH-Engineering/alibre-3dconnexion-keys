@@ -301,6 +301,26 @@ Namespace KochSpaceMouse
             Return result
         End Function
 
+        Private ReadOnly _hasRibbon As New Dictionary(Of Form, Boolean)
+
+        ''' <summary>Does this window have a ribbon (a design window), or is it a dialog? Remembered per window.</summary>
+        Public Function HasRibbon(form As Form) As Boolean
+            If form Is Nothing Then Return False
+            Dim yes As Boolean
+            If _hasRibbon.TryGetValue(form, yes) Then Return yes
+            For Each dead In _hasRibbon.Keys.Where(Function(f) f.IsDisposed).ToList()
+                _hasRibbon.Remove(dead)
+            Next
+            Dim ribbons As New List(Of Object)
+            Try
+                FindRibbons(form, ribbons, 0)
+            Catch
+            End Try
+            yes = ribbons.Any(Function(r) AllPages(r).Count > 0)
+            _hasRibbon(form) = yes
+            Return yes
+        End Function
+
         ''' <summary>The ribbon tabs shown in this window right now, in ribbon order.</summary>
         Public Function VisiblePages(form As Form) As List(Of String)
             Dim result As New List(Of String)
