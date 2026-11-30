@@ -5,7 +5,9 @@ Option Strict Off
 ' At most once a day (or when the user clicks "Check for updates" in About) the add-on asks GitHub for
 ' the latest release of its own repository. If it is newer, a window shows what's new and offers to update:
 ' the installer is downloaded from the release, its SHA-256 is checked against GitHub's digest, and it runs
-' silently (with one Windows permission prompt) as soon as Alibre Design is closed.
+' silently (with one Windows permission prompt). If only the add-on's core changed, it is installed at once
+' while Alibre runs and the add-on reloads itself; if the loader changed (Alibre has it open), it is
+' installed as soon as Alibre Design is closed.
 
 Imports System.Collections.Generic
 Imports System.Diagnostics
@@ -21,7 +23,7 @@ Imports System.Threading
 Imports System.Web.Script.Serialization
 Imports System.Windows.Forms
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     Public NotInheritable Class Updater
         Private Sub New()
@@ -37,6 +39,10 @@ Namespace KochSpaceMouse
                                                    End Sub
         Private Shared _invoker As Control
         Private Shared _busy As Boolean
+        ''' <summary>From the loader (3.0 and newer): reloads the core. Nothing = an older loader, updates wait for Alibre to close.</summary>
+        Friend Shared ReloadCore As Action
+        ''' <summary>Set by Prepare when the update was installed at once (Alibre running).</summary>
+        Friend Shared InstalledNow As Boolean
 
         Public Class Release
             Public Version As Version
@@ -52,13 +58,16 @@ Namespace KochSpaceMouse
 
         ''' <summary>Called by the plug-in at start: checks once a day, after a delay, when an Alibre window is active.</summary>
         Public Shared Sub Start(product As String, repo As String, installerPrefix As String, current As String,
-                                log As Action(Of String), delayMs As Integer, Optional iconFile As String = "")
+                                log As Action(Of String), delayMs As Integer, Optional iconFile As String = "",
+                                Optional reload As Action = Nothing)
             Updater.IconFile = iconFile
+            Updater.ReloadCore = reload
             Updater.Product = product
             Updater.Repo = repo
             Updater.InstallerPrefix = installerPrefix
             Updater.Current = current
             If log IsNot Nothing Then _log = log
+            CleanOldDownloads()
             Try
                 _invoker = New Control()
                 _invoker.CreateControl()
@@ -75,6 +84,27 @@ Namespace KochSpaceMouse
                                    CheckInBackground(False, Nothing)
                                End Sub
             t.Start()
+        End Sub
+
+        ' installers from earlier updates (an update in progress waits for Alibre to close, so a day is plenty)
+        Private Shared Sub CleanOldDownloads()
+            Try
+                Dim dir = Path.Combine(Path.GetTempPath(), "KOCH-Updates", Repo)
+                If Not Directory.Exists(dir) Then Return
+                For Each f In Directory.GetFiles(dir, "*", SearchOption.AllDirectories)
+                    Try
+                        If File.GetLastWriteTime(f) < DateTime.Now.AddDays(-1) Then File.Delete(f)
+                    Catch
+                    End Try
+                Next
+                For Each d In Directory.GetDirectories(dir)
+                    Try
+                        If Not Directory.EnumerateFileSystemEntries(d).Any() Then Directory.Delete(d)
+                    Catch
+                    End Try
+                Next
+            Catch
+            End Try
         End Sub
 
         ''' <summary>"Check for updates" in About: always checks and tells the result.</summary>
@@ -242,6 +272,30 @@ Namespace KochSpaceMouse
             Using sha2 = SHA256.Create(), fs2 = IO.File.OpenRead(exe)
                 runHash = BitConverter.ToString(sha2.ComputeHash(fs2)).Replace("-", "")
             End Using
+            ' Loader 3.0 and newer: install at once. The installer checks that its loader is the installed one
+            ' (Alibre has that file open); if not, it exits with code 3 and changes nothing.
+            InstalledNow = False
+            If ReloadCore IsNot Nothing Then
+                Dim nowHash As String
+                Using sha3 = SHA256.Create(), fs3 = IO.File.OpenRead(exe)
+                    nowHash = BitConverter.ToString(sha3.ComputeHash(fs3)).Replace("-", "")
+                End Using
+                If nowHash <> runHash Then Return "The downloaded installer was changed after it was checked, so it was not run."
+                Dim p As Process
+                Try
+                    p = Process.Start(New ProcessStartInfo(exe, "/S /HOT") With {.UseShellExecute = True, .Verb = "runas"})
+                Catch ex As System.ComponentModel.Win32Exception
+                    Return "Windows did not get permission to run the installer."
+                End Try
+                p.WaitForExit()
+                If p.ExitCode = 0 Then
+                    InstalledNow = True
+                    _log("Update " & rel.Tag & " installed while Alibre runs")
+                    Return ""
+                End If
+                If p.ExitCode <> 3 Then Return "The installer stopped with code " & p.ExitCode & ". You can run it yourself: " & exe
+                _log("Update " & rel.Tag & ": the loader changed, so it installs when Alibre closes")
+            End If
             ' a small script waits for Alibre to close, runs the installer silently and says how it went
             Dim ps1 = Path.Combine(dir, "install-when-alibre-closes.ps1")
             Dim q = Function(s As String) "'" & s.Replace("'", "''") & "'"
@@ -275,7 +329,7 @@ Namespace KochSpaceMouse
         Private Shared ReadOnly Property StateFile As String
             Get
                 Return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                                    "Koch Engineering", "updates-" & Repo & ".ini")
+                                    "KOCH Engineering", "updates-" & Repo & ".ini")
             End Get
         End Property
 
@@ -404,7 +458,9 @@ Namespace KochSpaceMouse
             AddHandler _auto.CheckedChanged, Sub() Updater.AutoCheck = _auto.Checked
             Controls.Add(_auto)
             _status = New Label With {.AutoSize = False, .Location = New Point(20, 294), .Size = New Size(460, 34), .ForeColor = Color.FromArgb(&H18, &H5F, &HA5),
-                                      .Text = "The update is installed when you close Alibre Design. Windows asks for permission once."}
+                                      .Text = If(Updater.ReloadCore IsNot Nothing,
+                                                "The update is installed right away, without closing Alibre Design. Windows asks for permission once.",
+                                                "The update is installed when you close Alibre Design. Windows asks for permission once.")}
             Controls.Add(_status)
 
             _update = New Button With {.Text = "Update", .Size = New Size(150, 32), .Location = New Point(20, 334),
@@ -467,10 +523,30 @@ Namespace KochSpaceMouse
             _update.Enabled = True
             RemoveHandler _update.Click, AddressOf OnUpdate
             AddHandler _update.Click, Sub() Close()
-            _status.Text = "Downloaded and checked. " & Updater.Product & " " & _rel.Version.ToString(3) &
-                           " is installed when you close Alibre Design – Windows asks for permission once."
             _later.Text = "Close"
             _later.Focus()
+            _skip.Visible = False
+            If Updater.InstalledNow Then
+                ' installed while Alibre runs: the add-on is reloaded when this window closes
+                _status.Text = Updater.Product & " " & _rel.Version.ToString(3) & " is installed and ready – no need to restart Alibre Design."
+                Dim reload = Updater.ReloadCore
+                AddHandler FormClosed, Sub()
+                                           Try
+                                               ' after this window and the core's own code have returned
+                                               Dim t As New System.Windows.Forms.Timer With {.Interval = 200}
+                                               AddHandler t.Tick, Sub()
+                                                                      t.Stop()
+                                                                      t.Dispose()
+                                                                      reload()
+                                                                  End Sub
+                                               t.Start()
+                                           Catch
+                                           End Try
+                                       End Sub
+            Else
+                _status.Text = "Downloaded and checked. " & Updater.Product & " " & _rel.Version.ToString(3) &
+                               " is installed when you close Alibre Design – Windows asks for permission once."
+            End If
         End Sub
     End Class
 

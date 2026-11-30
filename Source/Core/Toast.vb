@@ -1,10 +1,10 @@
-' KOCH SpaceMouse - a short message near the mouse pointer ("Boss Extrude is not available here")
+' KOCH 3Dconnexion Keys - a short message near the mouse pointer ("Boss Extrude is not available here")
 ' (c) 2026 KOCH Engineering - MIT License
 
 Imports System.Drawing
 Imports System.Windows.Forms
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     Public Class Toast
         Inherits Form

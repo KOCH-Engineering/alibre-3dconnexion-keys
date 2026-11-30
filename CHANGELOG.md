@@ -2,6 +2,12 @@
 
 
 
+
+## 0.11.0 – unreleased
+- **Updates without closing Alibre Design**: after you click **Update**, the add-on installs the new version at once and reloads itself. Only when the part Alibre keeps open (the loader) has changed – as in this version – the update waits until you close Alibre.
+- **One name everywhere** (KOCH Engineering add-ons now follow one rule): the add-on is installed in `C:\ProgramData\Alibre AddOns\Koch3DconnexionKeys` (was `KochSpaceMouse`), with `Koch3DconnexionKeys.dll`; settings in `%APPDATA%\KOCH Engineering\Koch3DconnexionKeys` (was `…\SpaceMouse`), log in `%LOCALAPPDATA%\Alibre AddOns\Koch3DconnexionKeys`. The old folders are cleaned up: the installer removes the old add-on folder and its entry in Windows' app list, and the add-on moves your settings, icons and log the first time it starts. The keys in 3DxWare are not touched.
+- Downloaded update installers are deleted after a day.
+
 ## 0.10.4 – 2026-11-30
 - Report a problem: the zip is saved in *Documents\KOCH Engineering reports* (was the Desktop), so **Show in folder** opens a folder window with it – on the Desktop it only selected the icon behind all windows.
 - Report a problem: the report window closes when the report is made, so only the result is left on the screen; it always shows the e-mail address (with **Copy address**), as it can't be known whether an e-mail program really opened (a browser may take the mailto link and do nothing).

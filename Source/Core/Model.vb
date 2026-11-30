@@ -1,4 +1,4 @@
-' KOCH SpaceMouse - data model
+' KOCH 3Dconnexion Keys - data model
 ' (c) 2026 KOCH Engineering - MIT License
 
 Imports System.Collections.Generic
@@ -6,7 +6,7 @@ Imports System.IO
 Imports System.Linq
 Imports System.Xml.Linq
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     ''' <summary>A function that can be put on a SpaceMouse key.</summary>
     Public Class KeyFunction
@@ -65,7 +65,7 @@ Namespace KochSpaceMouse
         Public Shared ReadOnly Property Folder As String
             Get
                 Return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                                    "Koch Engineering", "SpaceMouse")
+                                    "KOCH Engineering", "Koch3DconnexionKeys")
             End Get
         End Property
 

@@ -1,4 +1,4 @@
-' KOCH SpaceMouse - writes the 12 LCD keys into 3DxWare's profile for Alibre Design
+' KOCH 3Dconnexion Keys - writes the 12 LCD keys into 3DxWare's profile for Alibre Design
 ' (c) 2026 KOCH Engineering - MIT License
 '
 ' 3DxWare keeps one XML file per application in %APPDATA%\3Dconnexion\3DxWare\Cfg.
@@ -15,7 +15,7 @@ Imports System.Text
 Imports System.Xml
 Imports System.Xml.Linq
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     Public Class DxWareProfile
 

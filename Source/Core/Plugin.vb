@@ -1,14 +1,14 @@
-' KOCH SpaceMouse - entry point called by the loader add-on
+' KOCH 3Dconnexion Keys - entry point called by the loader add-on
 ' (c) 2026 KOCH Engineering - MIT License
 '
-' The loader (KochSpaceMouse.dll) reads this assembly into memory, so the file is never
+' The loader (Koch3DconnexionKeys.dll) reads this assembly into memory, so the file is never
 ' locked and can be replaced while Alibre Design is running ("Reload" in the menu).
 
 Imports System.Collections.Generic
 Imports System.IO
 Imports System.Windows.Forms
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     Public Class Plugin
         Implements IDisposable
@@ -32,11 +32,19 @@ Namespace KochSpaceMouse
 
         ''' <param name="getContext">Returns "Part", "Assembly", "Sketch", "Drawing" or "" for the active Alibre window.</param>
         Public Sub New(installFolder As String, getContext As Func(Of String), log As Action(Of String))
+            Me.New(installFolder, getContext, log, Nothing)
+        End Sub
+
+        ''' <param name="reloadIt">From loader 1.0: lets an update installed while Alibre runs take effect at once.</param>
+        Public Sub New(installFolder As String, getContext As Func(Of String), log As Action(Of String), reloadIt As Action)
             _installFolder = installFolder
             AddOnFolder = installFolder
             _getContext = getContext
             _log = log
             Diag.Log = log
+            _reloadIt = reloadIt
+            ' before 0.11 the settings were in ...\Koch Engineering\SpaceMouse and the log in ...\KochSpaceMouse
+            Migration.Run("SpaceMouse", "KochSpaceMouse", "Koch3DconnexionKeys", Nothing, log)
             _settings = Settings.Load(installFolder)
             _log("Core " & Version & " loaded; " & _settings.Functions.Count & " functions")
             _runner = New CommandRunner(log)
@@ -46,10 +54,12 @@ Namespace KochSpaceMouse
             AddHandler _timer.Tick, AddressOf OnTick
             _timer.Start()
             Try
-                Updater.Start("3Dconnexion Keys", "alibre-3dconnexion-keys", "KOCH-3Dconnexion-Keys-Setup-", Version, log, 50000, IO.Path.Combine(installFolder, "SpaceMouse.ico"))
+                Updater.Start("3Dconnexion Keys", "alibre-3dconnexion-keys", "KOCH-3Dconnexion-Keys-Setup-", Version, log, 50000, IO.Path.Combine(installFolder, "Koch3DconnexionKeys.ico"), _reloadIt)
             Catch
             End Try
         End Sub
+
+        Private ReadOnly _reloadIt As Action
 
         Private _designTicks As Integer
         Private _sketchLogged As Boolean?
@@ -210,7 +220,7 @@ Namespace KochSpaceMouse
             Dim copy = Settings.FromXml(_settings.ToXml())
             Dim f As New ConfigForm(copy, ctx)
             Try
-                f.Icon = Drawing.Icon.ExtractAssociatedIcon(IO.Path.Combine(_installFolder, "SpaceMouse.ico"))
+                f.Icon = Drawing.Icon.ExtractAssociatedIcon(IO.Path.Combine(_installFolder, "Koch3DconnexionKeys.ico"))
             Catch
             End Try
             _config = f

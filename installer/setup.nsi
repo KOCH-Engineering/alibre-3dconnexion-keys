@@ -10,12 +10,24 @@ Unicode true
 !include "MUI2.nsh"
 !include "x64.nsh"
 !include "LogicLib.nsh"
+!include "FileFunc.nsh"
+
+Var Hot   ; 1 = /HOT: update while Alibre Design runs (only the core; the loader must be unchanged)
 
 !define APPNAME   "KOCH 3Dconnexion Keys (Alibre add-on)"
-!define VERSION   "0.10.4"
+!define VERSION   "0.11.0"
 !define PUBLISHER "KOCH Engineering"
 !define ADDONID   "{C79D2D04-31E5-4887-83CC-6B2F46C2E768}"
-!define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\KochSpaceMouse"
+!define NAME      "Koch3DconnexionKeys"
+!define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NAME}"
+; before 0.11 the add-on was called KochSpaceMouse (folder, DLLs, uninstall entry)
+!define OLDNAME   "KochSpaceMouse"
+; the loader in this installer - an update while Alibre runs (/HOT) is only possible if the installed one is the same
+!getdllversion "${LOADER}\${NAME}.dll" LOADERV_
+!define /math LOADERV_HI ${LOADERV_1} << 16
+!define /math LOADERV_HI2 ${LOADERV_HI} | ${LOADERV_2}
+!define /math LOADERV_LO ${LOADERV_3} << 16
+!define /math LOADERV_LO2 ${LOADERV_LO} | ${LOADERV_4}
 
 Name "${APPNAME}"
 OutFile "KOCH-3Dconnexion-Keys-Setup-${VERSION}.exe"
@@ -31,8 +43,8 @@ VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "(c) 2026 ${PUBLISHER}"
 VIAddVersionKey "Comments" "Developed by ${PUBLISHER} (Henrik J. Koch, Denmark)"
 
-!define MUI_ICON   "${LOADER}\SpaceMouse.ico"
-!define MUI_UNICON "${LOADER}\SpaceMouse.ico"
+!define MUI_ICON   "${LOADER}\${NAME}.ico"
+!define MUI_UNICON "${LOADER}\${NAME}.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "KOCH 3Dconnexion Keys for Alibre Design"
 !define MUI_WELCOMEPAGE_TEXT "KOCH Engineering - Henrik J. Koch - Denmark - © 2026$\r$\nBuilt with Claude (Anthropic).$\r$\n$\r$\nChoose what the 12 LCD keys of a 3Dconnexion SpaceMouse Enterprise, the 12 keys of a Keyboard Pro and a radial menu on the MENU button of any SpaceMouse do in Alibre Design - with names, icons and one layout per Part, Assembly, Sketch and Drawing.$\r$\n$\r$\nRequires Alibre Design (64-bit) and 3Dconnexion 3DxWare 10.$\r$\n$\r$\nPlease close Alibre Design before you continue."
@@ -73,7 +85,24 @@ VIAddVersionKey "Comments" "Developed by ${PUBLISHER} (Henrik J. Koch, Denmark)"
 
 Function .onInit
   SetShellVarContext all
-  StrCpy $INSTDIR "$APPDATA\Alibre AddOns\KochSpaceMouse"
+  StrCpy $INSTDIR "$APPDATA\Alibre AddOns\${NAME}"
+  ; /HOT (from the add-on's own update, Alibre running): only if the installed loader is this one,
+  ; otherwise exit with code 3 and change nothing - the update then runs when Alibre closes
+  StrCpy $Hot 0
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/HOT" $R1
+  ${IfNot} ${Errors}
+    StrCpy $Hot 1
+    ClearErrors
+    GetDLLVersion "$INSTDIR\${NAME}.dll" $R2 $R3
+    ${If} ${Errors}
+    ${OrIf} $R2 != ${LOADERV_HI2}
+    ${OrIf} $R3 != ${LOADERV_LO2}
+      SetErrorLevel 3
+      Quit
+    ${EndIf}
+  ${EndIf}
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP "Alibre Design requires 64-bit Windows." /SD IDOK
     Abort
@@ -102,14 +131,23 @@ Function .onInit
 FunctionEnd
 
 Section "Install"
-  !insertmacro CheckAlibre
   SetRegView 64
   SetOutPath "$INSTDIR"
+  ${If} $Hot == 1
+    ; Alibre runs and has the loader open: it is unchanged, so only the rest is written; the add-on
+    ; then reloads its core itself
+    SetOverwrite try
+    File "${LOADER}\${NAME}.adc"
+    File "${LOADER}\${NAME}.ico"
+  ${Else}
+    !insertmacro CheckAlibre
+    SetOverwrite on
+    File "${LOADER}\${NAME}.dll"
+    File "${LOADER}\${NAME}.adc"
+    File "${LOADER}\${NAME}.ico"
+  ${EndIf}
   SetOverwrite on
-  File "${LOADER}\KochSpaceMouse.dll"
-  File "${LOADER}\KochSpaceMouse.adc"
-  File "${LOADER}\SpaceMouse.ico"
-  File "${CORE}\KochSpaceMouse.Core.dll"
+  File "${CORE}\${NAME}.Core.dll"
   File "README.txt"
   File "clean-profile.ps1"
   File "/oname=LICENSE.txt" "..\LICENSE"
@@ -121,6 +159,14 @@ Section "Install"
   ; leftovers from development builds
   RMDir /r "$INSTDIR\images"
 
+  ; Before 0.11 the add-on lived in ...\Alibre AddOns\KochSpaceMouse - remove it and its uninstall entry.
+  ; Alibre finds this one through the same add-on ID below. Your settings are moved by the add-on itself
+  ; the first time it starts; the keys it wrote into 3DxWare are not touched.
+  ${If} $Hot != 1
+    RMDir /r "$APPDATA\Alibre AddOns\${OLDNAME}"
+  ${EndIf}
+  DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${OLDNAME}"
+
   ; Register the add-on with Alibre
   WriteRegStr HKLM "SOFTWARE\Alibre Design Add-Ons" "${ADDONID}" "$INSTDIR"
 
@@ -130,7 +176,7 @@ Section "Install"
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKLM "${UNINSTKEY}" "Publisher" "${PUBLISHER}"
   WriteRegStr HKLM "${UNINSTKEY}" "URLInfoAbout" "https://github.com/KOCH-Engineering/alibre-3dconnexion-keys"
-  WriteRegStr HKLM "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\SpaceMouse.ico"
+  WriteRegStr HKLM "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\${NAME}.ico"
   WriteRegStr HKLM "${UNINSTKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "${UNINSTKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKLM "${UNINSTKEY}" "NoModify" 1
@@ -145,11 +191,13 @@ Section "Uninstall"
   nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\clean-profile.ps1"'
   DeleteRegValue HKLM "SOFTWARE\Alibre Design Add-Ons" "${ADDONID}"
   DeleteRegKey HKLM "${UNINSTKEY}"
+  DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${OLDNAME}"
+  RMDir /r "$APPDATA\Alibre AddOns\${OLDNAME}"
   RMDir /r "$INSTDIR\defaults"
-  Delete "$INSTDIR\KochSpaceMouse.dll"
-  Delete "$INSTDIR\KochSpaceMouse.Core.dll"
-  Delete "$INSTDIR\KochSpaceMouse.adc"
-  Delete "$INSTDIR\SpaceMouse.ico"
+  Delete "$INSTDIR\${NAME}.dll"
+  Delete "$INSTDIR\${NAME}.Core.dll"
+  Delete "$INSTDIR\${NAME}.adc"
+  Delete "$INSTDIR\${NAME}.ico"
   Delete "$INSTDIR\README.txt"
   Delete "$INSTDIR\LICENSE.txt"
   Delete "$INSTDIR\clean-profile.ps1"

@@ -1,4 +1,4 @@
-' KOCH SpaceMouse - read Alibre's own commands (caption, shortcut, icon) from its ribbon at run time
+' KOCH 3Dconnexion Keys - read Alibre's own commands (caption, shortcut, icon) from its ribbon at run time
 ' (c) 2026 KOCH Engineering - MIT License
 '
 ' Alibre Design uses DevExpress ribbons. Every command is a BarItem with a caption, an optional
@@ -14,7 +14,7 @@ Imports System.Linq
 Imports System.Reflection
 Imports System.Windows.Forms
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     Public Class FoundCommand
         Public Property Id As String = ""

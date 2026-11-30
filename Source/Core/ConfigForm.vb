@@ -1,4 +1,4 @@
-' KOCH SpaceMouse - the "3Dconnexion keys" dialog
+' KOCH 3Dconnexion Keys - the "3Dconnexion keys" dialog
 ' (c) 2026 KOCH Engineering - MIT License
 
 Imports System.Collections.Generic
@@ -8,7 +8,7 @@ Imports System.Drawing.Text
 Imports System.Linq
 Imports System.Windows.Forms
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     Public Class ConfigForm
         Inherits Form

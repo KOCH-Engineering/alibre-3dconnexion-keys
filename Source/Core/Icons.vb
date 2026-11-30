@@ -1,4 +1,4 @@
-' KOCH SpaceMouse - icons: user PNGs, or a generated initials icon coloured by category
+' KOCH 3Dconnexion Keys - icons: user PNGs, or a generated initials icon coloured by category
 ' (c) 2026 KOCH Engineering - MIT License
 
 Imports System.Collections.Generic
@@ -9,7 +9,7 @@ Imports System.Drawing.Text
 Imports System.IO
 Imports System.Linq
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     Public Module Icons
 

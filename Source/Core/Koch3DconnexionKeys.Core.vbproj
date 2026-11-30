@@ -2,13 +2,13 @@
 
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
-    <AssemblyName>KochSpaceMouse.Core</AssemblyName>
+    <AssemblyName>Koch3DconnexionKeys.Core</AssemblyName>
     <RootNamespace></RootNamespace>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <OptionStrict>On</OptionStrict>
     <OptionInfer>On</OptionInfer>
     <OptionExplicit>On</OptionExplicit>
-    <Version>0.10.4</Version>
+    <Version>0.11.0</Version>
     <Product>KOCH 3Dconnexion Keys (KOCH Engineering)</Product>
     <AssemblyTitle>KOCH 3Dconnexion Keys core</AssemblyTitle>
     <Company>KOCH Engineering</Company>

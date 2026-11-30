@@ -2,7 +2,7 @@
 Imports System.Drawing
 Imports System.Windows.Forms
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     Friend Class AboutForm
         Inherits Form
@@ -21,7 +21,7 @@ Namespace KochSpaceMouse
 
             Dim y = 18
             Try
-                Dim ico = IO.Path.Combine(Plugin.AddOnFolder, "SpaceMouse.ico")
+                Dim ico = IO.Path.Combine(Plugin.AddOnFolder, "Koch3DconnexionKeys.ico")
                 If IO.File.Exists(ico) Then
                     Using i As New Icon(ico, 64, 64)
                         Dim pb As New PictureBox With {.Image = i.ToBitmap(), .SizeMode = PictureBoxSizeMode.CenterImage,
@@ -71,12 +71,12 @@ Namespace KochSpaceMouse
         End Sub
 
         Private Shared Function AppData(rel As String) As String
-            Return IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Koch Engineering", rel)
+            Return IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KOCH Engineering", rel)
         End Function
 
         ' what goes into a problem report
         Private Shared Function ReportFiles() As String()
-            Return New String() {IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Alibre AddOns", "KochSpaceMouse", "addon.log"),
+            Return New String() {IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Alibre AddOns", "Koch3DconnexionKeys", "addon.log"),
                                             Settings.FilePath,
                                             IO.Path.Combine(Settings.Folder, "modes2.txt"),
                                             DxWareProfile.FindProfile(),

@@ -1,4 +1,4 @@
-' KOCH SpaceMouse - a combo-box-like picker with a search box (type to filter)
+' KOCH 3Dconnexion Keys - a combo-box-like picker with a search box (type to filter)
 ' (c) 2026 KOCH Engineering - MIT License
 
 Imports System.Collections.Generic
@@ -6,7 +6,7 @@ Imports System.Drawing
 Imports System.Linq
 Imports System.Windows.Forms
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     ''' <summary>Draws one entry (string or KeyFunction) in a rectangle.</summary>
     Public Delegate Sub DrawEntry(g As Graphics, r As Rectangle, item As Object, selected As Boolean, inList As Boolean, font As Font)

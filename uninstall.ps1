@@ -1,8 +1,8 @@
 # Removes the KOCH 3Dconnexion Keys add-on (KOCH Engineering).
-# Your settings (%APPDATA%\Koch Engineering\SpaceMouse) and 3DxWare profile backups are kept.
+# Your settings (%APPDATA%\KOCH Engineering\Koch3DconnexionKeys) and 3DxWare profile backups are kept.
 $ErrorActionPreference = 'Stop'
 $AddOnId    = '{C79D2D04-31E5-4887-83CC-6B2F46C2E768}'
-$InstallDir = Join-Path $env:ProgramData 'Alibre AddOns\KochSpaceMouse'
+$InstallDir = Join-Path $env:ProgramData 'Alibre AddOns\Koch3DconnexionKeys'
 
 if (Get-Process -Name 'Alibre Design' -ErrorAction SilentlyContinue) { throw 'Close Alibre Design first.' }
 
@@ -11,9 +11,8 @@ if (Get-ItemProperty -Path $key -Name $AddOnId -ErrorAction SilentlyContinue) {
     Remove-ItemProperty -Path $key -Name $AddOnId
     Write-Host "Unregistered $AddOnId"
 }
-if (Test-Path $InstallDir) {
-    Remove-Item -Recurse -Force $InstallDir
-    Write-Host "Removed $InstallDir"
+foreach ($d in @($InstallDir, (Join-Path $env:ProgramData 'Alibre AddOns\KochSpaceMouse'))) {   # also the name before 0.11
+    if (Test-Path $d) { Remove-Item -Recurse -Force $d; Write-Host "Removed $d" }
 }
 
 # Take the KOCH_ entries out of the 3DxWare profile, so the keys go back to the 3DxWare defaults.
@@ -31,4 +30,4 @@ Get-ChildItem $cfg -Filter *.xml -ErrorAction SilentlyContinue | ForEach-Object 
         Write-Host "Cleaned $removed KOCH entries from $($_.Name)"
     }
 }
-Write-Host 'Done. Settings in %APPDATA%\Koch Engineering\SpaceMouse were kept - delete that folder if you do not need them.'
+Write-Host 'Done. Settings in %APPDATA%\KOCH Engineering\Koch3DconnexionKeys were kept - delete that folder if you do not need them.'

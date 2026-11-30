@@ -7,7 +7,8 @@
 $ErrorActionPreference = 'Stop'
 
 $AddOnId    = '{C79D2D04-31E5-4887-83CC-6B2F46C2E768}'
-$InstallDir = Join-Path $env:ProgramData 'Alibre AddOns\KochSpaceMouse'
+$InstallDir = Join-Path $env:ProgramData 'Alibre AddOns\Koch3DconnexionKeys'
+$OldDir     = Join-Path $env:ProgramData 'Alibre AddOns\KochSpaceMouse'   # before 0.11
 $Source     = Join-Path $PSScriptRoot 'Source'
 $LoaderOut  = Join-Path $Source 'Loader\bin\Release\net48'
 $CoreOut    = Join-Path $Source 'Core\bin\Release\net48'
@@ -20,12 +21,12 @@ if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
 }
 
 $alibreRunning = [bool](Get-Process -Name 'Alibre Design' -ErrorAction SilentlyContinue)
-$loaderInstalled = Test-Path (Join-Path $InstallDir 'KochSpaceMouse.dll')
+$loaderInstalled = Test-Path (Join-Path $InstallDir 'Koch3DconnexionKeys.dll')
 $quick = $alibreRunning -and $loaderInstalled
 
 # --- core (never locked by Alibre) ---
 Write-Host 'Building core...' -ForegroundColor Cyan
-dotnet build (Join-Path $Source 'Core\KochSpaceMouse.Core.vbproj') -c Release
+dotnet build (Join-Path $Source 'Core\Koch3DconnexionKeys.Core.vbproj') -c Release
 if ($LASTEXITCODE -ne 0) { throw 'Build failed - see the output above.' }
 
 if (-not $quick) {
@@ -39,13 +40,13 @@ if (-not $quick) {
     if (-not $alibre) { throw 'No Alibre Design installation was found under Program Files.' }
     $progPath = (Join-Path $alibre.FullName 'Program') + '\'
     Write-Host "Building loader against $progPath" -ForegroundColor Cyan
-    dotnet build (Join-Path $Source 'Loader\KochSpaceMouse.vbproj') -c Release ("-p:AlibreProgramPath=" + $progPath + '\')   # extra \ so the trailing \ does not escape the quote
+    dotnet build (Join-Path $Source 'Loader\Koch3DconnexionKeys.vbproj') -c Release ("-p:AlibreProgramPath=" + $progPath + '\')   # extra \ so the trailing \ does not escape the quote
     if ($LASTEXITCODE -ne 0) { throw 'Build failed - see the output above.' }
 }
 
 Write-Host "Copying to $InstallDir" -ForegroundColor Cyan
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-Copy-Item (Join-Path $CoreOut 'KochSpaceMouse.Core.dll') $InstallDir -Force
+Copy-Item (Join-Path $CoreOut 'Koch3DconnexionKeys.Core.dll') $InstallDir -Force
 Copy-Item (Join-Path $CoreOut 'defaults') $InstallDir -Recurse -Force
 
 if ($quick) {
@@ -55,11 +56,16 @@ if ($quick) {
     exit 0
 }
 
-Copy-Item (Join-Path $LoaderOut 'KochSpaceMouse.dll') $InstallDir -Force
-Copy-Item (Join-Path $LoaderOut 'KochSpaceMouse.adc') $InstallDir -Force
-Copy-Item (Join-Path $LoaderOut 'SpaceMouse.ico') $InstallDir -Force
+Copy-Item (Join-Path $LoaderOut 'Koch3DconnexionKeys.dll') $InstallDir -Force
+Copy-Item (Join-Path $LoaderOut 'Koch3DconnexionKeys.adc') $InstallDir -Force
+Copy-Item (Join-Path $LoaderOut 'Koch3DconnexionKeys.ico') $InstallDir -Force
 # leftovers from the prototype
 Remove-Item (Join-Path $InstallDir 'images') -Recurse -Force -ErrorAction SilentlyContinue
+
+# The add-on before 0.11 lived in ...\Alibre AddOns\KochSpaceMouse: remove it and its uninstall entry
+# (Alibre finds the new one through the same add-on ID; the add-on moves your settings itself)
+if (Test-Path $OldDir) { Remove-Item $OldDir -Recurse -Force; Write-Host "Removed $OldDir" }
+Remove-Item 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\KochSpaceMouse' -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host 'Registering the add-on with Alibre...' -ForegroundColor Cyan
 $key = 'HKLM:\SOFTWARE\Alibre Design Add-Ons'

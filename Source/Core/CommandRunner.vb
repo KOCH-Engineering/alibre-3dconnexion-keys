@@ -1,4 +1,4 @@
-' KOCH SpaceMouse - runs Alibre commands that have no keyboard shortcut
+' KOCH 3Dconnexion Keys - runs Alibre commands that have no keyboard shortcut
 ' (c) 2026 KOCH Engineering - MIT License
 '
 ' 3DxWare can only send key strokes. For a function without a shortcut the add-on gives it an
@@ -12,7 +12,7 @@ Imports System.Linq
 Imports System.Runtime.InteropServices
 Imports System.Windows.Forms
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     Public Class CommandRunner
         Implements IMessageFilter

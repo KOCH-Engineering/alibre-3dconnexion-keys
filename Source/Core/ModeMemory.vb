@@ -1,7 +1,7 @@
 Imports System.IO
 Imports System.Linq
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     ''' <summary>
     ''' Which Alibre commands were clickable in each mode (Part, Assembly, Sketch, Drawing), as seen while the user works.

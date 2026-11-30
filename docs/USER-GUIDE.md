@@ -52,7 +52,7 @@ Each mode has its own layout. The tab you choose decides which layout you are ed
 
 **How the add-on knows the mode.** Alibre only tells add-ons whether a part, assembly or drawing is open, not whether a sketch is being edited. So the add-on looks at Alibre's ribbon: while the **2D Sketch** tab is shown, you are in Sketch. The mode only changes while an **Alibre design window is in front**. When another program, the 3Dconnexion radial menu or one of Alibre's own dialogs (e.g. *Edit Sketch*) is in front, the current layout is kept – otherwise the keys could jump to Part in the middle of a sketch.
 
-**How the add-on learns what belongs to a mode.** When you have been in a mode for about two seconds (with Alibre in front), the add-on notes which ribbon tabs are shown and which commands can be clicked there. It only looks – it doesn't click or change anything. This makes the function lists match *your* Alibre version and ribbon. Until a mode has been seen, its tab shows **⚠ … mode not seen yet – list is a guess**: just use that mode in Alibre for a moment and open the window again. What it learned is kept in `%APPDATA%\Koch Engineering\SpaceMouse\modes2.txt`.
+**How the add-on learns what belongs to a mode.** When you have been in a mode for about two seconds (with Alibre in front), the add-on notes which ribbon tabs are shown and which commands can be clicked there. It only looks – it doesn't click or change anything. This makes the function lists match *your* Alibre version and ribbon. Until a mode has been seen, its tab shows **⚠ … mode not seen yet – list is a guess**: just use that mode in Alibre for a moment and open the window again. What it learned is kept in `%APPDATA%\KOCH Engineering\Koch3DconnexionKeys\modes2.txt`.
 
 ### 2.2 Device: SpaceMouse Enterprise · Keyboard Pro · Radial menu
 
@@ -166,7 +166,7 @@ Each key on the SpaceMouse LCD shows a 24 × 24 icon with the function name belo
 2. **Alibre's own ribbon icon**, copied from your Alibre installation when you choose the command
 3. A **generated tile**: the function's initials on a colour that matches its category
 
-Images are saved in `%APPDATA%\Koch Engineering\SpaceMouse\icons\`. Simple, high-contrast images with transparent backgrounds look best on the small LCD.
+Images are saved in `%APPDATA%\KOCH Engineering\Koch3DconnexionKeys\icons\`. Simple, high-contrast images with transparent backgrounds look best on the small LCD.
 
 ---
 
@@ -174,7 +174,7 @@ Images are saved in `%APPDATA%\Koch Engineering\SpaceMouse\icons\`. Simple, high
 
 - **Export layout…** writes all layouts for both devices and all four contexts, together with the functions they use, to one `.xml` file.
 - **Import layout…** reads such a file. Functions are matched by name; ones you don't already have are added to your catalogue. The imported layouts replace your current ones.
-- Everything also lives in `%APPDATA%\Koch Engineering\SpaceMouse\settings.xml`. Copy that folder to move your whole setup to another PC.
+- Everything also lives in `%APPDATA%\KOCH Engineering\Koch3DconnexionKeys\settings.xml`. Copy that folder to move your whole setup to another PC.
 
 ---
 
@@ -204,7 +204,7 @@ The add-on writes the macros, button actions and key assignments for you (see th
 | The MENU button still shows 3DxWare's own menu | Fill at least one slot in **Radial menu** for this context and click **Save to devices**. If it still doesn't change, restart 3DxWare. |
 | The keys don't follow Part/Assembly/Sketch | Make sure **Switch layout automatically** is ticked and click **Save to devices** once. |
 | The command list is short or has no icons | Open a part *and* an assembly window first (the add-on reads the ribbons of open windows), then reopen the dialog. |
-| The **3Dconnexion** menu is missing in Alibre | Check that `C:\ProgramData\Alibre AddOns\KochSpaceMouse` exists, then run `install.cmd` again with Alibre closed. Look in **Add-on Manager** that *KOCH 3Dconnexion Keys* is enabled. |
+| The **3Dconnexion** menu is missing in Alibre | Check that `C:\ProgramData\Alibre AddOns\Koch3DconnexionKeys` exists, then run `install.cmd` again with Alibre closed. Look in **Add-on Manager** that *KOCH 3Dconnexion Keys* is enabled. |
 | Anything else | Send a report (section 9). |
 
 ---
@@ -215,7 +215,7 @@ Close Alibre and uninstall from **Windows Settings → Apps → KOCH 3Dconnexion
 
 - unregisters and deletes the add-on,
 - removes all `KOCH_` entries from the 3DxWare profiles (a `.before-uninstall.bak` copy is made),
-- **keeps** your settings in `%APPDATA%\Koch Engineering\SpaceMouse`. Delete that folder by hand if you don't need it.
+- **keeps** your settings in `%APPDATA%\KOCH Engineering\Koch3DconnexionKeys`. Delete that folder by hand if you don't need it.
 
 ---
 

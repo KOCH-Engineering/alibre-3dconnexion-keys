@@ -1,4 +1,4 @@
-' KOCH SpaceMouse - pick Alibre commands to add to the catalog
+' KOCH 3Dconnexion Keys - pick Alibre commands to add to the catalog
 ' (c) 2026 KOCH Engineering - MIT License
 
 Imports System.Collections.Generic
@@ -9,7 +9,7 @@ Imports System.Linq
 Imports System.Text.RegularExpressions
 Imports System.Windows.Forms
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     Public Module Diag
         Public Log As Action(Of String) = Sub(m)

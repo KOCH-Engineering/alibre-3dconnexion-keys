@@ -62,7 +62,7 @@ The installer is not code-signed, so Windows SmartScreen may say *"Windows prote
 
 1. Install the [.NET SDK](https://dotnet.microsoft.com/download) (5.0 or newer).
 2. Clone this repository, **close Alibre Design**, double-click **`install.cmd`** and answer **Yes**.
-   It builds against your newest Alibre installation, installs to `C:\ProgramData\Alibre AddOns\KochSpaceMouse` and registers the add-on (log: `install.log`).
+   It builds against your newest Alibre installation, installs to `C:\ProgramData\Alibre AddOns\Koch3DconnexionKeys` and registers the add-on (log: `install.log`).
 3. Later updates: run `install.cmd` while Alibre is open – only the core is replaced – then click **Add-on → 3Dconnexion → Reload add-on**. `uninstall.cmd` removes a source install.
 
 To build the installer, install [NSIS](https://nsis.sourceforge.io/) and run `makensis installer\setup.nsi` after building both projects in Release.
@@ -89,12 +89,12 @@ Read the **[User guide](docs/USER-GUIDE.md)** for the details: shortcuts, icons,
 
 | What | Where |
 |---|---|
-| Add-on | `C:\ProgramData\Alibre AddOns\KochSpaceMouse` |
-| Your functions, layouts and icons | `%APPDATA%\Koch Engineering\SpaceMouse\` (`settings.xml`, `icons\`) |
-| What the add-on learned about the modes | `%APPDATA%\Koch Engineering\SpaceMouse\modes2.txt` |
+| Add-on | `C:\ProgramData\Alibre AddOns\Koch3DconnexionKeys` |
+| Your functions, layouts and icons | `%APPDATA%\KOCH Engineering\Koch3DconnexionKeys\` (`settings.xml`, `icons\`) |
+| What the add-on learned about the modes | `%APPDATA%\KOCH Engineering\Koch3DconnexionKeys\modes2.txt` |
 | 3DxWare profile that is written | `%APPDATA%\3Dconnexion\3DxWare\Cfg\Alibre Design V2.xml` |
 | Profile backups | `%APPDATA%\3Dconnexion\3DxWare\Cfg\bak\*.koch-<timestamp>.bak` |
-| Log | `%LOCALAPPDATA%\Alibre AddOns\KochSpaceMouse\addon.log` |
+| Log | `%LOCALAPPDATA%\Alibre AddOns\Koch3DconnexionKeys\addon.log` |
 
 ## How it works
 
@@ -108,7 +108,7 @@ Alibre Design ──(AlibreX API: active window type)──► KOCH 3Dconnexion 
       └─► SpaceMouse Enterprise LCD (HIDButton_13…24) · Keyboard Pro (V3DX_F1…F12)
 ```
 
-- **Loader / Core:** Alibre locks the add-on DLL while it runs, so `KochSpaceMouse.dll` is only a small loader. It reads `KochSpaceMouse.Core.dll` into memory and can swap it at runtime (**Reload add-on**).
+- **Loader / Core:** Alibre locks the add-on DLL while it runs, so `Koch3DconnexionKeys.dll` is only a small loader. It reads `Koch3DconnexionKeys.Core.dll` into memory and can swap it at runtime (**Reload add-on**).
 - **Context:** a 500 ms timer asks AlibreX for the top-most session (part, assembly or drawing). Whether a sketch is being edited is read from the ribbon (the contextual *2D Sketch* tab). Only an Alibre design window in front counts. When the context changes, the add-on writes that context's layout to the profile.
 - **Modes:** after two seconds in a mode the add-on notes the visible ribbon tabs and the clickable commands (`modes2.txt`), and builds the function lists from that.
 - **Profile:** only entries whose IDs start with `KOCH_` are added or removed. Everything else in your 3DxWare profile is left as it is.
@@ -119,7 +119,7 @@ Alibre Design ──(AlibreX API: active window type)──► KOCH 3Dconnexion 
 Once a day the add-on asks GitHub for the latest release of this repository (`api.github.com/repos/KOCH-Engineering/…/releases/latest`). If there is a newer version, a window shows what's new and offers **Update**, **Later** or **Skip this version**. **About → Check for updates** checks at once.
 
 - **Nothing about you is sent.** The check is an ordinary anonymous HTTPS request to GitHub – no data about you, your PC, your files or Alibre. KOCH Engineering runs no server and receives nothing.
-- **Nothing is installed without you.** You click **Update**, and Windows asks for permission when the installer runs (after you close Alibre Design).
+- **Nothing is installed without you.** You click **Update**, and Windows asks for permission when the installer runs. Usually it is installed **right away, while Alibre runs**, and the add-on reloads itself – no restart. Only when the part Alibre has open (the loader) changed, it is installed when you close Alibre Design.
 - **The download is checked** against the SHA-256 checksum GitHub publishes for the release, and checked again just before it runs.
 - **You can switch it off** at any time: **About → Check automatically once a day** (also in the update window).
 
@@ -133,8 +133,8 @@ This add-on sits between Alibre Design and the 3Dconnexion driver, which were ne
 
 ```
 Source/
-  Loader/   KochSpaceMouse.vbproj   – the add-on DLL Alibre loads (references AlibreX / AlibreAddOn)
-  Core/     KochSpaceMouse.Core.vbproj – all logic and UI (.NET Framework 4.8, VB.NET)
+  Loader/   Koch3DconnexionKeys.vbproj   – the add-on DLL Alibre loads (references AlibreX / AlibreAddOn)
+  Core/     Koch3DconnexionKeys.Core.vbproj – all logic and UI (.NET Framework 4.8, VB.NET)
 ```
 
 `install.ps1` finds the newest `C:\Program Files\Alibre Design*` installation, builds both projects with `dotnet build`, and installs them. Alibre's own DLLs are referenced from your installation and are **not** included in this repository.

@@ -1,8 +1,8 @@
 <AlibreDesignAddOn specificationVersion="2" friendlyName="KOCH 3Dconnexion Keys">
   <Author name="KOCH Engineering – Henrik J. Koch, Denmark" link="https://www.linkedin.com/in/henrikjkoch/"/>
   <Copyright>(c) 2026 KOCH Engineering</Copyright>
-  <DLL type="Managed" loadedWhen="Startup" location="KochSpaceMouse.dll"/>
-  <Icon location="SpaceMouse.ico"/>
+  <DLL type="Managed" loadedWhen="Startup" location="Koch3DconnexionKeys.dll"/>
+  <Icon location="Koch3DconnexionKeys.ico"/>
   <Menu text="3Dconnexion"/>
   <Description>Developed by KOCH Engineering (Henrik J. Koch, Denmark). Built with Claude (Anthropic). Choose the functions on the 12 LCD keys of a SpaceMouse Enterprise, the 12 macro keys of a Keyboard Pro and a radial menu on the MENU button of any SpaceMouse (also the Compact) – one layout per Part, Assembly, Sketch and Drawing, switched automatically. Any Alibre ribbon command works, no shortcut needed.</Description>
   <Workspace type="Always"/>

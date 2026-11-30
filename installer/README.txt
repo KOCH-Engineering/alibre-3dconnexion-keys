@@ -36,10 +36,10 @@ REQUIREMENTS
   for the keys; any SpaceMouse for the radial menu
 
 FILES
-- Add-on:    C:\ProgramData\Alibre AddOns\KochSpaceMouse
-- Settings:  %APPDATA%\Koch Engineering\SpaceMouse
+- Add-on:    C:\ProgramData\Alibre AddOns\Koch3DconnexionKeys
+- Settings:  %APPDATA%\KOCH Engineering\Koch3DconnexionKeys
 - 3DxWare profile backups: %APPDATA%\3Dconnexion\3DxWare\Cfg\bak
-- Log:       %LOCALAPPDATA%\Alibre AddOns\KochSpaceMouse\addon.log
+- Log:       %LOCALAPPDATA%\Alibre AddOns\Koch3DconnexionKeys\addon.log
 
 UNINSTALL
 Windows Settings > Apps > KOCH 3Dconnexion Keys (Alibre add-on).

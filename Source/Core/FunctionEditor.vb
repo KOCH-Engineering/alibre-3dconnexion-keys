@@ -1,11 +1,11 @@
-' KOCH SpaceMouse - edit the catalog of functions (name, shortcut, category, icon)
+' KOCH 3Dconnexion Keys - edit the catalog of functions (name, shortcut, category, icon)
 ' (c) 2026 KOCH Engineering - MIT License
 
 Imports System.Drawing
 Imports System.Linq
 Imports System.Windows.Forms
 
-Namespace KochSpaceMouse
+Namespace Koch3DconnexionKeys
 
     Public Class FunctionEditor
         Inherits Form
