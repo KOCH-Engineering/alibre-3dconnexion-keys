@@ -157,7 +157,7 @@ Namespace AlibreAddOnAssembly
 
         Public Function MenuItemText(menuId As Integer) As String Implements IAlibreAddOn.MenuItemText
             Select Case menuId
-                Case ROOT_ID : Return "3Dconnexion"
+                Case ROOT_ID : Return "3Dconnexion Keys"
                 Case CMD_CONFIG : Return "3Dconnexion keys…"
                 Case CMD_ABOUT : Return "About…"
                 Case CMD_RELOAD : Return "Reload add-on"
