@@ -93,9 +93,35 @@ Namespace KochSpaceMouse
                     _log("Sketch tools " & If(sk.Value, "enabled -> Sketch", "disabled -> Part"))
                 End If
             End If
+            LearnMode(ctx)
             If Not _settings.AutoSwitch Then Return
             If ctx = "" OrElse ctx = _applied Then Return
             Apply(ctx)
+        End Sub
+
+        ' note which commands Alibre lets you click in each mode, once the mode has been steady for 2 s
+        Private _learnCtx As String = ""
+        Private _learnTicks As Integer
+
+        Private Sub LearnMode(ctx As String)
+            If ctx <> _learnCtx Then
+                _learnCtx = ctx
+                _learnTicks = 0
+                Return
+            End If
+            If ctx = "" OrElse _learnTicks < 0 Then Return
+            _learnTicks += 1
+            If _learnTicks < 4 Then Return
+            _learnTicks = -1                 ' once per visit to the mode
+            Try
+                Dim first = Not ModeMemory.Knows(ctx)
+                Dim names = AlibreCommands.ClickableNow(Form.ActiveForm)
+                If names.Count = 0 Then Return
+                Dim added = ModeMemory.Learn(ctx, names)
+                If first OrElse added > 0 Then _log("Mode " & ctx & ": " & names.Count & " clickable commands, " & added & " new")
+            Catch ex As Exception
+                _log("Learning mode " & ctx & " failed: " & ex.Message)
+            End Try
         End Sub
 
         Private Sub UpdateRunner()

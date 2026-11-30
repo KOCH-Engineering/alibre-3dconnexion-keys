@@ -18,6 +18,8 @@ Namespace KochSpaceMouse
         Private _selected As Integer = 0
         Private _device As Integer            ' 0 = SpaceMouse Enterprise LCD keys, 1 = Keyboard Pro, 2 = radial menu
         Private _rowsLabel As Label
+        Private _modeHint As Label
+        Private ReadOnly _hintTip As New ToolTip()
         Private ReadOnly _previewLabel As Label
 
         Private ReadOnly _tabs As New List(Of ContextTab)
@@ -159,13 +161,15 @@ Namespace KochSpaceMouse
             _rowsLabel = New Label With {.Text = "Function per key", .ForeColor = Color.DimGray,
                                          .Location = New Point(20, 308), .AutoSize = True}
             Controls.Add(_rowsLabel)
+            _modeHint = New Label With {.ForeColor = Color.FromArgb(&HB4, &H5F, &H6), .AutoSize = True, .Visible = False}
+            Controls.Add(_modeHint)
             ' the lists show only functions for this mode (and general ones); tick to see the other modes' too
-            _showAll = New CheckBox With {.Text = "Show functions from other modes", .ForeColor = Color.DimGray, .AutoSize = True,
+            _showAll = New CheckBox With {.Text = "Show all functions", .ForeColor = Color.DimGray, .AutoSize = True,
                                           .Location = New Point(540, 306), .TabStop = False}
             AddHandler _showAll.CheckedChanged, Sub(s, e) LoadContext()
             Dim allTip As New ToolTip()
-            allTip.SetToolTip(_showAll, "Off: only functions that work in this mode, plus general ones." & vbCrLf &
-                                        "On: also functions from the other modes, marked with their mode (they may be unavailable here).")
+            allTip.SetToolTip(_showAll, "Off: only functions that work in this mode, plus your own and general ones." & vbCrLf &
+                                        "On: all functions; those that don't work in this mode are marked (they give a warning if used here).")
             Controls.Add(_showAll)
             For i = 0 To Contexts.KeyCount - 1
                 Dim row As New Panel With {.Size = New Size(356, 36)}
@@ -315,7 +319,7 @@ Namespace KochSpaceMouse
             End Using
             Dim noKey = String.IsNullOrWhiteSpace(f.Shortcut)
             Dim right = If(noKey, If(Runnable(f), "run by add-on", "(not found)"), f.Shortcut)
-            If OtherContext(f) Then right = "(" & f.Category & ")  ·  " & right
+            If OtherContext(f) Then right = "(" & If(Contexts.All.Contains(f.Category) AndAlso f.Category <> _context, f.Category, "not in " & _context) & ")  ·  " & right
             If usedOn >= 0 Then right = If(RadialMode, "slot ", "key ") & (usedOn + 1) & "  ·  " & right
             Dim rw = TextRenderer.MeasureText(right, fnt).Width + 6
             TextRenderer.DrawText(g, f.Name, fnt, New Rectangle(r.X + 26, r.Y, r.Width - 26 - rw, r.Height),
@@ -325,7 +329,10 @@ Namespace KochSpaceMouse
         End Sub
 
         ' A Part command in the Assembly list etc. - still allowed (e.g. editing a part inside an assembly), only marked
+        ' learned from Alibre when the mode has been seen, else guessed from the function's category
         Friend Function OtherContext(f As KeyFunction) As Boolean
+            Dim w = ModeMemory.Works(_context, f)
+            If w.HasValue Then Return Not w.Value
             Return f.Category <> "General" AndAlso f.Category <> "" AndAlso f.Category <> _context
         End Function
 
@@ -448,6 +455,16 @@ Namespace KochSpaceMouse
             _lcd.Height = 150 + extra
             _rowsLabel.Top = 308 + extra
             _showAll.Top = 306 + extra
+            ' until the add-on has seen Alibre in this mode, the list is a guess - say so
+            Dim unknown = Not ModeMemory.Knows(_context)
+            _modeHint.Visible = unknown
+            If unknown Then
+                _modeHint.Text = "⚠ " & _context & " mode not seen yet - list is a guess"
+                _modeHint.Location = New Point(_rowsLabel.Right + 14, _rowsLabel.Top)
+                _hintTip.SetToolTip(_modeHint, "The add-on learns which functions work in each mode by watching Alibre's ribbon." & vbCrLf &
+                                               "Use Alibre in " & _context & " mode for a few seconds and open this window again:" & vbCrLf &
+                                               "then the list shows exactly what can be run there.")
+            End If
             _rowsLabel.Text = If(RadialMode, "Function per slot (1 = top, then clockwise)", "Function per key")
             For i = 0 To Contexts.KeyCount - 1
                 Dim col = i \ perCol

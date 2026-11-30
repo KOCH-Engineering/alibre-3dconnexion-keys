@@ -620,6 +620,32 @@ Namespace KochSpaceMouse
             Return ok
         End Function
 
+        ''' <summary>Names and captions of every ribbon command that can be clicked in this window right now.</summary>
+        Public Function ClickableNow(form As Form) As List(Of String)
+            Dim result As New List(Of String)
+            If form Is Nothing Then Return result
+            FindItem(form, "", "", "")       ' builds the maps for this window
+            Dim maps As Tuple(Of Dictionary(Of String, Object), Dictionary(Of String, Object), Dictionary(Of String, Object)) = Nothing
+            If Not _itemsByForm.TryGetValue(form, maps) Then Return result
+            Dim ok As New Dictionary(Of Object, Boolean)
+            Dim why As String = Nothing
+            For Each m In {maps.Item1, maps.Item2}
+                For Each kv In m
+                    Dim yes As Boolean
+                    If Not ok.TryGetValue(kv.Value, yes) Then
+                        Try
+                            yes = Available(kv.Value, why)
+                        Catch
+                            yes = False
+                        End Try
+                        ok(kv.Value) = yes
+                    End If
+                    If yes Then result.Add(kv.Key)
+                Next
+            Next
+            Return result
+        End Function
+
         ' Alibre's API does not tell reliably whether a sketch is being edited, but the sketch tools in the
         ' ribbon are only enabled while it is. True/False, or Nothing if this window has no such tool.
         Public Function SketchToolsEnabled(form As Form) As Boolean?
