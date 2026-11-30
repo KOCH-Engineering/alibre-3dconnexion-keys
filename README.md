@@ -24,10 +24,14 @@ Alibre Design has no native 3Dconnexion integration for these keys, so the add-o
 - **12 LCD keys** on the SpaceMouse Enterprise, each with a name and an icon on the display.
 - **12 macro keys** on the Keyboard Pro, shown as three groups of four. The keyboard has no display, but the dialog still shows icons, so you can see what is mapped where.
 - **Radial menu for every SpaceMouse** – also the two-button SpaceMouse Compact. Eight functions around the cursor, opened with the MENU button (left button on the Compact, MENU key on Pro and Enterprise). Idea by HaroldL.
-- **Four layouts per device:** Part, Assembly, Sketch and Drawing. The add-on follows the active Alibre window and updates the keys within about half a second.
+- **Four layouts per device:** Part, Assembly, Sketch and Drawing. The add-on follows Alibre – also into and out of a sketch – and updates the keys within about half a second. It keeps the layout while another window is in front (the radial menu, an Alibre dialog, another program), so the keys don't jump to Part in the middle of a sketch.
+- **Lists that fit the mode.** The add-on learns from Alibre's own ribbon which commands work in each mode. The function list starts with the mode's own tab, grouped like the ribbon (in Sketch: *2D Sketch › Sketch Figures*, *Sketch Tools*, *Constraints* …). *Show all functions* shows the rest.
+- **Opens on the mode you are in**, with a green dot showing it. The window is not modal – keep working in Alibre while it is open.
+- **Clear a key or slot** with ✕, the Delete key, or *Clear* in the list.
 - **No manual macros.** The add-on creates the 3DxWare macros, button actions (name + icon) and key assignments for you – nothing to set up in the 3Dconnexion app.
 - **Every Alibre command in one list.** The add-on reads Alibre's ribbon at runtime, roughly 1,300 commands with their real Alibre icons.
 - **Type to search** in every key picker. Functions already used on another key are highlighted.
+- **Report a problem** from the About window: a zip with the log and settings – file names and your user name hidden – that you mail yourself. Nothing is sent automatically.
 - **Custom icons:** use Alibre's, generate a coloured initials tile, or pick your own PNG/JPG.
 - **Import and export** of layouts as XML files, for backup or for sharing with colleagues.
 - Only the devices you own are shown. The add-on reads 3DxWare's device list.
@@ -74,10 +78,11 @@ Read the **[User guide](docs/USER-GUIDE.md)** for the details: shortcuts, icons,
 
 ## Important: how a key runs a command
 
-3DxWare can only send **keystrokes**. So:
+3DxWare can only send **keystrokes**. So every function gets an invisible key (F13–F24 with Ctrl/Shift/Alt, which no normal keyboard has). 3DxWare sends that key, the add-on catches it inside Alibre and runs the function in the Alibre window:
 
-- Commands that **have a shortcut in Alibre** (e.g. Extrude Boss = `Ctrl+Alt+B`) are sent as that shortcut.
-- **Every other ribbon command works too, with nothing to set up.** The add-on gives it an invisible key (F13–F24 with Ctrl/Shift/Alt, which no normal keyboard has). 3DxWare sends that key, the add-on catches it inside Alibre and clicks the command's ribbon button in the active window. The list shows these as *run by add-on*.
+- Commands that **have a shortcut in Alibre** (e.g. Extrude Boss = `Ctrl+Alt+B`) are typed as that shortcut, as you would.
+- **Every other ribbon command works too, with nothing to set up:** the add-on clicks its ribbon button – also inside flyouts. The list shows these as *run by add-on*.
+- A greyed-out command gives a short message at the mouse pointer and a beep instead.
 - Only your own functions that are not in Alibre's ribbon (e.g. an Alibre Script) need a shortcut in **Edit functions…**.
 
 ## Files on your PC
@@ -86,6 +91,7 @@ Read the **[User guide](docs/USER-GUIDE.md)** for the details: shortcuts, icons,
 |---|---|
 | Add-on | `C:\ProgramData\Alibre AddOns\KochSpaceMouse` |
 | Your functions, layouts and icons | `%APPDATA%\Koch Engineering\SpaceMouse\` (`settings.xml`, `icons\`) |
+| What the add-on learned about the modes | `%APPDATA%\Koch Engineering\SpaceMouse\modes2.txt` |
 | 3DxWare profile that is written | `%APPDATA%\3Dconnexion\3DxWare\Cfg\Alibre Design V2.xml` |
 | Profile backups | `%APPDATA%\3Dconnexion\3DxWare\Cfg\bak\*.koch-<timestamp>.bak` |
 | Log | `%LOCALAPPDATA%\Alibre AddOns\KochSpaceMouse\addon.log` |
@@ -103,7 +109,8 @@ Alibre Design ──(AlibreX API: active window type)──► KOCH 3Dconnexion 
 ```
 
 - **Loader / Core:** Alibre locks the add-on DLL while it runs, so `KochSpaceMouse.dll` is only a small loader. It reads `KochSpaceMouse.Core.dll` into memory and can swap it at runtime (**Reload add-on**).
-- **Context:** a 500 ms timer asks AlibreX for the top-most session (part, assembly or drawing, and whether a sketch is active). When the context changes, the add-on writes that context's layout to the profile.
+- **Context:** a 500 ms timer asks AlibreX for the top-most session (part, assembly or drawing). Whether a sketch is being edited is read from the ribbon (the contextual *2D Sketch* tab). Only an Alibre design window in front counts. When the context changes, the add-on writes that context's layout to the profile.
+- **Modes:** after two seconds in a mode the add-on notes the visible ribbon tabs and the clickable commands (`modes2.txt`), and builds the function lists from that.
 - **Profile:** only entries whose IDs start with `KOCH_` are added or removed. Everything else in your 3DxWare profile is left as it is.
 - **Command list:** the add-on walks Alibre's DevExpress ribbons through reflection and reads each button's caption, tag, super-tip (for the shortcut) and SVG icon.
 
@@ -115,6 +122,12 @@ Once a day the add-on asks GitHub for the latest release of this repository (`ap
 - **Nothing is installed without you.** You click **Update**, and Windows asks for permission when the installer runs (after you close Alibre Design).
 - **The download is checked** against the SHA-256 checksum GitHub publishes for the release, and checked again just before it runs.
 - **You can switch it off** at any time: **About → Check automatically once a day** (also in the update window).
+
+**Report a problem** (About window) makes a zip on your Desktop with the log and settings – names of your files and your Windows user name hidden by default – and opens an e-mail to KOCH Engineering for you to attach it to. The add-on sends nothing itself.
+
+## Help us make it better
+
+This add-on sits between Alibre Design and the 3Dconnexion driver, which were never made to work together this way. There are many SpaceMouse models, 3DxWare and Alibre versions, Windows languages and settings out there – far more than can be tested here on one PC with one SpaceMouse Enterprise, and 3Dconnexion's software doesn't make it easier. If something doesn't work on your setup, **About → Report a problem…** is the quickest way to get it fixed. Please don't post logs publicly – they are better sent by mail.
 
 ## Build from source (developers)
 
@@ -129,6 +142,9 @@ Source/
 ## Roadmap
 
 - [x] Run **any** ribbon command without a keyboard shortcut (0.7.1).
+- [x] Radial menu for every SpaceMouse (0.8).
+- [x] Automatic updates (0.9).
+- [x] Lists per mode learned from the ribbon, reliable sketch detection, Report a problem (0.10).
 - [ ] Code-signed installer.
 - [ ] More 3Dconnexion devices (SpaceMouse Pro, CadMouse Pro).
 

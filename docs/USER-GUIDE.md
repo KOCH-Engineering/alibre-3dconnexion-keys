@@ -21,6 +21,8 @@ The **3Dconnexion** menu has two entries:
 
 <img src="dialog.png" width="560" alt="Dialog overview">
 
+The window is **not modal**: you can keep working in Alibre while it is open – go in and out of a sketch, open another document, take screenshots. It has its own button on the Windows taskbar, and choosing **3Dconnexion keys…** again brings the open window forward. Your changes only take effect when you click **Save to devices**.
+
 > **You never have to make macros in the 3Dconnexion settings yourself.**
 > When you choose a function for a key and click **Save to devices**, the add-on creates everything 3DxWare needs on its own: a **macro** with the function's keyboard shortcut, a **button action** with its name and icon, and the **key assignment** on your SpaceMouse Enterprise or Keyboard Pro. It does this for every context (Part, Assembly, Sketch, Drawing) and swaps them automatically when you change window in Alibre. You will see these entries in the 3Dconnexion app as macros and actions whose names start with **KOCH_** – leave them alone; the add-on keeps them up to date and removes them again when you uninstall.
 
@@ -34,16 +36,23 @@ At the top right you'll find who made the add-on: **KOCH Engineering** (click it
 
 <img src="about.png" width="300" alt="About window">
 
-### 2.1 Context tabs: Part · Assembly · Sketch · Drawing
+### 2.1 Context tabs (modes): Part · Assembly · Sketch · Drawing
 
-Each context has its own layout. The tab you choose decides which layout you are editing. The tab that opens first is the one matching the window you have open in Alibre.
+Each mode has its own layout. The tab you choose decides which layout you are editing.
 
-| Context | Active when… |
+- The window **opens on the mode Alibre is in** – Sketch too.
+- A **green dot** on a tab and the line **● Alibre is in Sketch mode** (top right) show where you are in Alibre right now. They follow Alibre live while the window is open. You can still click another tab to edit that mode – the missing dot tells you it is not the one you are in.
+
+| Mode | Active when… |
 |---|---|
 | **Part** | a part window is in front and no sketch is being edited |
 | **Assembly** | an assembly window is in front |
-| **Sketch** | you are editing a sketch in a part |
+| **Sketch** | you are editing a sketch – Alibre shows its **2D Sketch** tab |
 | **Drawing** | a 2D drawing window is in front |
+
+**How the add-on knows the mode.** Alibre only tells add-ons whether a part, assembly or drawing is open, not whether a sketch is being edited. So the add-on looks at Alibre's ribbon: while the **2D Sketch** tab is shown, you are in Sketch. The mode only changes while an **Alibre design window is in front**. When another program, the 3Dconnexion radial menu or one of Alibre's own dialogs (e.g. *Edit Sketch*) is in front, the current layout is kept – otherwise the keys could jump to Part in the middle of a sketch.
+
+**How the add-on learns what belongs to a mode.** When you have been in a mode for about two seconds (with Alibre in front), the add-on notes which ribbon tabs are shown and which commands can be clicked there. It only looks – it doesn't click or change anything. This makes the function lists match *your* Alibre version and ribbon. Until a mode has been seen, its tab shows **⚠ … mode not seen yet – list is a guess**: just use that mode in Alibre for a moment and open the window again. What it learned is kept in `%APPDATA%\Koch Engineering\SpaceMouse\modes2.txt`.
 
 ### 2.2 Device: SpaceMouse Enterprise · Keyboard Pro · Radial menu
 
@@ -84,11 +93,17 @@ The red numbers are the key numbers. Keys used in more than one place show the s
 Below the preview is one row per key: keys 1–6 on the left and 7–12 on the right. Each row has:
 
 - **The picker:** click it, or just start typing, and a search box opens.
-  - Type any part of the name, e.g. `ext boss` finds *Extrude Boss*. All words must match, and case doesn't matter.
+  - The list is **laid out like Alibre's ribbon**: first the mode's own tab, grouped as in Alibre – e.g. in Sketch *2D Sketch › Sketch Figures* (Line, Circle, Arc …), *2D Sketch › Sketch Tools* (Trim, Extend, Mirror …), *2D Sketch › Constraints* – then **Your functions** (your own and general ones such as Undo and Save).
+  - Tick **Show all functions** (above the rows) to also see the other tabs (in Sketch e.g. *Model*, whose features Alibre lets you start from a sketch), Alibre's menu commands, and at the end the functions that don't work in this mode, marked *(not in Sketch)*.
+  - Type any part of the name, e.g. `ext boss` finds *Extrude Boss*. All words must match, and case doesn't matter. A search looks through everything.
   - Use **↑ ↓ PgUp PgDn** to move and **Enter** to choose. **Esc** cancels.
-  - Functions **with a keyboard shortcut** are listed first and show it on the right.
-  - An **amber background** with "key *n*" means the function is already on another key in this layout.
-  - Choose **(3DxWare default)** to give the key back to 3DxWare's default.
+  - A command's shortcut, or *run by add-on*, is shown on the right.
+  - An **amber background** with "key *n*" means the function is already on another key in this layout. That is allowed – e.g. Undo both on a key and in the radial menu.
+- **Clearing a key or slot** – three ways, for SpaceMouse, Keyboard Pro and radial menu alike:
+  - the **✕** next to a row that has a function,
+  - the **Delete** key on the selected row,
+  - **✕ Clear this key / slot** at the top of the list.
+  A cleared key goes back to 3DxWare's default; a cleared radial slot is empty.
 - **The icon button** on the right of the row lets you choose an image for that function.
 
 ### 2.5 Switch layout automatically
@@ -111,11 +126,15 @@ When this is ticked (the default), the add-on checks the active Alibre window tw
 
 ### 3.1 Why shortcuts matter
 
-The 3DxWare driver can only send **keystrokes** to Alibre.
+The 3DxWare driver can only send **keystrokes** to Alibre. So the add-on gives every function an invisible key (F13–F24 with Ctrl/Shift/Alt; no normal keyboard has these keys). 3DxWare sends that key, the add-on catches it inside Alibre – also when the radial menu had the focus – and runs the function in the Alibre window:
 
-- When you pick an Alibre command that **has** a shortcut (shown on the right in the list), the key "types" that shortcut.
-- When a command has **no** shortcut, the list shows *run by add-on*. The add-on gives it an invisible key (F13–F24 with Ctrl/Shift/Alt; no normal keyboard has these keys). 3DxWare sends that key, the add-on catches it inside Alibre and clicks the command's ribbon button in the active window. **Nothing to set up.**
-- Only your own functions that are not in Alibre's ribbon (e.g. an Alibre Script with its own shortcut) need a shortcut. **Save** warns you about those.
+- A command **with a keyboard shortcut** (shown on the right in the list, e.g. *Extrude Boss* `Ctrl+Alt+B`): the add-on brings the Alibre window forward and types the shortcut, exactly as you would.
+- A command **without** a shortcut (*run by add-on*): the add-on clicks its button in the ribbon – also buttons inside a flyout, such as the variants under *Boss* or *Fillet*.
+- If the command is greyed out or not in this window, a short message appears at the mouse pointer and you hear a beep – nothing else happens.
+
+**Nothing to set up.** Only your own functions that are not in Alibre's ribbon (e.g. an Alibre Script with its own shortcut) need a shortcut. **Save** warns you about those.
+
+*Why not just click everything?* Alibre has many commands twice: a ribbon button and a hidden menu item. Clicking the hidden one can do nothing (it was the case for *Extrude Boss*) or fail. Typing the shortcut or clicking the real ribbon button is what Alibre is built for.
 
 ### 3.2 Giving a function a shortcut (only needed for your own functions)
 
@@ -178,12 +197,15 @@ The add-on writes the macros, button actions and key assignments for you (see th
 | Symptom | What to try |
 |---|---|
 | The LCD shows the 3DxWare defaults or "Desktop" | Click in the Alibre window so it has focus. Check that 3DxWare shows the *Alibre Design* profile. If 3DxWare got stuck, restart the 3DxWare service or the PC. |
-| A key shows the right name but does nothing | Look at the mouse pointer: a short message says when the command is greyed out or not in this window (e.g. Boss Extrude on an assembly-level sketch). Commands only work where Alibre allows them. If there is no message at all, check `%LOCALAPPDATA%\Alibre AddOns\KochSpaceMouse\addon.log`. For a function with a shortcut: the shortcut must be the same as Alibre's (section 3.2). |
+| A key shows the right name but does nothing | Look at the mouse pointer: a short message says when the command is greyed out or not in this window (e.g. Boss Extrude on an assembly-level sketch). Commands only work where Alibre allows them. If there is no message at all, please send a report (section 9). For your own function with a shortcut: the shortcut must be the same as Alibre's (section 3.2). |
+| The keys show Part functions while I'm in a sketch | Click in the Alibre window: the mode only changes while an Alibre design window is in front. Open the dialog – the green dot shows which mode the add-on thinks you are in. If it says Part while Alibre shows the *2D Sketch* tab, please send a report (section 9). |
+| A tab says *mode not seen yet* | Use that mode in Alibre for a few seconds with Alibre in front, then open the dialog again. |
+| The list doesn't have the command I want | Tick **Show all functions**, or type its name in the search box. |
 | The MENU button still shows 3DxWare's own menu | Fill at least one slot in **Radial menu** for this context and click **Save to devices**. If it still doesn't change, restart 3DxWare. |
 | The keys don't follow Part/Assembly/Sketch | Make sure **Switch layout automatically** is ticked and click **Save to devices** once. |
 | The command list is short or has no icons | Open a part *and* an assembly window first (the add-on reads the ribbons of open windows), then reopen the dialog. |
 | The **3Dconnexion** menu is missing in Alibre | Check that `C:\ProgramData\Alibre AddOns\KochSpaceMouse` exists, then run `install.cmd` again with Alibre closed. Look in **Add-on Manager** that *KOCH 3Dconnexion Keys* is enabled. |
-| Anything else | Look at `%LOCALAPPDATA%\Alibre AddOns\KochSpaceMouse\addon.log` and attach it to a [GitHub issue](../../issues). |
+| Anything else | Send a report (section 9). |
 
 ---
 
@@ -194,6 +216,23 @@ Close Alibre and uninstall from **Windows Settings → Apps → KOCH 3Dconnexion
 - unregisters and deletes the add-on,
 - removes all `KOCH_` entries from the 3DxWare profiles (a `.before-uninstall.bak` copy is made),
 - **keeps** your settings in `%APPDATA%\Koch Engineering\SpaceMouse`. Delete that folder by hand if you don't need it.
+
+---
+
+## 9. Something not working? Send a report
+
+**Please read this – it is a short one, and it matters.** This add-on is more complex than it looks: it sits between Alibre Design and the 3Dconnexion driver, two programs that were never made to work together this way. It has to work with many SpaceMouse models (Compact, Wireless, Pro, Enterprise, Keyboard Pro …), several versions of 3DxWare and of Alibre, different Windows languages and settings – and 3Dconnexion's software doesn't always make it easy. We can only test on one PC with one SpaceMouse Enterprise. So things *will* turn up on your setup that we could never see here, and the quickest way to fix them is a report from you.
+
+**About → Report a problem…**
+
+1. Write in a few lines what you did, what you expected and what happened.
+2. Leave **Hide file names and my Windows user name** ticked (recommended): names of your parts, assemblies and exports become `<file 1>`, `<file 2>` …, your Windows user name `<user>` and the PC name `<pc>`. Your own files are not changed – only the copies in the report.
+3. Click **Create report**. A zip file is saved on your Desktop and Explorer shows it – open it first if you want to see exactly what is in it: a short system summary (versions of the add-on, Alibre, Windows), the add-on's log, its settings, what it learned about the modes, and the 3Dconnexion profile for Alibre.
+4. Your e-mail program opens with a message to KOCH Engineering. **Attach the zip file and send it.**
+
+**Nothing is sent automatically.** The add-on doesn't send anything anywhere; you decide whether to send the e-mail. The report is only used to find the problem and is not shared with anyone. If no e-mail program opens, the address is copied to the clipboard.
+
+Please don't post logs in the forum or on GitHub – they are public.
 
 ---
 

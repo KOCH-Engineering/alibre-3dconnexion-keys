@@ -179,6 +179,7 @@ Namespace KochSpaceMouse
         Private ReadOnly _fileNames As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
 
         Private Function FileAlias(name As String) As String
+            If String.Equals(name, "Home", StringComparison.OrdinalIgnoreCase) Then Return name     ' Alibre's start window
             Dim a As String = Nothing
             If Not _fileNames.TryGetValue(name, a) Then
                 a = "<file " & (_fileNames.Count + 1) & ">"
