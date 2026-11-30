@@ -53,6 +53,7 @@ Namespace KochSpaceMouse
 
         Private _designTicks As Integer
         Private _sketchLogged As Boolean?
+        Private _sketchMissingLogged As Boolean
         Private _prewarmed As Boolean
 
         Private Sub OnTick(sender As Object, e As EventArgs)
@@ -83,6 +84,10 @@ Namespace KochSpaceMouse
                 Catch
                 End Try
                 If sk.HasValue AndAlso sk.Value Then ctx = "Sketch"
+                If Not sk.HasValue AndAlso Not _sketchMissingLogged Then
+                    _sketchMissingLogged = True
+                    _log("Sketch detection: no Trim/Extend/Sketch Fillet button found in the ribbon of '" & Form.ActiveForm.Text & "'")
+                End If
                 If sk.HasValue AndAlso (Not _sketchLogged.HasValue OrElse _sketchLogged.Value <> sk.Value) Then
                     _sketchLogged = sk
                     _log("Sketch tools " & If(sk.Value, "enabled -> Sketch", "disabled -> Part"))
@@ -114,16 +119,23 @@ Namespace KochSpaceMouse
             Try
                 Dim ids = _settings.Layout(ctx)
                 Dim kbIds = _settings.Layout(ctx & Contexts.KeyboardSuffix)
-                Dim rmIds = _settings.Layout(ctx & Contexts.RadialSuffix)
                 Dim fs(Contexts.KeyCount - 1) As KeyFunction
                 Dim kb(Contexts.KeyCount - 1) As KeyFunction
-                Dim rm(_settings.RadialSize - 1) As KeyFunction
                 For i = 0 To Contexts.KeyCount - 1
                     fs(i) = Effective(_settings.Find(ids(i)))
                     kb(i) = Effective(_settings.Find(kbIds(i)))
-                    If i < rm.Length Then rm(i) = Effective(_settings.Find(rmIds(i)))
                 Next
-                Dim file = DxWareProfile.Write(fs, kb, rm, ctx, AddressOf Icons.LcdPng)
+                ' all four radial menus are written (each with its own ID); MENU points at the one for this context
+                Dim radials As New Dictionary(Of String, KeyFunction())
+                For Each c In Contexts.All
+                    Dim rmIds = _settings.Layout(c & Contexts.RadialSuffix)
+                    Dim rm(_settings.RadialSize - 1) As KeyFunction
+                    For i = 0 To rm.Length - 1
+                        rm(i) = Effective(_settings.Find(rmIds(i)))
+                    Next
+                    radials(c) = rm
+                Next
+                Dim file = DxWareProfile.Write(fs, kb, radials, ctx, AddressOf Icons.LcdPng)
                 _applied = ctx
                 _log("Applied " & ctx & " layout to " & file)
             Catch ex As Exception

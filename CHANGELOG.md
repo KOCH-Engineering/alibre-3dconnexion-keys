@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **Fix: mixed radial menus** (HaroldL): each context now has its own radial menu with its own ID (Part, Assembly, Sketch, Drawing), all kept in the 3DxWare profile; a context switch only moves the MENU binding. Re-using one ID mixed slots from the previous menu into the new one.
+- Log line when the ribbon has no sketch tools to detect sketch mode with.
 - Update: the installer is checked once more just before it runs. README: *Updates and privacy*.
 
 ## 0.9.0 – 2026-11-29

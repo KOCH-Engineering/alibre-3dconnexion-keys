@@ -78,7 +78,8 @@ Namespace KochSpaceMouse
 
         ''' <summary>Writes the 12 keys and the radial menu. functions(i) Nothing = leave key i+1 to 3DxWare's default.
         ''' radial all Nothing = the MENU button keeps 3DxWare's own menu.</summary>
-        Public Shared Function Write(functions As KeyFunction(), keyboardFunctions As KeyFunction(), radial As KeyFunction(),
+        Public Shared Function Write(functions As KeyFunction(), keyboardFunctions As KeyFunction(),
+                                     radials As Dictionary(Of String, KeyFunction()),
                                      context As String, iconFor As Func(Of KeyFunction, Byte())) As String
             Dim file = FindProfile()
             Dim doc As XDocument
@@ -101,7 +102,7 @@ Namespace KochSpaceMouse
             If keyboardFunctions IsNot Nothing Then
                 WriteDevice(root, KeyboardId, AddressOf KeyboardInput, keyboardFunctions, actions, macros, written, iconFor)
             End If
-            WriteRadial(root, radial, context, actions, macros, written, iconFor)
+            WriteRadial(root, radials, context, actions, macros, written, iconFor)
 
             Dim ws As New XmlWriterSettings With {.Encoding = New UTF8Encoding(False), .Indent = True}
             Dim tmp = file & ".koch.tmp"
@@ -174,10 +175,19 @@ Namespace KochSpaceMouse
         ' The MENU button: V3DK_MENU on Pro/Enterprise; the SpaceMouse Compact's (and Wireless') left button is
         ' looked up as V3DK_MENU_1 first (3DxWare binds its "Common Tools" radial menu there), so bind both
         Public Shared ReadOnly MenuInputs As String() = {"V3DK_MENU", "V3DK_MENU_1"}
-        Private Const RadialMenuId As String = "KOCH_MenuRM_Alibre"
-        Private Const RadialActionId As String = "KOCH_RadialMenu_Alibre"
+        ' One menu per context with its own ID ("KOCH_MenuRM_Part" ...). All of them stay in the profile; a context
+        ' switch only moves the MENU binding. 3DxPieMenus keeps menus it has seen by ID, so re-using one ID for
+        ' different contents mixed old and new slots (HaroldL: "part of the part buttons and part of the sketch").
+        Private Shared Function MenuIdFor(ctx As String) As String
+            Return Prefix & "MenuRM_" & ctx
+        End Function
 
-        Private Shared Sub WriteRadial(root As XElement, radial As KeyFunction(), context As String, actions As XElement, macros As XElement,
+        Private Shared Function MenuActionFor(ctx As String) As String
+            Return Prefix & "RadialMenu_" & ctx
+        End Function
+
+        Private Shared Sub WriteRadial(root As XElement, radials As Dictionary(Of String, KeyFunction()), context As String,
+                                       actions As XElement, macros As XElement,
                                        written As HashSet(Of String), iconFor As Func(Of KeyFunction, Byte()))
             ' remove what we wrote before
             Dim menus = root.Element("Menus")
@@ -187,8 +197,10 @@ Namespace KochSpaceMouse
             Dim bank = GetBank(root, StandardMouseId)
             bank.Elements("Button").Where(Function(b) MenuInputs.Contains(InputOf(b)) AndAlso OutputOf(b).StartsWith(Prefix)).ToList().ForEach(Sub(b) b.Remove())
 
-            If radial Is Nothing OrElse radial.All(Function(f) f Is Nothing) Then
-                ' nothing chosen: leave the MENU button to 3DxWare
+            Dim filled = If(radials, New Dictionary(Of String, KeyFunction())).
+                         Where(Function(kv) kv.Value IsNot Nothing AndAlso kv.Value.Any(Function(f) f IsNot Nothing)).ToList()
+            If filled.Count = 0 Then
+                ' nothing chosen anywhere: leave the MENU button to 3DxWare
                 If menus IsNot Nothing AndAlso Not menus.Elements("Menu").Any() Then menus.Remove()
                 If Not bank.Elements("Button").Any() Then
                     Dim dev = bank.Parent
@@ -206,36 +218,39 @@ Namespace KochSpaceMouse
                 menus.AddFirst(New XElement("Executable", "3DxPieMenus.exe"))
             End If
 
-            Dim menuName = "Alibre " & If(String.IsNullOrEmpty(context), "", context)
-            Dim menu As New XElement("Menu", New XAttribute("Type", "Radial"),
-                New XElement("ID", RadialMenuId),
-                New XElement("Name", menuName.Trim()),
-                New XElement("GesturesEnabled", "true"),
-                New XElement("Style", If(radial.Length <= 4, "FourButton", "EightButton")))
-            For i = 0 To Math.Min(radial.Length, Contexts.RadialSlots) - 1
-                Dim f = radial(i)
-                If f Is Nothing Then Continue For
-                Dim actionId = AddAction(f, actions, macros, written, iconFor)
-                menu.Add(New XElement("Button",
-                    New XElement("Input", New XElement("ActionID", "MenuButton_" & (i + 1))),
-                    New XElement("Output", New XElement("ActionID", actionId))))
-            Next
-            menus.Add(menu)
-
-            ' the ButtonAction that opens the menu (same form as 3DxWare writes it)
             Dim xsi As XNamespace = "http://www.w3.org/2001/XMLSchema-instance"
             If root.Attribute(XNamespace.Xmlns + "xsi") Is Nothing Then root.Add(New XAttribute(XNamespace.Xmlns + "xsi", xsi.NamespaceName))
-            actions.Add(New XElement("ButtonAction", New XAttribute("Type", "Menu"), New XAttribute(xsi + "type", "ButtonAction_Menu"),
-                New XElement("ID", RadialActionId),
-                New XElement("Name", menuName.Trim()),
-                New XElement("MenuID", RadialMenuId)))
+            For Each kv In filled
+                Dim radial = kv.Value
+                Dim menuName = "Alibre " & kv.Key
+                Dim menu As New XElement("Menu", New XAttribute("Type", "Radial"),
+                    New XElement("ID", MenuIdFor(kv.Key)),
+                    New XElement("Name", menuName),
+                    New XElement("GesturesEnabled", "true"),
+                    New XElement("Style", If(radial.Length <= 4, "FourButton", "EightButton")))
+                For i = 0 To Math.Min(radial.Length, Contexts.RadialSlots) - 1
+                    Dim f = radial(i)
+                    If f Is Nothing Then Continue For
+                    Dim actionId = AddAction(f, actions, macros, written, iconFor)
+                    menu.Add(New XElement("Button",
+                        New XElement("Input", New XElement("ActionID", "MenuButton_" & (i + 1))),
+                        New XElement("Output", New XElement("ActionID", actionId))))
+                Next
+                menus.Add(menu)
+                ' the ButtonAction that opens the menu (same form as 3DxWare writes it)
+                actions.Add(New XElement("ButtonAction", New XAttribute("Type", "Menu"), New XAttribute(xsi + "type", "ButtonAction_Menu"),
+                    New XElement("ID", MenuActionFor(kv.Key)),
+                    New XElement("Name", menuName),
+                    New XElement("MenuID", MenuIdFor(kv.Key))))
+            Next
 
-            ' MENU button -> our menu (a button the user mapped there himself is replaced; 3DxWare's default comes back when the menu is emptied)
+            ' MENU button -> the menu of the active context; with an empty menu there, 3DxWare's own menu comes back
+            If Not filled.Any(Function(kv) kv.Key = context) Then Return
             bank.Elements("Button").Where(Function(b) MenuInputs.Contains(InputOf(b))).ToList().ForEach(Sub(b) b.Remove())
             For Each menuIn In MenuInputs
                 bank.Add(New XElement("Button",
                     New XElement("Input", New XElement("ActionID", menuIn)),
-                    New XElement("Output", New XElement("ActionID", RadialActionId))))
+                    New XElement("Output", New XElement("ActionID", MenuActionFor(context)))))
             Next
         End Sub
 
