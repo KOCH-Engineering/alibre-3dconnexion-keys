@@ -88,6 +88,9 @@ Namespace KochSpaceMouse
             EnsureLoaded()
             Dim mine As List(Of String) = Nothing
             If Not _pages.TryGetValue(mode, mine) OrElse mine.Count = 0 Then Return New List(Of String)
+            ' a tab named after the mode ("2D Sketch" for Sketch) is its own tab, whatever else is known
+            Dim named = mine.Where(Function(p) p.IndexOf(mode, StringComparison.OrdinalIgnoreCase) >= 0).ToList()
+            If named.Count > 0 Then Return named
             Dim own As New List(Of String)
             For Each kv In _pages
                 If String.Equals(kv.Key, mode, StringComparison.OrdinalIgnoreCase) Then Continue For
