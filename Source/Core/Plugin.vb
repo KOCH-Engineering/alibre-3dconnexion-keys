@@ -76,6 +76,11 @@ Namespace KochSpaceMouse
                 End If
             End If
             If ctx <> "" Then _runner.Track(Form.ActiveForm)
+            ' Only an Alibre window in front tells the mode. With another program in front - also 3Dconnexion's own
+            ' radial menu window - or this add-on's dialog, keep the current layout: the sketch check can't see the
+            ' ribbon then and would wrongly switch a sketch to Part.
+            Dim front = Form.ActiveForm
+            If ctx <> "" AndAlso (front Is Nothing OrElse front.GetType().Assembly Is GetType(Plugin).Assembly) Then Return
             ' a part window with the sketch tools enabled is a sketch (the loader's API check does not see it)
             If ctx = "Part" AndAlso Form.ActiveForm IsNot Nothing Then
                 Dim sk As Boolean? = Nothing
