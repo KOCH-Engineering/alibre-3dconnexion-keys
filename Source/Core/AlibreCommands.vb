@@ -242,17 +242,59 @@ Namespace KochSpaceMouse
                 For Each page In owner.Pages
                     For Each grp In page.Groups
                         For Each link In grp.ItemLinks
-                            Try
-                                Dim item = link.Item
-                                If item IsNot Nothing AndAlso Not map.ContainsKey(item) Then map(item) = CStr(page.Text) & " / " & CStr(grp.Text)
-                            Catch
-                            End Try
+                            AddToPageMap(map, link, CStr(page.Text) & " / " & CStr(grp.Text), 0)
                         Next
                     Next
                 Next
             Catch
             End Try
             Return map
+        End Function
+
+        ' an item and - for flyouts and drop-down buttons - the items inside it get the page and group of the button
+        Private Sub AddToPageMap(map As Dictionary(Of Object, String), link As Object, place As String, depth As Integer)
+            Dim item As Object = Nothing
+            Try
+                item = link.Item
+            Catch
+            End Try
+            If item Is Nothing OrElse map.ContainsKey(item) Then Return
+            map(item) = place
+            If depth >= 3 Then Return
+            For Each holder In {item, Prop(item, "DropDownControl")}
+                If holder Is Nothing Then Continue For
+                Dim links = TryCast(Prop(holder, "ItemLinks"), IEnumerable)
+                If links Is Nothing Then Continue For
+                Try
+                    For Each l In links
+                        AddToPageMap(map, l, place, depth + 1)
+                    Next
+                Catch
+                End Try
+            Next
+        End Sub
+
+        ''' <summary>The ribbon tabs shown in this window right now, in ribbon order.</summary>
+        Public Function VisiblePages(form As Form) As List(Of String)
+            Dim result As New List(Of String)
+            If form Is Nothing Then Return result
+            Dim ribbons As New List(Of Object)
+            FindRibbons(form, ribbons, 0)
+            For Each r In ribbons
+                Dim pages = TryCast(Prop(r, "Pages"), IEnumerable)
+                If pages Is Nothing Then Continue For
+                Try
+                    For Each page In pages
+                        Dim cat = Prop(page, "Category")
+                        If Not NotFalse(Prop(page, "Visible")) Then Continue For
+                        If cat IsNot Nothing AndAlso Not NotFalse(Prop(cat, "Visible")) Then Continue For
+                        Dim t = CStr(If(Prop(page, "Text"), "")).Replace("&", "").Trim()
+                        If t <> "" AndAlso Not result.Contains(t) Then result.Add(t)
+                    Next
+                Catch
+                End Try
+            Next
+            Return result
         End Function
 
         ' First line of the screen tip, e.g. "Extrude Boss"

@@ -130,8 +130,9 @@ Namespace KochSpaceMouse
                     Return
                 End If
                 _learnTicks = -1             ' once per visit to the mode
-                Dim added = ModeMemory.Learn(ctx, names)
-                If first OrElse added > 0 Then _log("Mode " & ctx & ": " & names.Count & " clickable commands, " & added & " new")
+                Dim pages = AlibreCommands.VisiblePages(win)
+                Dim added = ModeMemory.Learn(ctx, names, pages)
+                If first OrElse added > 0 Then _log("Mode " & ctx & ": " & names.Count & " clickable commands, " & added & " new; tabs: " & String.Join(", ", pages))
             Catch ex As Exception
                 _log("Learning mode " & ctx & " failed: " & ex.Message)
             End Try

@@ -11,6 +11,14 @@ Namespace KochSpaceMouse
     ''' <summary>Draws one entry (string or KeyFunction) in a rectangle.</summary>
     Public Delegate Sub DrawEntry(g As Graphics, r As Rectangle, item As Object, selected As Boolean, inList As Boolean, font As Font)
 
+    ''' <summary>A heading in the list (a ribbon tab and group); it cannot be picked.</summary>
+    Public Class PickerHeader
+        Public Property Text As String
+        Public Overrides Function ToString() As String
+            Return Text
+        End Function
+    End Class
+
     Public Class FunctionPicker
         Inherits Control
 
@@ -166,6 +174,7 @@ Namespace KochSpaceMouse
                 _list.BeginUpdate()
                 _list.Items.Clear()
                 For Each it In _owner.Items
+                    If TypeOf it Is PickerHeader AndAlso q <> "" Then Continue For     ' headings only in the full list
                     Dim text = If(TypeOf it Is KeyFunction, CType(it, KeyFunction).Name & " " & CType(it, KeyFunction).Shortcut, CStr(it))
                     If words.All(Function(w) text.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) Then _list.Items.Add(it)
                 Next
@@ -183,9 +192,11 @@ Namespace KochSpaceMouse
                 Select Case e.KeyCode
                     Case Keys.Down
                         If _list.SelectedIndex < _list.Items.Count - 1 Then _list.SelectedIndex += 1
+                        If TypeOf _list.SelectedItem Is PickerHeader AndAlso _list.SelectedIndex < _list.Items.Count - 1 Then _list.SelectedIndex += 1
                         e.Handled = True
                     Case Keys.Up
                         If _list.SelectedIndex > 0 Then _list.SelectedIndex -= 1
+                        If TypeOf _list.SelectedItem Is PickerHeader AndAlso _list.SelectedIndex > 0 Then _list.SelectedIndex -= 1
                         e.Handled = True
                     Case Keys.PageDown
                         _list.SelectedIndex = Math.Min(_list.Items.Count - 1, _list.SelectedIndex + 15)
@@ -204,6 +215,7 @@ Namespace KochSpaceMouse
             End Sub
 
             Private Sub Pick(item As Object)
+                If TypeOf item Is PickerHeader Then Return
                 Close()
                 _owner.Choose(item)
                 _owner.Focus()

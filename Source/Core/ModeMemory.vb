@@ -11,6 +11,7 @@ Namespace KochSpaceMouse
     Public Module ModeMemory
         Private ReadOnly _seen As New Dictionary(Of String, HashSet(Of String))(StringComparer.OrdinalIgnoreCase)
         Private ReadOnly _everywhere As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _pages As New Dictionary(Of String, List(Of String))(StringComparer.OrdinalIgnoreCase)
         Private _loaded As Boolean
 
         Private ReadOnly Property FilePath As String
@@ -27,6 +28,10 @@ Namespace KochSpaceMouse
                 For Each line In File.ReadAllLines(FilePath)
                     Dim p = line.Split(ControlChars.Tab)
                     If p.Length = 2 AndAlso p(1) <> "" Then AddName(p(0), p(1))
+                    If p.Length = 3 AndAlso p(1) = "#page" Then
+                        If Not _pages.ContainsKey(p(0)) Then _pages(p(0)) = New List(Of String)
+                        _pages(p(0)).Add(p(2))
+                    End If
                 Next
             Catch
             End Try
@@ -49,21 +54,46 @@ Namespace KochSpaceMouse
         End Function
 
         ''' <summary>Adds what was clickable now; returns how many were new.</summary>
-        Public Function Learn(mode As String, names As IEnumerable(Of String)) As Integer
+        Public Function Learn(mode As String, names As IEnumerable(Of String), pages As List(Of String)) As Integer
             EnsureLoaded()
             Dim added = 0
             Dim first = Not _seen.ContainsKey(mode)
             For Each n In names
                 If Not String.IsNullOrWhiteSpace(n) AndAlso AddName(mode, n.Trim()) Then added += 1
             Next
-            If added > 0 OrElse first Then
+            Dim old As List(Of String) = Nothing
+            Dim pagesChanged = pages IsNot Nothing AndAlso pages.Count > 0 AndAlso
+                               (Not _pages.TryGetValue(mode, old) OrElse Not old.SequenceEqual(pages))
+            If pagesChanged Then _pages(mode) = New List(Of String)(pages)
+            If added > 0 OrElse first OrElse pagesChanged Then
                 Try
                     Directory.CreateDirectory(Settings.Folder)
-                    File.WriteAllLines(FilePath, _seen.SelectMany(Function(kv) kv.Value.OrderBy(Function(x) x).Select(Function(x) kv.Key & ControlChars.Tab & x)))
+                    Dim lines = _pages.SelectMany(Function(kv) kv.Value.Select(Function(x) kv.Key & ControlChars.Tab & "#page" & ControlChars.Tab & x)).ToList()
+                    lines.AddRange(_seen.SelectMany(Function(kv) kv.Value.OrderBy(Function(x) x).Select(Function(x) kv.Key & ControlChars.Tab & x)))
+                    File.WriteAllLines(FilePath, lines)
                 Catch
                 End Try
             End If
             Return added
+        End Function
+
+        ''' <summary>The ribbon tabs that belong to this mode: those shown in it but hidden in a related mode
+        ''' (Sketch: "2D Sketch", which Part does not show); else its first tab. Empty if not known yet.</summary>
+        Public Function OwnPages(mode As String) As List(Of String)
+            EnsureLoaded()
+            Dim mine As List(Of String) = Nothing
+            If Not _pages.TryGetValue(mode, mine) OrElse mine.Count = 0 Then Return New List(Of String)
+            Dim own As New List(Of String)
+            For Each kv In _pages
+                If String.Equals(kv.Key, mode, StringComparison.OrdinalIgnoreCase) Then Continue For
+                Dim shared_ = mine.Where(Function(p) kv.Value.Contains(p)).Count()
+                If shared_ * 2 < mine.Count Then Continue For          ' another kind of window (assembly vs part)
+                For Each p In mine
+                    If Not kv.Value.Contains(p) AndAlso Not own.Contains(p) Then own.Add(p)
+                Next
+            Next
+            If own.Count = 0 Then own.Add(mine.First(Function(p) True))
+            Return own
         End Function
 
         ''' <summary>True/False if this mode is known and the function is an Alibre command seen in some mode;

@@ -239,6 +239,16 @@ Namespace KochSpaceMouse
             LoadContext()
         End Sub
 
+        ' ribbon place of each Alibre command: caption or command name -> "Tab / Group"
+        Private ReadOnly _placeOf As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+
+        Private Function PlaceOf(f As KeyFunction) As String()
+            Dim p As String = Nothing
+            If Not String.IsNullOrEmpty(f.Command) AndAlso _placeOf.TryGetValue(f.Command, p) Then Return p.Split(New String() {" / "}, 2, StringSplitOptions.None)
+            If _placeOf.TryGetValue(f.Name.Trim(), p) Then Return p.Split(New String() {" / "}, 2, StringSplitOptions.None)
+            Return {"", ""}
+        End Function
+
         Private Sub ScanAlibre()
             Try
                 Cursor = Cursors.WaitCursor
@@ -247,6 +257,12 @@ Namespace KochSpaceMouse
                     Diag.Log("Scan: " & line)
                 Next
                 Dim names As New HashSet(Of String)(_settings.Functions.Select(Function(f) f.Name.ToLowerInvariant()))
+                For Each c In found
+                    If c.Page <> "" Then
+                        If Not _placeOf.ContainsKey(c.Caption) Then _placeOf(c.Caption) = c.Page
+                        If c.Id <> "" AndAlso Not _placeOf.ContainsKey(c.Id) Then _placeOf(c.Id) = c.Page
+                    End If
+                Next
                 For Each c In found
                     If names.Contains(c.Caption.ToLowerInvariant()) Then Continue For
                     names.Add(c.Caption.ToLowerInvariant())
@@ -298,6 +314,16 @@ Namespace KochSpaceMouse
         End Sub
 
         Private Sub DrawChoice(g As Graphics, r As Rectangle, item As Object, selected As Boolean, inList As Boolean, fnt As Font, keyIx As Integer)
+            If TypeOf item Is PickerHeader Then
+                Using bg As New SolidBrush(Color.FromArgb(&HF0, &HF3, &HF7))
+                    g.FillRectangle(bg, r)
+                End Using
+                Using hf As New Font(fnt, FontStyle.Bold)
+                    TextRenderer.DrawText(g, item.ToString(), hf, New Rectangle(r.X + 6, r.Y, r.Width - 8, r.Height), Accent,
+                                          TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.EndEllipsis)
+                End Using
+                Return
+            End If
             Dim f = TryCast(item, KeyFunction)
             Dim fore = If(selected, SystemColors.HighlightText, SystemColors.WindowText)
             Dim dim_ = If(selected, SystemColors.HighlightText, Color.Gray)
@@ -502,10 +528,15 @@ Namespace KochSpaceMouse
             Dim items As New List(Of Object) From {DefaultItem}
             Dim all As New List(Of KeyFunction)(_settings.Functions)
             all.AddRange(_alibre)
-            ' functions for this context (and general ones) first, then the rest; alphabetical within each group
-            items.AddRange(all.Where(Function(f) _showAll.Checked OrElse Not OtherContext(f)) _
-                              .OrderBy(Function(f) If(OtherContext(f), 1, 0)) _
-                              .ThenBy(Function(f) f.Name, StringComparer.CurrentCultureIgnoreCase))
+            Dim own = ModeMemory.OwnPages(_context)
+            If own.Count = 0 Then
+                ' mode not seen yet: functions for this context (and general ones) first, then the rest
+                items.AddRange(all.Where(Function(f) _showAll.Checked OrElse Not OtherContext(f)) _
+                                  .OrderBy(Function(f) If(OtherContext(f), 1, 0)) _
+                                  .ThenBy(Function(f) f.Name, StringComparer.CurrentCultureIgnoreCase))
+            Else
+                items.AddRange(GroupedItems(all, own))
+            End If
             _previewLabel.Text = {"LCD preview (click a key to edit it)",
                                   "Keyboard Pro keys - no display on the keyboard, the icons are for your overview (click a key to edit it)",
                                   "Radial menu - opens with the MENU button on any SpaceMouse (left button on the Compact). Click a slot to edit it"}(_device)
@@ -524,6 +555,42 @@ Namespace KochSpaceMouse
             SelectKey(_selected, False)
             _lcd.Invalidate()
         End Sub
+
+        ' The list like the ribbon: this mode's own tab first, grouped as in Alibre (e.g. "2D Sketch › Sketch Figures"),
+        ' then your own functions; with "Show all functions" also the other tabs, menus and the other modes' functions.
+        Private Function GroupedItems(all As List(Of KeyFunction), own As List(Of String)) As List(Of Object)
+            Dim byName = StringComparer.CurrentCultureIgnoreCase
+            Dim result As New List(Of Object)
+            Dim used As New HashSet(Of KeyFunction)
+            Dim fits = all.Where(Function(f) Not OtherContext(f)).ToList()
+            Dim addGroup = Sub(title As String, fs As IEnumerable(Of KeyFunction))
+                               Dim list = fs.Where(Function(f) Not used.Contains(f)).OrderBy(Function(f) f.Name, byName).ToList()
+                               If list.Count = 0 Then Return
+                               result.Add(New PickerHeader With {.Text = title})
+                               For Each f In list
+                                   result.Add(f)
+                                   used.Add(f)
+                               Next
+                           End Sub
+            Dim tabGroups = Sub(tabName As String, fs As IEnumerable(Of KeyFunction))
+                                For Each grp In fs.Where(Function(f) PlaceOf(f)(0) = tabName).GroupBy(Function(f) PlaceOf(f)(1)).OrderBy(Function(g) g.Key, byName)
+                                    addGroup(tabName & If(grp.Key <> "", "  ›  " & grp.Key, ""), grp)
+                                Next
+                            End Sub
+            For Each tabName In own
+                tabGroups(tabName, fits)
+            Next
+            addGroup("Your functions", fits.Where(Function(f) _settings.Functions.Contains(f)))
+            If _showAll.Checked Then
+                Dim tabs = fits.Select(Function(f) PlaceOf(f)(0)).Where(Function(t) t <> "" AndAlso Not own.Contains(t)).Distinct().OrderBy(Function(t) t, byName).ToList()
+                For Each tabName In tabs
+                    tabGroups(tabName, fits)
+                Next
+                addGroup("Other Alibre commands (menus)", fits)
+                addGroup("Not available in " & _context & " mode", all)
+            End If
+            Return result
+        End Function
 
         Private Sub UpdateIconButton(i As Integer)
             Dim btn = CType(_rows(i).Controls(4), Button)    ' 0 label, 1 number, 2 picker, 3 clear (✕), 4 icon
