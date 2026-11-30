@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Fix: radial menu showed functions from another mode** (HaroldL): 3Dconnexion's radial menu window keeps the previous menu's button in every slot the new menu leaves out. Empty slots are now written as *disabled*, so a Sketch menu with 3 functions shows only those 3.
+
 ## 0.10.0 – 2026-11-30
 
 **Fixes for HaroldL's report – the keys follow Alibre reliably**

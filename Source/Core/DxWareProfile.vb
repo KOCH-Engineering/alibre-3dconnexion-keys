@@ -230,8 +230,10 @@ Namespace KochSpaceMouse
                     New XElement("Style", If(radial.Length <= 4, "FourButton", "EightButton")))
                 For i = 0 To Math.Min(radial.Length, Contexts.RadialSlots) - 1
                     Dim f = radial(i)
-                    If f Is Nothing Then Continue For
-                    Dim actionId = AddAction(f, actions, macros, written, iconFor)
+                    ' an empty slot is written too, as "disabled": 3DxWare's radial menu window keeps the button of
+                    ' the menu it showed before in every slot the new menu leaves out (HaroldL: Part functions in
+                    ' the Sketch menu, or 3Dconnexion's own)
+                    Dim actionId = If(f Is Nothing, "Driver_Disabled", AddAction(f, actions, macros, written, iconFor))
                     menu.Add(New XElement("Button",
                         New XElement("Input", New XElement("ActionID", "MenuButton_" & (i + 1))),
                         New XElement("Output", New XElement("ActionID", actionId))))
