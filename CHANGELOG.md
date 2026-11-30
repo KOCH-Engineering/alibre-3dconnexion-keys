@@ -1,5 +1,9 @@
 # Changelog
 
+
+## Unreleased
+- Report a problem: when the report is made, a window on top of everything shows where the zip file is (full path), with **Show in folder** and **Copy path** – the e-mail window could hide the Desktop. Alibre's start window *Home* is no longer renamed in the report.
+
 ## 0.10.2 – 2026-11-30
 - **Fix: radial menu showed functions from another mode** (HaroldL): 3Dconnexion's radial menu window keeps the previous menu's button in every slot the new menu leaves out. Empty slots are now written as *Empty* (an action that does nothing), so a Sketch menu with 3 functions shows only those 3.
 

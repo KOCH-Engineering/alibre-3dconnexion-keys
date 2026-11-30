@@ -112,22 +112,52 @@ Namespace KochSpaceMouse
                 opened = True
             Catch
             End Try
-            If opened Then
-                MessageBox.Show(Me, "The report is on your Desktop:" & vbCrLf & Path.GetFileName(zipPath) & vbCrLf & vbCrLf &
-                                "Attach it to the e-mail that has opened, and send it. Thank you!",
-                                Text, MessageBoxButtons.OK, MessageBoxIcon.Information)
-            Else
+            ShowWhere(zipPath, opened)
+            DialogResult = DialogResult.OK
+            Close()
+        End Sub
+
+        ' The report's place, with its full path, on top of everything (the e-mail window may have opened over Alibre)
+        Private Sub ShowWhere(zipPath As String, mailOpened As Boolean)
+            If Not mailOpened Then
                 Try
                     Clipboard.SetText(MailTo)
                 Catch
                 End Try
-                MessageBox.Show(Me, "The report is on your Desktop:" & vbCrLf & Path.GetFileName(zipPath) & vbCrLf & vbCrLf &
-                                "No e-mail program opened. Please send the file to " & MailTo &
-                                " (the address is copied to the clipboard). Thank you!",
-                                Text, MessageBoxButtons.OK, MessageBoxIcon.Information)
             End If
-            DialogResult = DialogResult.OK
-            Close()
+            Using f As New Form With {.Text = "Report a problem - " & _product, .FormBorderStyle = FormBorderStyle.FixedDialog,
+                                      .MaximizeBox = False, .MinimizeBox = False, .ShowInTaskbar = False, .TopMost = True,
+                                      .StartPosition = FormStartPosition.CenterScreen, .BackColor = Color.White,
+                                      .Font = New Font("Segoe UI", 9.0F), .ClientSize = New Size(520, 216)}
+                f.Controls.Add(New Label With {.Text = "Your report is ready", .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
+                                               .Location = New Point(18, 14), .AutoSize = True})
+                f.Controls.Add(New Label With {
+                    .Text = If(mailOpened,
+                               "Attach this file to the e-mail that has opened, and send it:",
+                               "No e-mail program opened. Please send this file to " & MailTo & " (the address is copied to the clipboard):"),
+                    .Location = New Point(20, 48), .Size = New Size(480, 36)})
+                f.Controls.Add(New TextBox With {.Text = zipPath, .ReadOnly = True, .Location = New Point(20, 88), .Width = 480, .BackColor = Color.White})
+                f.Controls.Add(New Label With {.Text = "Tip: drag the file from the folder window into the e-mail.",
+                                               .ForeColor = Color.DimGray, .Location = New Point(20, 118), .AutoSize = True})
+                Dim showIt As New Button With {.Text = "Show in folder", .Size = New Size(120, 30), .Location = New Point(20, 166)}
+                AddHandler showIt.Click, Sub()
+                                             Try
+                                                 Process.Start("explorer.exe", "/select,""" & zipPath & """")
+                                             Catch
+                                             End Try
+                                         End Sub
+                Dim copyIt As New Button With {.Text = "Copy path", .Size = New Size(100, 30), .Location = New Point(148, 166)}
+                AddHandler copyIt.Click, Sub()
+                                             Try
+                                                 Clipboard.SetText(zipPath)
+                                             Catch
+                                             End Try
+                                         End Sub
+                Dim ok As New Button With {.Text = "Done", .Size = New Size(100, 30), .Location = New Point(400, 166), .DialogResult = DialogResult.OK}
+                f.Controls.Add(showIt) : f.Controls.Add(copyIt) : f.Controls.Add(ok)
+                f.AcceptButton = ok : f.CancelButton = ok
+                f.ShowDialog(Me)
+            End Using
         End Sub
 
         Private Function Build() As String
