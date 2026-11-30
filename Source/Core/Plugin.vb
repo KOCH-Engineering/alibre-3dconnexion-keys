@@ -98,6 +98,7 @@ Namespace KochSpaceMouse
                     _log("Sketch tools " & If(sk.Value, "enabled -> Sketch", "disabled -> Part"))
                 End If
             End If
+            If ctx <> "" Then _current = ctx
             LearnMode(ctx)
             If Not _settings.AutoSwitch Then Return
             If ctx = "" OrElse ctx = _applied Then Return
@@ -105,6 +106,7 @@ Namespace KochSpaceMouse
         End Sub
 
         ' note which commands Alibre lets you click in each mode, once the mode has been steady for 2 s
+        Private _current As String = ""      ' the mode Alibre is in, sketch included (the API alone says Part)
         Private _learnCtx As String = ""
         Private _learnTicks As Integer
 
@@ -193,6 +195,7 @@ Namespace KochSpaceMouse
                 ctx = _getContext()
             Catch
             End Try
+            If ctx <> "" AndAlso _current <> "" Then ctx = _current    ' open on the mode you are in - Sketch too
             ' edit a copy, so Cancel really cancels
             Dim copy = Settings.FromXml(_settings.ToXml())
             Using f As New ConfigForm(copy, ctx)

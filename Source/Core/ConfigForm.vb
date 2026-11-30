@@ -38,11 +38,14 @@ Namespace KochSpaceMouse
         Private Shared ReadOnly DefaultItem As String = "(3DxWare default)"
         Private Shared ReadOnly Red As Color = Color.FromArgb(&HC6, &H28, &H28)
         Private Shared ReadOnly Accent As Color = Color.FromArgb(&H18, &H5F, &HA5)
+        Private ReadOnly _alibreMode As String          ' the mode Alibre is in now ("" = no design window)
+        Private Shared ReadOnly NowGreen As Color = Color.FromArgb(&H2E, &H9E, &H4F)
         Private Shared ReadOnly AccentBg As Color = Color.FromArgb(&HE6, &HF1, &HFB)
 
         Public Sub New(settings As Settings, startContext As String)
             _settings = settings
             _context = If(Contexts.All.Contains(startContext), startContext, "Part")
+            _alibreMode = If(Contexts.All.Contains(startContext), startContext, "")
 
             Text = "3Dconnexion keys"
             Font = New Font("Segoe UI", 9.0F)
@@ -108,13 +111,18 @@ Namespace KochSpaceMouse
             ' context: tabs with a blue bar under the chosen one (what Alibre window the layout is for)
             Dim x = 20
             For Each c In Contexts.All
-                Dim tab As New ContextTab With {.Text = c, .Size = New Size(128, 36), .Location = New Point(x, 45), .Tag = c}
+                Dim tab As New ContextTab With {.Text = c, .Size = New Size(128, 36), .Location = New Point(x, 45), .Tag = c,
+                                                .IsAlibreMode = (c = _alibreMode)}
                 AddHandler tab.Click, AddressOf OnTab
                 _tabs.Add(tab)
                 Controls.Add(tab)
                 x += 130
             Next
             Controls.Add(New Label With {.BackColor = Color.Gainsboro, .Location = New Point(20, 81), .Size = New Size(720, 1)})
+            If _alibreMode <> "" Then
+                Controls.Add(New Label With {.Text = "●  Alibre is in " & _alibreMode & " mode", .ForeColor = NowGreen,
+                                             .Location = New Point(545, 57), .Size = New Size(195, 18), .TextAlign = ContentAlignment.MiddleRight})
+            End If
 
             ' device: small segmented buttons (what the layout is written to)
             Dim hasMouse, hasKeyboard As Boolean
@@ -671,6 +679,9 @@ Namespace KochSpaceMouse
                 BackColor = Color.White
             End Sub
 
+            ''' <summary>The mode Alibre is in right now: a small green dot after the name.</summary>
+            Public Property IsAlibreMode As Boolean
+
             Public Property Selected As Boolean
                 Get
                     Return _selected
@@ -707,6 +718,11 @@ Namespace KochSpaceMouse
                     DrawIcon(g, Text, New RectangleF(x0, iy, isz, isz), col)
                     TextRenderer.DrawText(g, Text, fnt, New Rectangle(x0 + isz + 6, 0, tw + 4, Height - 3), col,
                                           TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.NoPadding)
+                    If IsAlibreMode Then
+                        Using dot As New SolidBrush(NowGreen)
+                            g.FillEllipse(dot, x0 + isz + 6 + tw + 3, iy - 1, 7, 7)
+                        End Using
+                    End If
                 End Using
                 If _selected Then
                     Using bar As New SolidBrush(Accent)
