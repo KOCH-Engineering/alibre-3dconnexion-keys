@@ -599,6 +599,10 @@ Namespace KochSpaceMouse
                 FindRibbons(form, ribbons, 0)
                 For Each r In ribbons
                     RememberPlaces(r)
+                Next
+                Dim alts As New Dictionary(Of String, List(Of Object))(StringComparer.OrdinalIgnoreCase)
+                _altsByForm(form) = alts
+                For Each r In ribbons
                     Try
                         For Each it In r.Items
                             Try
@@ -616,6 +620,9 @@ Namespace KochSpaceMouse
                                 If Not String.IsNullOrEmpty(cap) Then
                                     cap = cap.Replace("&", "").Trim().TrimEnd("."c, "…"c).Trim()
                                     If Not maps.Item2.ContainsKey(cap) Then maps.Item2(cap) = it
+                                    _captionOf(it) = cap
+                                    If Not alts.ContainsKey(cap) Then alts(cap) = New List(Of Object)
+                                    alts(cap).Add(it)
                                     Dim nice = Contexts.Readable(cap)
                                     If nice <> cap AndAlso Not maps.Item2.ContainsKey(nice) Then maps.Item2(nice) = it
                                 End If
@@ -631,10 +638,29 @@ Namespace KochSpaceMouse
                 If maps.Item1.Count + maps.Item2.Count > 0 Then _itemsByForm(form) = maps
             End If
             Dim found As Object = Nothing
-            If Not String.IsNullOrEmpty(command) AndAlso maps.Item1.TryGetValue(command, found) Then Return found
-            If Not String.IsNullOrEmpty(caption) AndAlso maps.Item2.TryGetValue(caption.Trim(), found) Then Return found
-            If Not String.IsNullOrEmpty(shortcut) AndAlso maps.Item3.TryGetValue(shortcut.Trim().ToUpperInvariant(), found) Then Return found
+            If Not String.IsNullOrEmpty(command) AndAlso maps.Item1.TryGetValue(command, found) Then Return OnRibbon(form, found)
+            If Not String.IsNullOrEmpty(caption) AndAlso maps.Item2.TryGetValue(caption.Trim(), found) Then Return OnRibbon(form, found)
+            If Not String.IsNullOrEmpty(shortcut) AndAlso maps.Item3.TryGetValue(shortcut.Trim().ToUpperInvariant(), found) Then Return OnRibbon(form, found)
             Return Nothing
+        End Function
+
+        Private ReadOnly _altsByForm As New Dictionary(Of Form, Dictionary(Of String, List(Of Object)))
+        Private ReadOnly _captionOf As New Dictionary(Of Object, String)
+
+        ' Alibre often has a command twice: the ribbon button and a hidden menu item (with the shortcut).
+        ' Clicking the hidden one may do nothing or fail - use the ribbon button with the same caption.
+        Private Function OnRibbon(form As Form, item As Object) As Object
+            If item Is Nothing OrElse _places.ContainsKey(item) Then Return item
+            Dim cap As String = Nothing
+            Dim alts As Dictionary(Of String, List(Of Object)) = Nothing
+            If _captionOf.TryGetValue(item, cap) AndAlso _altsByForm.TryGetValue(form, alts) Then
+                Dim l As List(Of Object) = Nothing
+                If alts.TryGetValue(cap, l) Then
+                    Dim better = l.FirstOrDefault(Function(x) _places.ContainsKey(x))
+                    If better IsNot Nothing Then Return better
+                End If
+            End If
+            Return item
         End Function
 
         ' item -> the ribbon pages and groups it is shown in (checked when clicked: contextual pages come and go)
