@@ -1,7 +1,7 @@
 # Changelog
 
 
-## Unreleased
+## 0.10.3 – 2026-11-30
 - Report a problem: when the report is made, a window on top of everything shows where the zip file is (full path), with **Show in folder** and **Copy path** – the e-mail window could hide the Desktop. Alibre's start window *Home* is no longer renamed in the report.
 
 ## 0.10.2 – 2026-11-30
