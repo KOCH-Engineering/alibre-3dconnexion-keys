@@ -217,6 +217,14 @@ Namespace KochSpaceMouse
                 If item IsNot Nothing Then
                     Dim why As String = ""
                     If AlibreCommands.Available(item, why) Then
+                        Dim keys = If(String.IsNullOrWhiteSpace(f.Shortcut), "", ToSendKeys(f.Shortcut))
+                        If Not AlibreCommands.IsOnRibbon(item) AndAlso keys <> "" Then
+                            ' a command that is only in Alibre's hidden menus (e.g. Extrude Boss): clicking it from here
+                            ' may do nothing - type its shortcut into the Alibre window instead, like you would
+                            TypeLater(form, keys)
+                            _log("Typed " & f.Shortcut & " for '" & f.Name & "' in '" & form.Text & "' (menu command, " & why & ")")
+                            Return
+                        End If
                         AlibreCommands.Click(item)
                         _log("Ran '" & f.Name & "' in '" & form.Text & "' (" & why & ")")
                     Else
@@ -239,6 +247,26 @@ Namespace KochSpaceMouse
             Catch ex As Exception
                 _log("Run '" & f.Name & "' failed: " & If(ex.InnerException, ex).ToString())
             End Try
+        End Sub
+
+        ' activate the Alibre window, wait until the radial menu has closed and the keys that fired us are up, then type
+        Private Sub TypeLater(form As Form, keys As String)
+            Try
+                form.Activate()
+            Catch
+            End Try
+            Dim t As New Timer With {.Interval = 150}
+            AddHandler t.Tick, Sub()
+                                   t.Stop()
+                                   t.Dispose()
+                                   Try
+                                       If Not form.IsDisposed Then form.Activate()
+                                       SendKeys.Send(keys)
+                                   Catch ex As Exception
+                                       _log("Typing " & keys & " failed: " & ex.Message)
+                                   End Try
+                               End Sub
+            t.Start()
         End Sub
 
         ' Is this one of Alibre's ribbon commands (seen in any window)? Then typing its shortcut won't help either.

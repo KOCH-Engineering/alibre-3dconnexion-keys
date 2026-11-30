@@ -644,6 +644,11 @@ Namespace KochSpaceMouse
             Return Nothing
         End Function
 
+        ''' <summary>Is this item a button on one of the ribbon's tabs (not only in Alibre's hidden menus)?</summary>
+        Public Function IsOnRibbon(item As Object) As Boolean
+            Return item IsNot Nothing AndAlso _places.ContainsKey(item)
+        End Function
+
         Private ReadOnly _altsByForm As New Dictionary(Of Form, Dictionary(Of String, List(Of Object)))
         Private ReadOnly _captionOf As New Dictionary(Of Object, String)
 
