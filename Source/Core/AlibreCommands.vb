@@ -737,6 +737,9 @@ Namespace KochSpaceMouse
         ' ribbon are only enabled while it is. True/False, or Nothing if this window has no such tool.
         Public Function SketchToolsEnabled(form As Form) As Boolean?
             If form Is Nothing Then Return Nothing
+            ' best: the "2D Sketch" tab, which Alibre shows only while a sketch is being edited
+            Dim tab = SketchTabShown(form)
+            If tab.HasValue Then Return tab
             For Each cap In {"Trim", "Extend", "Sketch Fillet"}
                 Dim it = FindItem(form, "", cap, "")
                 If it Is Nothing Then Continue For
@@ -746,8 +749,60 @@ Namespace KochSpaceMouse
             Return Nothing
         End Function
 
-        ''' <summary>Clicks a ribbon item, like the user would.</summary>
+        Private ReadOnly _ribbonsOf As New Dictionary(Of Form, List(Of Object))
+
+        ' True/False if the window has a sketch tab (shown or not), Nothing if it has none
+        Private Function SketchTabShown(form As Form) As Boolean?
+            Dim ribbons As List(Of Object) = Nothing
+            If Not _ribbonsOf.TryGetValue(form, ribbons) Then
+                For Each dead In _ribbonsOf.Keys.Where(Function(f) f.IsDisposed).ToList()
+                    _ribbonsOf.Remove(dead)
+                Next
+                ribbons = New List(Of Object)
+                Try
+                    FindRibbons(form, ribbons, 0)
+                Catch
+                End Try
+                _ribbonsOf(form) = ribbons
+            End If
+            Dim found As Boolean? = Nothing
+            For Each r In ribbons
+                For Each page In AllPages(r)
+                    Dim t = CStr(If(Prop(page, "Text"), ""))
+                    If t.IndexOf("Sketch", StringComparison.OrdinalIgnoreCase) < 0 Then Continue For
+                    Dim cat = Prop(page, "Category")
+                    Dim shown = NotFalse(Prop(page, "Visible")) AndAlso (cat Is Nothing OrElse NotFalse(Prop(cat, "Visible")))
+                    If shown Then Return True
+                    found = False
+                Next
+            Next
+            Return found
+        End Function
+
+        ''' <summary>Clicks a ribbon item, like the user would. Through one of its links when it has one:
+        ''' some of Alibre's commands expect to know which button was clicked and fail without it.</summary>
         Public Sub Click(item As Object)
+            Dim links As New List(Of Object)
+            Dim l As List(Of Object()) = Nothing
+            If _places.TryGetValue(item, l) Then
+                links.AddRange(l.Where(Function(pl) NotFalse(Prop(pl(0), "Visible"))).Select(Function(pl) pl(2)))
+                links.AddRange(l.Select(Function(pl) pl(2)))
+            End If
+            Dim own = TryCast(Prop(item, "Links"), IEnumerable)
+            If own IsNot Nothing Then
+                Try
+                    For Each x In own
+                        links.Add(x)
+                    Next
+                Catch
+                End Try
+            End If
+            For Each link In links.Where(Function(x) x IsNot Nothing).Distinct()
+                Dim m = link.GetType().GetMethod("PerformClick", Type.EmptyTypes)
+                If m Is Nothing Then Continue For
+                m.Invoke(link, Nothing)
+                Return
+            Next
             item.PerformClick()
         End Sub
 

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Sketch mode is detected from Alibre's *2D Sketch* tab (shown only while a sketch is edited); the Trim/Extend check is the fallback.
+- Commands are clicked through their ribbon button, as when you click it (some, e.g. *Coradial Constraint*, failed when clicked without one). A failing command logs the full error.
 - **Report a problem…** (About window): write what happened; the add-on saves a zip with its log and settings on your Desktop and opens an e-mail to KOCH Engineering - you attach the zip and send it. Nothing is sent automatically. File names and your Windows user name are hidden in the report by default.
 - The dialog opens on the mode Alibre is in - Sketch too (it opened on Part) - and shows it: a green dot on that tab and *● Alibre is in Sketch mode*. The other tabs can still be picked.
 - **Fix: Sketch switched to Part** when Alibre was not the window in front - e.g. while 3Dconnexion's radial menu or this add-on's dialog was open - so Part functions could show while sketching (HaroldL). The layout now only changes while an Alibre design window is in front - not while one of Alibre's own dialogs is (e.g. *Edit Sketch*).

@@ -237,7 +237,7 @@ Namespace KochSpaceMouse
                     Toast.Show(f.Name & " is not available in this window")
                 End If
             Catch ex As Exception
-                _log("Run '" & f.Name & "' failed: " & ex.Message)
+                _log("Run '" & f.Name & "' failed: " & If(ex.InnerException, ex).ToString())
             End Try
         End Sub
 
