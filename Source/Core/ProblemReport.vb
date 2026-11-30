@@ -1,0 +1,246 @@
+' KOCH add-ons - "Report a problem" (KOCH Engineering, Henrik J. Koch, Denmark) - common to all KOCH add-ons
+'
+' The user writes a note; the add-on packs its log and settings into a zip file on the Desktop and opens an
+' e-mail to KOCH Engineering. Nothing is sent by the add-on itself: the user attaches the zip and sends it.
+' By default file names and the Windows user name are replaced in the copies, so the report says less about
+' the user's projects. The originals are not changed.
+Imports System.Diagnostics
+Imports System.Drawing
+Imports System.IO
+Imports System.IO.Compression
+Imports System.Linq
+Imports System.Text
+Imports System.Text.RegularExpressions
+Imports System.Windows.Forms
+
+Namespace KochSpaceMouse
+
+    Friend Class ProblemReport
+        Inherits Form
+
+        ' put together at run time, so the address does not appear as plain text in the source on GitHub
+        Private Shared ReadOnly Property MailTo As String
+            Get
+                Return String.Concat("mail", ChrW(64), "koch-engineering", ".", "com")
+            End Get
+        End Property
+
+        Private ReadOnly _product As String
+        Private ReadOnly _version As String
+        Private ReadOnly _files As String()
+        Private ReadOnly _note As TextBox
+        Private ReadOnly _hide As CheckBox
+
+        ''' <summary>Shows the report window. files: logs and settings to include (missing ones are skipped).</summary>
+        Public Shared Sub ShowFor(owner As IWin32Window, product As String, version As String, files As IEnumerable(Of String))
+            Using f As New ProblemReport(product, version, files.ToArray())
+                f.ShowDialog(owner)
+            End Using
+        End Sub
+
+        Private Sub New(product As String, version As String, files As String())
+            _product = product
+            _version = version
+            _files = files
+            Text = "Report a problem - " & product
+            Font = New Font("Segoe UI", 9.0F)
+            FormBorderStyle = FormBorderStyle.FixedDialog
+            MaximizeBox = False : MinimizeBox = False
+            ShowInTaskbar = False
+            StartPosition = FormStartPosition.CenterParent
+            BackColor = Color.White
+            ClientSize = New Size(480, 380)
+
+            Dim y = 16
+            Controls.Add(New Label With {.Text = "Report a problem", .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
+                                         .Location = New Point(18, y), .AutoSize = True})
+            y += 32
+            Controls.Add(New Label With {.Text = "What did you do, what did you expect, and what happened?",
+                                         .Location = New Point(18, y), .AutoSize = True})
+            y += 22
+            _note = New TextBox With {.Multiline = True, .ScrollBars = ScrollBars.Vertical, .AcceptsReturn = True,
+                                      .Location = New Point(20, y), .Size = New Size(440, 110)}
+            Controls.Add(_note)
+            y = _note.Bottom + 10
+            _hide = New CheckBox With {.Text = "Hide file names and my Windows user name (recommended)", .Checked = True,
+                                       .Location = New Point(20, y), .AutoSize = True}
+            Controls.Add(_hide)
+            y = _hide.Bottom + 10
+            Dim info As New Label With {
+                .Text = "A zip file with the add-on's log and settings is saved on your Desktop - open it first if you " &
+                        "want to see what is in it. Nothing is sent automatically: your e-mail program opens with a " &
+                        "message to KOCH Engineering; attach the zip file and send it. It is read only to find the problem.",
+                .ForeColor = Color.DimGray, .Location = New Point(20, y), .Size = New Size(440, 66)}
+            Controls.Add(info)
+            y = info.Bottom + 12
+
+            Dim create As New Button With {.Text = "Create report", .Size = New Size(130, 30), .Location = New Point(220, y),
+                                           .FlatStyle = FlatStyle.Flat, .BackColor = Color.FromArgb(&H18, &H5F, &HA5),
+                                           .ForeColor = Color.White}
+            create.FlatAppearance.BorderSize = 0
+            AddHandler create.Click, AddressOf OnCreate
+            Dim cancel As New Button With {.Text = "Cancel", .Size = New Size(100, 30), .Location = New Point(360, y),
+                                           .DialogResult = DialogResult.Cancel}
+            Controls.Add(create) : Controls.Add(cancel)
+            CancelButton = cancel
+            ClientSize = New Size(ClientSize.Width, create.Bottom + 16)
+            ActiveControl = _note
+        End Sub
+
+        Private Sub OnCreate(sender As Object, e As EventArgs)
+            Dim zipPath As String
+            Try
+                zipPath = Build()
+            Catch ex As Exception
+                MessageBox.Show(Me, "The report could not be created: " & ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End Try
+            Try
+                Process.Start("explorer.exe", "/select,""" & zipPath & """")
+            Catch
+            End Try
+            Dim subject = "[" & _product & " " & _version & "] Problem report"
+            Dim note = _note.Text.Trim()
+            If note.Length > 1200 Then note = note.Substring(0, 1200) & " ..."
+            Dim body = If(note = "", "(no description)", note) & vbCrLf & vbCrLf &
+                       SystemInfo(False) & vbCrLf &
+                       "Attached: " & Path.GetFileName(zipPath) & " (from the Desktop)"
+            Dim opened = False
+            Try
+                Process.Start(New ProcessStartInfo("mailto:" & MailTo & "?subject=" & Uri.EscapeDataString(subject) &
+                                                   "&body=" & Uri.EscapeDataString(body)) With {.UseShellExecute = True})
+                opened = True
+            Catch
+            End Try
+            If opened Then
+                MessageBox.Show(Me, "The report is on your Desktop:" & vbCrLf & Path.GetFileName(zipPath) & vbCrLf & vbCrLf &
+                                "Attach it to the e-mail that has opened, and send it. Thank you!",
+                                Text, MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Else
+                Try
+                    Clipboard.SetText(MailTo)
+                Catch
+                End Try
+                MessageBox.Show(Me, "The report is on your Desktop:" & vbCrLf & Path.GetFileName(zipPath) & vbCrLf & vbCrLf &
+                                "No e-mail program opened. Please send the file to " & MailTo &
+                                " (the address is copied to the clipboard). Thank you!",
+                                Text, MessageBoxButtons.OK, MessageBoxIcon.Information)
+            End If
+            DialogResult = DialogResult.OK
+            Close()
+        End Sub
+
+        Private Function Build() As String
+            Dim desk = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
+            Dim zipPath = Path.Combine(desk, "KOCH " & _product & " report " & DateTime.Now.ToString("yyyy-MM-dd HHmm") & ".zip")
+            If File.Exists(zipPath) Then File.Delete(zipPath)
+            Dim names As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+            Using zip = ZipFile.Open(zipPath, ZipArchiveMode.Create)
+                Add(zip, "report.txt", "Problem report - " & _product & vbCrLf & vbCrLf &
+                                       "Description:" & vbCrLf & _note.Text.Trim() & vbCrLf & vbCrLf & SystemInfo(True))
+                names.Add("report.txt")
+                For Each f In _files.Where(Function(p) Not String.IsNullOrEmpty(p)).Distinct(StringComparer.OrdinalIgnoreCase)
+                    Try
+                        If Not File.Exists(f) Then Continue For
+                        Dim n = Path.GetFileName(f)
+                        Dim k = 2
+                        While names.Contains(n)
+                            n = Path.GetFileNameWithoutExtension(f) & "-" & k & Path.GetExtension(f)
+                            k += 1
+                        End While
+                        names.Add(n)
+                        Add(zip, n, ReadShared(f))
+                    Catch
+                    End Try
+                Next
+            End Using
+            Return zipPath
+        End Function
+
+        Private Sub Add(zip As ZipArchive, name As String, content As String)
+            If _hide.Checked Then content = Anonymize(content)
+            Dim entry = zip.CreateEntry(name)
+            Using w As New StreamWriter(entry.Open(), New UTF8Encoding(False))
+                w.Write(content)
+            End Using
+        End Sub
+
+        ' the log is open in Alibre - read it shared; very long files: the last 2 MB
+        Private Shared Function ReadShared(p As String) As String
+            Using fs As New FileStream(p, FileMode.Open, FileAccess.Read, FileShare.ReadWrite Or FileShare.Delete)
+                Const Max As Long = 2 * 1024 * 1024
+                If fs.Length > Max Then fs.Seek(-Max, SeekOrigin.End)
+                Using r As New StreamReader(fs, Encoding.UTF8, True)
+                    Return r.ReadToEnd()
+                End Using
+            End Using
+        End Function
+
+        Private ReadOnly _fileNames As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+
+        Private Function FileAlias(name As String) As String
+            Dim a As String = Nothing
+            If Not _fileNames.TryGetValue(name, a) Then
+                a = "<file " & (_fileNames.Count + 1) & ">"
+                _fileNames(name) = a
+            End If
+            Return a
+        End Function
+
+        Private Const Exts As String = "ad_prt|ad_asm|ad_drw|ad_smp|ad_pkg|ad_bom|stl|3mf|obj|amf|step|stp|iges|igs|sat|sab|x_t|dxf|dwg|pdf|gcode|bgcode"
+
+        ''' <summary>Replaces the Windows user and computer name, file names of designs and exports, and the
+        ''' document names in Alibre window titles. The same name always gets the same alias.</summary>
+        Private Function Anonymize(s As String) As String
+            ' Alibre window titles: 'Part name - Alibre Design Expert V29.1'
+            s = Regex.Replace(s, "(?<=['""])([^'""\r\n]+?)(?= - Alibre Design)", Function(m) FileAlias(m.Value))
+            ' file names with a design or export extension, after a path separator, quote, '=' or the line start
+            s = Regex.Replace(s, "(?im)(?<=[\\/'""=]|^|\t)[^\\/:*?""<>|\r\n'\t]+?\.(" & Exts & ")\b",
+                              Function(m) FileAlias(Path.GetFileNameWithoutExtension(m.Value)) & Path.GetExtension(m.Value))
+            ' user folder and names
+            s = Regex.Replace(s, "(?i)(\\Users\\)[^\\/\r\n""']+", "$1<user>")
+            For Each n In {Environment.UserName, Environment.MachineName}
+                If Not String.IsNullOrEmpty(n) AndAlso n.Length >= 3 Then
+                    s = Regex.Replace(s, "(?i)\b" & Regex.Escape(n) & "\b", If(n = Environment.UserName, "<user>", "<pc>"))
+                End If
+            Next
+            Return s
+        End Function
+
+        Private Function SystemInfo(full As Boolean) As String
+            Dim sb As New StringBuilder()
+            sb.AppendLine("Add-on: " & _product & " " & _version)
+            Try
+                Dim fv = Process.GetCurrentProcess().MainModule.FileVersionInfo
+                sb.AppendLine("Alibre Design: " & fv.ProductName & " " & fv.FileVersion)
+            Catch
+            End Try
+            sb.AppendLine("Windows: " & WindowsName())
+            If full Then
+                sb.AppendLine(".NET: " & Environment.Version.ToString() & If(Environment.Is64BitProcess, " (64-bit)", " (32-bit)"))
+                sb.AppendLine("Language: " & Globalization.CultureInfo.CurrentCulture.Name & " / UI " & Globalization.CultureInfo.CurrentUICulture.Name)
+                Try
+                    sb.AppendLine("Screens: " & String.Join(", ", Screen.AllScreens.Select(Function(sc) sc.Bounds.Width & "x" & sc.Bounds.Height)))
+                Catch
+                End Try
+                sb.AppendLine("Created: " & DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss zzz"))
+                sb.AppendLine("Names hidden: " & If(_hide.Checked, "yes", "no"))
+            End If
+            Return sb.ToString()
+        End Function
+
+        Private Shared Function WindowsName() As String
+            Try
+                Using k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey("SOFTWARE\Microsoft\Windows NT\CurrentVersion")
+                    Dim name = CStr(k.GetValue("ProductName", "Windows"))
+                    Dim build = CStr(k.GetValue("CurrentBuild", ""))
+                    If Integer.TryParse(build, Nothing) AndAlso CInt(build) >= 22000 Then name = name.Replace("Windows 10", "Windows 11")
+                    Return name & " " & CStr(k.GetValue("DisplayVersion", "")) & " (build " & build & ")"
+                End Using
+            Catch
+                Return Environment.OSVersion.VersionString
+            End Try
+        End Function
+    End Class
+
+End Namespace

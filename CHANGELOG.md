@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Report a problem…** (About window): write what happened; the add-on saves a zip with its log and settings on your Desktop and opens an e-mail to KOCH Engineering - you attach the zip and send it. Nothing is sent automatically. File names and your Windows user name are hidden in the report by default.
 - The dialog opens on the mode Alibre is in - Sketch too (it opened on Part) - and shows it: a green dot on that tab and *● Alibre is in Sketch mode*. The other tabs can still be picked.
 - **Fix: Sketch switched to Part** when Alibre was not the window in front - e.g. while 3Dconnexion's radial menu or this add-on's dialog was open - so Part functions could show while sketching (HaroldL). The layout now only changes while an Alibre window is in front.
 - **Functions per mode**: the add-on learns which Alibre commands can be clicked in each mode (Part, Assembly, Sketch, Drawing) by watching the ribbon while you work, and the function lists show only those, plus your own and general functions. *Show all functions* shows the rest, marked *(not in Sketch)* etc. Until a mode has been seen, the dialog says so and the list is a guess. A key already set keeps its function until you change or clear it.
