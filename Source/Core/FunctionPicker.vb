@@ -175,7 +175,7 @@ Namespace KochSpaceMouse
                 _list.Items.Clear()
                 For Each it In _owner.Items
                     If TypeOf it Is PickerHeader AndAlso q <> "" Then Continue For     ' headings only in the full list
-                    Dim text = If(TypeOf it Is KeyFunction, CType(it, KeyFunction).Name & " " & CType(it, KeyFunction).Shortcut, CStr(it))
+                    Dim text = If(TypeOf it Is KeyFunction, CType(it, KeyFunction).Name & " " & CType(it, KeyFunction).Shortcut, it.ToString())
                     If words.All(Function(w) text.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) Then _list.Items.Add(it)
                 Next
                 _list.EndUpdate()

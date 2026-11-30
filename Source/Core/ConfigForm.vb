@@ -346,7 +346,7 @@ Namespace KochSpaceMouse
             If f Is Nothing Then
                 ' in the open list the first line says what picking it does; in the closed box it shows the state
                 Dim txt = If(inList, If(RadialMode, "✕  Clear this slot (empty)", "✕  Clear this key (3DxWare default)"),
-                             If(RadialMode, "(empty)", CStr(item)))
+                             If(RadialMode, "(empty)", item.ToString()))
                 TextRenderer.DrawText(g, txt, fnt, New Rectangle(r.X + 26, r.Y, r.Width - 26, r.Height), dim_,
                                       TextFormatFlags.VerticalCenter Or TextFormatFlags.Left)
                 Return
