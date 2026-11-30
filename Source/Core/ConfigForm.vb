@@ -164,7 +164,7 @@ Namespace KochSpaceMouse
                 Dim num As New Label With {.Text = CStr(i + 1), .Location = New Point(30, 10), .AutoSize = True,
                                            .ForeColor = Red, .Font = New Font(Font, FontStyle.Bold)}
                 Dim keyIx = i
-                Dim cb As New FunctionPicker With {.Location = New Point(54, 6), .Size = New Size(258, 24), .Tag = i}
+                Dim cb As New FunctionPicker With {.Location = New Point(54, 6), .Size = New Size(230, 24), .Tag = i}
                 cb.Drawer = Sub(g, r, item, sel, inList, fnt) DrawChoice(g, r, item, sel, inList, fnt, keyIx)
                 AddHandler cb.SelectionChanged, AddressOf OnCombo
                 AddHandler cb.Enter, Sub(s, e) SelectKey(CInt(CType(s, Control).Tag), False)
@@ -174,7 +174,15 @@ Namespace KochSpaceMouse
                 AddHandler icon.Click, AddressOf OnPickIcon
                 Dim tip As New ToolTip()
                 tip.SetToolTip(icon, "Pick an icon for this function")
-                row.Controls.Add(lbl) : row.Controls.Add(num) : row.Controls.Add(cb) : row.Controls.Add(icon)
+                ' clear this key/slot (back to 3DxWare's default, or an empty radial slot)
+                Dim clr As New Button With {.Text = "✕", .Size = New Size(26, 26), .Location = New Point(288, 5), .Tag = i,
+                                            .FlatStyle = FlatStyle.Flat, .ForeColor = Color.Gray, .Font = New Font("Segoe UI", 8.0F),
+                                            .TabStop = False, .Cursor = Cursors.Hand}
+                clr.FlatAppearance.BorderSize = 0
+                clr.FlatAppearance.MouseOverBackColor = Color.FromArgb(&HFB, &HE4, &HE4)
+                AddHandler clr.Click, Sub(s, e) ClearKey(CInt(CType(s, Control).Tag))
+                tip.SetToolTip(clr, "Clear this key (Delete)")
+                row.Controls.Add(lbl) : row.Controls.Add(num) : row.Controls.Add(cb) : row.Controls.Add(clr) : row.Controls.Add(icon)
                 _combos(i) = cb
                 _rows(i) = row
                 Controls.Add(row)
@@ -517,6 +525,24 @@ Namespace KochSpaceMouse
             UpdateIconButton(i)
             SelectKey(i, False)
         End Sub
+
+        ' ✕ button or the Delete key: remove the function from this key / slot
+        Friend Sub ClearKey(i As Integer)
+            If i < 0 OrElse i >= SlotCount Then Return
+            If CurrentLayout(i) = "" Then Return
+            CurrentLayout(i) = ""
+            _selected = i
+            LoadContext()
+        End Sub
+
+        Protected Overrides Function ProcessCmdKey(ByRef msg As Message, keyData As Keys) As Boolean
+            ' Delete clears the selected key - unless a text box is being edited
+            If keyData = Keys.Delete AndAlso Not (TypeOf ActiveControl Is TextBoxBase) Then
+                ClearKey(_selected)      ' the picker's search list is its own window, so typing there is not affected
+                Return True
+            End If
+            Return MyBase.ProcessCmdKey(msg, keyData)
+        End Function
 
         Private Sub OnPickIcon(sender As Object, e As EventArgs)
             Dim i = CInt(CType(sender, Control).Tag)
