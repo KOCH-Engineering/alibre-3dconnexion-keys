@@ -676,22 +676,42 @@ Namespace KochSpaceMouse
                 For Each page In AllPages(ribbon)
                     For Each grp In page.Groups
                         For Each link In grp.ItemLinks
-                            Try
-                                Dim it = link.Item
-                                If it Is Nothing Then Continue For
-                                Dim l As List(Of Object()) = Nothing
-                                If Not _places.TryGetValue(it, l) Then
-                                    l = New List(Of Object())
-                                    _places(it) = l
-                                End If
-                                l.Add(New Object() {page, grp, link})
-                            Catch
-                            End Try
+                            RememberPlace(page, grp, link, 0)
                         Next
                     Next
                 Next
             Catch
             End Try
+        End Sub
+
+        ' a button and - inside flyouts and drop-down buttons (e.g. Extrude Boss under "Boss") - the buttons in it,
+        ' each with its own link: clicking that link is what the user does
+        Private Sub RememberPlace(page As Object, grp As Object, link As Object, depth As Integer)
+            Dim it As Object = Nothing
+            Try
+                it = link.Item
+            Catch
+            End Try
+            If it Is Nothing Then Return
+            Dim l As List(Of Object()) = Nothing
+            If Not _places.TryGetValue(it, l) Then
+                l = New List(Of Object())
+                _places(it) = l
+            End If
+            If l.Any(Function(x) x(2) Is link) Then Return
+            l.Add(New Object() {page, grp, link})
+            If depth >= 3 Then Return
+            For Each holder In {it, Prop(it, "DropDownControl")}
+                If holder Is Nothing Then Continue For
+                Dim links = TryCast(Prop(holder, "ItemLinks"), IEnumerable)
+                If links Is Nothing Then Continue For
+                Try
+                    For Each sub_ In links
+                        RememberPlace(page, grp, sub_, depth + 1)
+                    Next
+                Catch
+                End Try
+            Next
         End Sub
 
         Private Function Prop(o As Object, name As String) As Object

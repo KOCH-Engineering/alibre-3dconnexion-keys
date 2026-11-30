@@ -218,11 +218,11 @@ Namespace KochSpaceMouse
                     Dim why As String = ""
                     If AlibreCommands.Available(item, why) Then
                         Dim keys = If(String.IsNullOrWhiteSpace(f.Shortcut), "", ToSendKeys(f.Shortcut))
-                        If Not AlibreCommands.IsOnRibbon(item) AndAlso keys <> "" Then
-                            ' a command that is only in Alibre's hidden menus (e.g. Extrude Boss): clicking it from here
-                            ' may do nothing - type its shortcut into the Alibre window instead, like you would
+                        If keys <> "" Then
+                            ' a command with a shortcut: type it into the Alibre window, like you would - the way Alibre
+                            ' is built for (clicking Alibre's hidden menu item for e.g. Extrude Boss does nothing)
                             TypeLater(form, keys)
-                            _log("Typed " & f.Shortcut & " for '" & f.Name & "' in '" & form.Text & "' (menu command, " & why & ")")
+                            _log("Typed " & f.Shortcut & " for '" & f.Name & "' in '" & form.Text & "' (" & why & ")")
                             Return
                         End If
                         AlibreCommands.Click(item)
