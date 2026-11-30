@@ -136,6 +136,20 @@ Namespace KochSpaceMouse
         End Sub
 
         ''' <summary>Adds the ButtonAction (and its key stroke) for a function once; returns its action id.</summary>
+        ' "Empty": a button action without keystrokes, for the radial menu's empty slots
+        Private Shared Function AddEmpty(actions As XElement, written As HashSet(Of String)) As String
+            Dim actionId = Prefix & "Empty"
+            If written.Contains(actionId) Then Return actionId
+            written.Add(actionId)
+            Dim seq As New XElement("Sequence", New XAttribute("Pause", "120"))
+            seq.Value = ""
+            actions.Add(New XElement("ButtonAction", New XAttribute("Type", "Sequence"),
+                New XElement("ID", actionId),
+                New XElement("Name", "Empty"),
+                seq))
+            Return actionId
+        End Function
+
         Private Shared Function AddAction(f As KeyFunction, actions As XElement, macros As XElement, written As HashSet(Of String),
                                           iconFor As Func(Of KeyFunction, Byte())) As String
             Dim actionId = Prefix & f.Id
@@ -230,10 +244,10 @@ Namespace KochSpaceMouse
                     New XElement("Style", If(radial.Length <= 4, "FourButton", "EightButton")))
                 For i = 0 To Math.Min(radial.Length, Contexts.RadialSlots) - 1
                     Dim f = radial(i)
-                    ' an empty slot is written too, as "disabled": 3DxWare's radial menu window keeps the button of
+                    ' an empty slot is written too, as an action named "Empty" that does nothing: 3DxWare's radial menu window keeps the button of
                     ' the menu it showed before in every slot the new menu leaves out (HaroldL: Part functions in
                     ' the Sketch menu, or 3Dconnexion's own)
-                    Dim actionId = If(f Is Nothing, "Driver_Disabled", AddAction(f, actions, macros, written, iconFor))
+                    Dim actionId = If(f Is Nothing, AddEmpty(actions, written), AddAction(f, actions, macros, written, iconFor))
                     menu.Add(New XElement("Button",
                         New XElement("Input", New XElement("ActionID", "MenuButton_" & (i + 1))),
                         New XElement("Output", New XElement("ActionID", actionId))))
