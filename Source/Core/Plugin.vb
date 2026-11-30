@@ -110,13 +110,19 @@ Namespace KochSpaceMouse
                 Return
             End If
             If ctx = "" OrElse _learnTicks < 0 Then Return
+            ' only while an Alibre window is in front (not when another program or this add-on's own dialog is)
+            Dim win = Form.ActiveForm
+            If win Is Nothing OrElse win.GetType().Assembly Is GetType(Plugin).Assembly Then Return
             _learnTicks += 1
             If _learnTicks < 4 Then Return
-            _learnTicks = -1                 ' once per visit to the mode
             Try
                 Dim first = Not ModeMemory.Knows(ctx)
-                Dim names = AlibreCommands.ClickableNow(Form.ActiveForm)
-                If names.Count = 0 Then Return
+                Dim names = AlibreCommands.ClickableNow(win)
+                If names.Count = 0 Then
+                    _learnTicks = 0          ' no ribbon in this window - try again later
+                    Return
+                End If
+                _learnTicks = -1             ' once per visit to the mode
                 Dim added = ModeMemory.Learn(ctx, names)
                 If first OrElse added > 0 Then _log("Mode " & ctx & ": " & names.Count & " clickable commands, " & added & " new")
             Catch ex As Exception
