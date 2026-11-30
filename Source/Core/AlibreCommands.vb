@@ -814,15 +814,7 @@ Namespace KochSpaceMouse
                 links.AddRange(l.Where(Function(pl) NotFalse(Prop(pl(0), "Visible"))).Select(Function(pl) pl(2)))
                 links.AddRange(l.Select(Function(pl) pl(2)))
             End If
-            Dim own = TryCast(Prop(item, "Links"), IEnumerable)
-            If own IsNot Nothing Then
-                Try
-                    For Each x In own
-                        links.Add(x)
-                    Next
-                Catch
-                End Try
-            End If
+            ' only links on the ribbon: a link in one of Alibre's hidden menus does nothing when clicked
             For Each link In links.Where(Function(x) x IsNot Nothing).Distinct()
                 Dim m = link.GetType().GetMethod("PerformClick", Type.EmptyTypes)
                 If m Is Nothing Then Continue For
