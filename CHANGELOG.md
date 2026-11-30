@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The function lists show only functions for the selected mode (Part, Assembly, Sketch, Drawing) plus general ones. *Show functions from other modes* shows the rest, marked with their mode. A key already set to another mode's function keeps it until you change or clear it.
 - ✕ button on every row, and the Delete key, clear a key or radial slot (SpaceMouse, Keyboard Pro and radial menu)
 - **Fix: mixed radial menus** (HaroldL): each context now has its own radial menu with its own ID (Part, Assembly, Sketch, Drawing), all kept in the 3DxWare profile; a context switch only moves the MENU binding. Re-using one ID mixed slots from the previous menu into the new one.
 - Log line when the ribbon has no sketch tools to detect sketch mode with.

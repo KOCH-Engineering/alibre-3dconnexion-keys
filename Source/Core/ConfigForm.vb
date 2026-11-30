@@ -27,6 +27,7 @@ Namespace KochSpaceMouse
         Private ReadOnly _combos(Contexts.KeyCount - 1) As FunctionPicker
         Private ReadOnly _rows(Contexts.KeyCount - 1) As Panel
         Private ReadOnly _auto As CheckBox
+        Private ReadOnly _showAll As CheckBox
         Private _loading As Boolean
         ' Alibre commands found in its ribbons that are not (yet) in the catalog
         Private ReadOnly _alibre As New List(Of KeyFunction)
@@ -158,6 +159,14 @@ Namespace KochSpaceMouse
             _rowsLabel = New Label With {.Text = "Function per key", .ForeColor = Color.DimGray,
                                          .Location = New Point(20, 308), .AutoSize = True}
             Controls.Add(_rowsLabel)
+            ' the lists show only functions for this mode (and general ones); tick to see the other modes' too
+            _showAll = New CheckBox With {.Text = "Show functions from other modes", .ForeColor = Color.DimGray, .AutoSize = True,
+                                          .Location = New Point(540, 306), .TabStop = False}
+            AddHandler _showAll.CheckedChanged, Sub(s, e) LoadContext()
+            Dim allTip As New ToolTip()
+            allTip.SetToolTip(_showAll, "Off: only functions that work in this mode, plus general ones." & vbCrLf &
+                                        "On: also functions from the other modes, marked with their mode (they may be unavailable here).")
+            Controls.Add(_showAll)
             For i = 0 To Contexts.KeyCount - 1
                 Dim row As New Panel With {.Size = New Size(356, 36)}
                 Dim lbl As New Label With {.Text = "Key", .Location = New Point(4, 10), .AutoSize = True, .ForeColor = Color.DimGray}
@@ -438,6 +447,7 @@ Namespace KochSpaceMouse
             Dim extra = If(RadialMode, 76, 0)
             _lcd.Height = 150 + extra
             _rowsLabel.Top = 308 + extra
+            _showAll.Top = 306 + extra
             _rowsLabel.Text = If(RadialMode, "Function per slot (1 = top, then clockwise)", "Function per key")
             For i = 0 To Contexts.KeyCount - 1
                 Dim col = i \ perCol
@@ -465,7 +475,8 @@ Namespace KochSpaceMouse
             Dim all As New List(Of KeyFunction)(_settings.Functions)
             all.AddRange(_alibre)
             ' functions for this context (and general ones) first, then the rest; alphabetical within each group
-            items.AddRange(all.OrderBy(Function(f) If(OtherContext(f), 1, 0)) _
+            items.AddRange(all.Where(Function(f) _showAll.Checked OrElse Not OtherContext(f)) _
+                              .OrderBy(Function(f) If(OtherContext(f), 1, 0)) _
                               .ThenBy(Function(f) f.Name, StringComparer.CurrentCultureIgnoreCase))
             _previewLabel.Text = {"LCD preview (click a key to edit it)",
                                   "Keyboard Pro keys - no display on the keyboard, the icons are for your overview (click a key to edit it)",
@@ -476,6 +487,8 @@ Namespace KochSpaceMouse
                 Dim cb = _combos(i)
                 cb.Items = New List(Of Object)(items)
                 Dim f = _settings.Find(layout(i))
+                ' a key already set to another mode's function keeps it (shown with its mode) until changed or cleared
+                If f IsNot Nothing AndAlso Not cb.Items.Contains(f) Then cb.Items.Insert(1, f)
                 cb.SelectedItem = If(f Is Nothing, CObj(DefaultItem), CObj(f))
                 UpdateIconButton(i)
             Next
