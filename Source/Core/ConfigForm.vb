@@ -515,8 +515,9 @@ Namespace KochSpaceMouse
         End Sub
 
         Private Sub UpdateIconButton(i As Integer)
-            Dim btn = CType(_rows(i).Controls(3), Button)
+            Dim btn = CType(_rows(i).Controls(4), Button)    ' 0 label, 1 number, 2 picker, 3 clear (✕), 4 icon
             Dim f = _settings.Find(CurrentLayout(i))
+            _rows(i).Controls(3).Visible = f IsNot Nothing    ' ✕ only where there is something to clear
             Dim old = btn.Image
             btn.Image = If(f Is Nothing, Nothing, Icons.Render(f, 20))
             btn.Enabled = f IsNot Nothing
