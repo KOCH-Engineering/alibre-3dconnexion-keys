@@ -1,6 +1,6 @@
 ' KOCH add-ons - "Report a problem" (KOCH Engineering, Henrik J. Koch, Denmark) - common to all KOCH add-ons
 '
-' The user writes a note; the add-on packs its log and settings into a zip file on the Desktop and opens an
+' The user writes a note; the add-on packs its log and settings into a zip file in Documents\KOCH Engineering reports and opens an
 ' e-mail to KOCH Engineering. Nothing is sent by the add-on itself: the user attaches the zip and sends it.
 ' By default file names and the Windows user name are replaced in the copies, so the report says less about
 ' the user's projects. The originals are not changed.
@@ -67,7 +67,7 @@ Namespace KochSpaceMouse
             Controls.Add(_hide)
             y = _hide.Bottom + 10
             Dim info As New Label With {
-                .Text = "A zip file with the add-on's log and settings is saved on your Desktop - open it first if you " &
+                .Text = "A zip file with the add-on's log and settings is saved in Documents\KOCH Engineering reports - open it first if you " &
                         "want to see what is in it. Nothing is sent automatically: your e-mail program opens with a " &
                         "message to KOCH Engineering; attach the zip file and send it. It is read only to find the problem.",
                 .ForeColor = Color.DimGray, .Location = New Point(20, y), .Size = New Size(440, 66)}
@@ -100,7 +100,7 @@ Namespace KochSpaceMouse
             If note.Length > 1200 Then note = note.Substring(0, 1200) & " ..."
             Dim body = If(note = "", "(no description)", note) & vbCrLf & vbCrLf &
                        SystemInfo(False) & vbCrLf &
-                       "Attached: " & Path.GetFileName(zipPath) & " (from the Desktop)"
+                       "Attached: " & Path.GetFileName(zipPath) & " (in Documents\KOCH Engineering reports)"
             Dim opened = False
             Try
                 Process.Start(New ProcessStartInfo("mailto:" & MailTo & "?subject=" & Uri.EscapeDataString(subject) &
@@ -200,7 +200,10 @@ Namespace KochSpaceMouse
         End Sub
 
         Private Function Build() As String
-            Dim desk = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
+            ' a folder of its own, not the Desktop itself: "show in folder" on a Desktop file only selects its icon on
+            ' the desktop, behind all windows
+            Dim desk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "KOCH Engineering reports")
+            Directory.CreateDirectory(desk)
             Dim zipPath = Path.Combine(desk, "KOCH " & _product & " report " & DateTime.Now.ToString("yyyy-MM-dd HHmm") & ".zip")
             If File.Exists(zipPath) Then File.Delete(zipPath)
             Dim names As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)

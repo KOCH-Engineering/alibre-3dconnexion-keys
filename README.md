@@ -123,7 +123,7 @@ Once a day the add-on asks GitHub for the latest release of this repository (`ap
 - **The download is checked** against the SHA-256 checksum GitHub publishes for the release, and checked again just before it runs.
 - **You can switch it off** at any time: **About → Check automatically once a day** (also in the update window).
 
-**Report a problem** (About window) makes a zip on your Desktop with the log and settings – names of your files and your Windows user name hidden by default – and opens an e-mail to KOCH Engineering for you to attach it to. The add-on sends nothing itself.
+**Report a problem** (About window) makes a zip in Documents\KOCH Engineering reports with the log and settings – names of your files and your Windows user name hidden by default – and opens an e-mail to KOCH Engineering for you to attach it to. The add-on sends nothing itself.
 
 ## Help us make it better
 
