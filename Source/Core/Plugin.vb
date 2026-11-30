@@ -236,6 +236,14 @@ Namespace KochSpaceMouse
         End Sub
 
         Public Sub Dispose() Implements IDisposable.Dispose
+            ' reload or Alibre closing: an open settings window belongs to this core - close it without saving
+            Try
+                If _config IsNot Nothing AndAlso Not _config.IsDisposed Then
+                    _config.DialogResult = DialogResult.Cancel
+                    _config.Close()
+                End If
+            Catch
+            End Try
             _timer.Stop()
             _timer.Dispose()
             Application.RemoveMessageFilter(_runner)
