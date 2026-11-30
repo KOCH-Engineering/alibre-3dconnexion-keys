@@ -267,8 +267,19 @@ Namespace KochSpaceMouse
                         If c.Id <> "" AndAlso Not _placeOf.ContainsKey(c.Id) Then _placeOf(c.Id) = c.Page
                     End If
                 Next
+                ' the same command under another name - e.g. the built-in "Boss Extrude" (Ctrl+Alt+B) is Alibre's
+                ' "Extrude Boss": keep one, and tie the built-in one to Alibre's command (its ribbon place and icon)
+                Dim byShortcut As New Dictionary(Of String, KeyFunction)(StringComparer.OrdinalIgnoreCase)
+                For Each f In _settings.Functions
+                    If Not String.IsNullOrWhiteSpace(f.Shortcut) AndAlso Not byShortcut.ContainsKey(f.Shortcut.Trim()) Then byShortcut(f.Shortcut.Trim()) = f
+                Next
                 For Each c In found
                     If names.Contains(c.Caption.ToLowerInvariant()) Then Continue For
+                    Dim same As KeyFunction = Nothing
+                    If c.Shortcut <> "" AndAlso byShortcut.TryGetValue(c.Shortcut.Trim(), same) Then
+                        If String.IsNullOrWhiteSpace(same.Command) Then same.Command = c.Id
+                        Continue For
+                    End If
                     names.Add(c.Caption.ToLowerInvariant())
                     Dim kf As New KeyFunction With {
                         .Id = "alibre_" & System.Text.RegularExpressions.Regex.Replace(c.Id, "[^A-Za-z0-9_]", "_"),

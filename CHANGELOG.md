@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- An Alibre command with the same shortcut as a built-in function (Alibre's *Extrude Boss* = the built-in *Boss Extrude*, Ctrl+Alt+B) is listed once.
 - The settings window is no longer modal: Alibre can be used while it is open (go into a sketch, take screenshots …), it has its own taskbar button, and the *Alibre is in … mode* line follows Alibre live. Opening it again brings the open one forward.
 - Sketch mode is detected from Alibre's *2D Sketch* tab (shown only while a sketch is edited); the Trim/Extend check is the fallback.
 - Commands are clicked through their ribbon button, as when you click it (some, e.g. *Coradial Constraint*, failed when clicked without one). A failing command logs the full error.
