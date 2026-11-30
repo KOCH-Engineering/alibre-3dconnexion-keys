@@ -2,7 +2,7 @@
 
 ## Unreleased
 - **Functions per mode**: the add-on learns which Alibre commands can be clicked in each mode (Part, Assembly, Sketch, Drawing) by watching the ribbon while you work, and the function lists show only those, plus your own and general functions. *Show all functions* shows the rest, marked *(not in Sketch)* etc. Until a mode has been seen, the dialog says so and the list is a guess. A key already set keeps its function until you change or clear it.
-- ✕ button on every row, and the Delete key, clear a key or radial slot (SpaceMouse, Keyboard Pro and radial menu)
+- Clear a key or radial slot (SpaceMouse, Keyboard Pro and radial menu): the ✕ next to a filled row, the Delete key, or *✕ Clear this key/slot* at the top of the function list
 - **Fix: mixed radial menus** (HaroldL): each context now has its own radial menu with its own ID (Part, Assembly, Sketch, Drawing), all kept in the 3DxWare profile; a context switch only moves the MENU binding. Re-using one ID mixed slots from the previous menu into the new one.
 - Log line when the ribbon has no sketch tools to detect sketch mode with.
 - Update: the installer is checked once more just before it runs. README: *Updates and privacy*.

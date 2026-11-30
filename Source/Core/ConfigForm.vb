@@ -310,7 +310,10 @@ Namespace KochSpaceMouse
                 End Using
             End If
             If f Is Nothing Then
-                TextRenderer.DrawText(g, If(RadialMode, "(empty)", CStr(item)), fnt, New Rectangle(r.X + 26, r.Y, r.Width - 26, r.Height), dim_,
+                ' in the open list the first line says what picking it does; in the closed box it shows the state
+                Dim txt = If(inList, If(RadialMode, "✕  Clear this slot (empty)", "✕  Clear this key (3DxWare default)"),
+                             If(RadialMode, "(empty)", CStr(item)))
+                TextRenderer.DrawText(g, txt, fnt, New Rectangle(r.X + 26, r.Y, r.Width - 26, r.Height), dim_,
                                       TextFormatFlags.VerticalCenter Or TextFormatFlags.Left)
                 Return
             End If
