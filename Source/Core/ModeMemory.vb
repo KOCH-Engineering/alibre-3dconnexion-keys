@@ -16,7 +16,7 @@ Namespace KochSpaceMouse
 
         Private ReadOnly Property FilePath As String
             Get
-                Return Path.Combine(Settings.Folder, "modes.txt")
+                Return Path.Combine(Settings.Folder, "modes2.txt")     ' v2: also the contextual tabs (2D Sketch); modes.txt from 0.9.4-0.9.11 missed those
             End Get
         End Property
 

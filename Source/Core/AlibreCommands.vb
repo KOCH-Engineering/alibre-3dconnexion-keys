@@ -239,7 +239,7 @@ Namespace KochSpaceMouse
         Private Function PageMap(owner As Object) As Dictionary(Of Object, String)
             Dim map As New Dictionary(Of Object, String)
             Try
-                For Each page In owner.Pages
+                For Each page In AllPages(owner)
                     For Each grp In page.Groups
                         For Each link In grp.ItemLinks
                             AddToPageMap(map, link, CStr(page.Text) & " / " & CStr(grp.Text), 0)
@@ -274,6 +274,33 @@ Namespace KochSpaceMouse
             Next
         End Sub
 
+        ''' <summary>All tabs of a ribbon: the normal ones and those of contextual categories (e.g. "2D Sketch",
+        ''' which ribbon.Pages does not include).</summary>
+        Private Function AllPages(ribbon As Object) As List(Of Object)
+            Dim result As New List(Of Object)
+            Dim addFrom = Sub(pages As Object)
+                              Dim e = TryCast(pages, IEnumerable)
+                              If e Is Nothing Then Return
+                              Try
+                                  For Each p In e
+                                      If p IsNot Nothing AndAlso Not result.Contains(p) Then result.Add(p)
+                                  Next
+                              Catch
+                              End Try
+                          End Sub
+            addFrom(Prop(ribbon, "Pages"))
+            Dim cats = TryCast(Prop(ribbon, "PageCategories"), IEnumerable)
+            If cats IsNot Nothing Then
+                Try
+                    For Each c In cats
+                        addFrom(Prop(c, "Pages"))
+                    Next
+                Catch
+                End Try
+            End If
+            Return result
+        End Function
+
         ''' <summary>The ribbon tabs shown in this window right now, in ribbon order.</summary>
         Public Function VisiblePages(form As Form) As List(Of String)
             Dim result As New List(Of String)
@@ -281,10 +308,8 @@ Namespace KochSpaceMouse
             Dim ribbons As New List(Of Object)
             FindRibbons(form, ribbons, 0)
             For Each r In ribbons
-                Dim pages = TryCast(Prop(r, "Pages"), IEnumerable)
-                If pages Is Nothing Then Continue For
                 Try
-                    For Each page In pages
+                    For Each page In AllPages(r)
                         Dim cat = Prop(page, "Category")
                         If Not NotFalse(Prop(page, "Visible")) Then Continue For
                         If cat IsNot Nothing AndAlso Not NotFalse(Prop(cat, "Visible")) Then Continue For
@@ -597,7 +622,7 @@ Namespace KochSpaceMouse
 
         Private Sub RememberPlaces(ribbon As Object)
             Try
-                For Each page In ribbon.Pages
+                For Each page In AllPages(ribbon)
                     For Each grp In page.Groups
                         For Each link In grp.ItemLinks
                             Try

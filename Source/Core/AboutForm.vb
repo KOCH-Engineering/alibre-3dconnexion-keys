@@ -78,7 +78,7 @@ Namespace KochSpaceMouse
         Private Shared Function ReportFiles() As String()
             Return New String() {IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Alibre AddOns", "KochSpaceMouse", "addon.log"),
                                             Settings.FilePath,
-                                            IO.Path.Combine(Settings.Folder, "modes.txt"),
+                                            IO.Path.Combine(Settings.Folder, "modes2.txt"),
                                             DxWareProfile.FindProfile(),
                                             AppData("updates-alibre-3dconnexion-keys.ini")}
         End Function
