@@ -50,7 +50,7 @@ Alibre Design has no native 3Dconnexion integration for these keys, so the add-o
 
 1. Download `KOCH-3Dconnexion-Keys-Setup-x.y.z.zip` from **[Releases](../../releases)** and unzip it.
 2. Close Alibre Design and run `KOCH-3Dconnexion-Keys-Setup-x.y.z.exe` (Yes / Next / I Agree / Finish).
-3. Start Alibre Design and click **Add-on → 3Dconnexion → 3Dconnexion keys…**
+3. Start Alibre Design and click **Add-on → 3Dconnexion Keys → 3Dconnexion keys…**
 
 ![Add-on tab](docs/ribbon.png)
 
@@ -63,13 +63,13 @@ The installer is not code-signed, so Windows SmartScreen may say *"Windows prote
 1. Install the [.NET SDK](https://dotnet.microsoft.com/download) (5.0 or newer).
 2. Clone this repository, **close Alibre Design**, double-click **`install.cmd`** and answer **Yes**.
    It builds against your newest Alibre installation, installs to `C:\ProgramData\Alibre AddOns\Koch3DconnexionKeys` and registers the add-on (log: `install.log`).
-3. Later updates: run `install.cmd` while Alibre is open – only the core is replaced – then click **Add-on → 3Dconnexion → Reload add-on**. `uninstall.cmd` removes a source install.
+3. Later updates: run `install.cmd` while Alibre is open – only the core is replaced – then click **Add-on → 3Dconnexion Keys → Reload add-on**. `uninstall.cmd` removes a source install.
 
 To build the installer, install [NSIS](https://nsis.sourceforge.io/) and run `makensis installer\setup.nsi` after building both projects in Release.
 
 ## Quick start
 
-1. Open a part in Alibre and go to **Add-on → 3Dconnexion → 3Dconnexion keys…**
+1. Open a part in Alibre and go to **Add-on → 3Dconnexion Keys → 3Dconnexion keys…**
 2. Pick a context tab (**Part**, **Assembly**, **Sketch** or **Drawing**) and a device (**SpaceMouse Enterprise** or **Keyboard Pro**).
 3. Click a key in the preview, or a picker below it, type part of a command name (e.g. `fillet`), and press **Enter**.
 4. Click **Save to devices**. The add-on creates the macros and key assignments in 3DxWare for you, and the LCD updates within a second or two.

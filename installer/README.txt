@@ -13,7 +13,7 @@ Alibre window automatically.
 
 GETTING STARTED
 1. Start Alibre Design and open a part.
-2. Click  Add-on > 3Dconnexion > 3Dconnexion keys...
+2. Click  Add-on > 3Dconnexion Keys > 3Dconnexion keys...
 3. Choose a tab (Part / Assembly / Sketch / Drawing) and a device
    (SpaceMouse Enterprise, Keyboard Pro or Radial menu).
 4. Click a key, type part of a command name (e.g. "fillet") and press Enter.

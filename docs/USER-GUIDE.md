@@ -8,11 +8,11 @@ This guide covers everything in the **3Dconnexion keys** dialog. For installatio
 
 ## 1. Opening the dialog
 
-In Alibre Design, choose **Add-on → 3Dconnexion → 3Dconnexion keys…**
+In Alibre Design, choose **Add-on → 3Dconnexion Keys → 3Dconnexion keys…**
 
 ![Add-on tab](ribbon.png)
 
-The **3Dconnexion** menu has two entries:
+The **3Dconnexion Keys** menu has these entries:
 
 | Entry | What it does |
 |---|---|
@@ -204,7 +204,7 @@ The add-on writes the macros, button actions and key assignments for you (see th
 | The MENU button still shows 3DxWare's own menu | Fill at least one slot in **Radial menu** for this context and click **Save to devices**. If it still doesn't change, restart 3DxWare. |
 | The keys don't follow Part/Assembly/Sketch | Make sure **Switch layout automatically** is ticked and click **Save to devices** once. |
 | The command list is short or has no icons | Open a part *and* an assembly window first (the add-on reads the ribbons of open windows), then reopen the dialog. |
-| The **3Dconnexion** menu is missing in Alibre | Check that `C:\ProgramData\Alibre AddOns\Koch3DconnexionKeys` exists, then run `install.cmd` again with Alibre closed. Look in **Add-on Manager** that *KOCH 3Dconnexion Keys* is enabled. |
+| The **3Dconnexion Keys** menu is missing in Alibre | Check that `C:\ProgramData\Alibre AddOns\Koch3DconnexionKeys` exists, then run `install.cmd` again with Alibre closed. Look in **Add-on Manager** that *KOCH 3Dconnexion Keys* is enabled. |
 | Anything else | Send a report (section 9). |
 
 ---
