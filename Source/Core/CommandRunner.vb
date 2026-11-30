@@ -225,8 +225,15 @@ Namespace Koch3DconnexionKeys
                             _log("Typed " & f.Shortcut & " for '" & f.Name & "' in '" & form.Text & "' (" & why & ")")
                             Return
                         End If
+                        Dim onRibbon = AlibreCommands.IsOnRibbon(item)
                         AlibreCommands.Click(item)
-                        _log("Ran '" & f.Name & "' in '" & form.Text & "' (" & why & ")")
+                        Dim via = AlibreCommands.CaptionOf(item)
+                        _log("Ran '" & f.Name & "'" & If(onRibbon AndAlso via <> "" AndAlso Not String.Equals(via, f.Name, StringComparison.OrdinalIgnoreCase), " via ribbon '" & via & "'", "") &
+                             " in '" & form.Text & "' (" & why & ")")
+                        If Not onRibbon Then
+                            ' only in Alibre's hidden menus, no shortcut and no ribbon twin: such a click usually does nothing
+                            Toast.Show(f.Name & " is only in a hidden Alibre menu and may do nothing – pick the ribbon version")
+                        End If
                     Else
                         _log("'" & f.Name & "' is not available in '" & form.Text & "' (" & why & ")")
                         Toast.Show(f.Name & " is not available here")

@@ -665,7 +665,61 @@ Namespace Koch3DconnexionKeys
                     If better IsNot Nothing Then Return better
                 End If
             End If
+            ' Same command under another name (hidden "Rectangle" = ribbon "Rectangle by Two Corners"):
+            ' Alibre gives both the very same icon - use the ribbon button with that icon.
+            Dim twin = IconTwin(form, item)
+            If twin IsNot Nothing Then Return twin
             Return item
+        End Function
+
+        Private ReadOnly _iconKey As New Dictionary(Of Object, String)
+
+        ' a fingerprint of the item's icon ("" if it has none)
+        Private Function IconKey(it As Object) As String
+            Dim k As String = Nothing
+            If _iconKey.TryGetValue(it, k) Then Return k
+            k = ""
+            Try
+                Using bmp = ImageOf(it)
+                    If bmp IsNot Nothing Then
+                        Using ms As New IO.MemoryStream()
+                            bmp.Save(ms, Imaging.ImageFormat.Png)
+                            Using md5 = Security.Cryptography.MD5.Create()
+                                k = bmp.Width & "x" & bmp.Height & ":" & BitConverter.ToString(md5.ComputeHash(ms.ToArray()))
+                            End Using
+                        End Using
+                    End If
+                End Using
+            Catch
+            End Try
+            _iconKey(it) = k
+            Return k
+        End Function
+
+        ''' <summary>For a command only in Alibre's hidden menus: the ribbon button of this window with the same icon.</summary>
+        Private Function IconTwin(form As Form, item As Object) As Object
+            Dim key = IconKey(item)
+            If key = "" Then Return Nothing
+            Dim alts As Dictionary(Of String, List(Of Object)) = Nothing
+            If Not _altsByForm.TryGetValue(form, alts) Then Return Nothing
+            Dim best As Object = Nothing
+            For Each it In alts.Values.SelectMany(Function(x) x).Distinct()
+                If it Is item OrElse Not _places.ContainsKey(it) Then Continue For
+                If IconKey(it) <> key Then Continue For
+                ' a plain button beats the drop-down group holding it (e.g. filletBtn before filletGroup)
+                Dim n = CStr(If(Prop(it, "Name"), ""))
+                Dim isGroup = n.EndsWith("Group", StringComparison.OrdinalIgnoreCase) OrElse n.EndsWith("Flyout", StringComparison.OrdinalIgnoreCase)
+                If best Is Nothing OrElse Not isGroup Then best = it
+                If Not isGroup Then Exit For
+            Next
+            Return best
+        End Function
+
+        ''' <summary>The caption Alibre shows for a ribbon item (for the log).</summary>
+        Public Function CaptionOf(item As Object) As String
+            Dim c As String = Nothing
+            If item IsNot Nothing AndAlso _captionOf.TryGetValue(item, c) Then Return c
+            Return CStr(If(Prop(item, "Caption"), ""))
         End Function
 
         ' item -> the ribbon pages and groups it is shown in (checked when clicked: contextual pages come and go)

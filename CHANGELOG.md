@@ -3,6 +3,10 @@
 
 
 
+## 0.11.1 – 2026-11-30
+- **Fixed: some functions did nothing** (reported in the forum: "Rectangle"). Alibre has many commands twice – a button on the ribbon and an entry in a hidden menu, often under another name (the hidden "Rectangle" is the ribbon's "Rectangle by Two Corners"). Clicking the hidden one does nothing. The add-on now finds the ribbon button with the same icon and clicks that instead. This fixes e.g. Rectangle, Rectangle by Three Points, Add Fillet, Thin Wall Extrude Boss and Ambient Occlusion in every mode – your existing layouts keep working, nothing to change.
+- If a function only exists in a hidden menu and has no ribbon button, you get a message suggesting to pick the ribbon version.
+
 ## 0.11.0 – 2026-11-30
 - **Updates without closing Alibre Design**: after you click **Update**, the add-on installs the new version at once and reloads itself. Only when the part Alibre keeps open (the loader) has changed – as in this version – the update waits until you close Alibre.
 - **One name everywhere** (KOCH Engineering add-ons now follow one rule): the add-on is installed in `C:\ProgramData\Alibre AddOns\Koch3DconnexionKeys` (was `KochSpaceMouse`), with `Koch3DconnexionKeys.dll`; settings in `%APPDATA%\KOCH Engineering\Koch3DconnexionKeys` (was `…\SpaceMouse`), log in `%LOCALAPPDATA%\Alibre AddOns\Koch3DconnexionKeys`. The old folders are cleaned up: the installer removes the old add-on folder and its entry in Windows' app list, and the add-on moves your settings, icons and log the first time it starts. The keys in 3DxWare are not touched.
