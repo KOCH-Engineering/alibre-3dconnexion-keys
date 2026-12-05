@@ -111,8 +111,11 @@ Namespace Koch3DconnexionKeys
             {"ENTER", "enter"}, {"RETURN", "enter"}}
 
         Friend Function StandardGlyph(f As KeyFunction) As String
-            If f Is Nothing OrElse String.IsNullOrWhiteSpace(f.Shortcut) Then Return ""
-            Dim key = f.Shortcut.Replace(" ", "")
+            If f Is Nothing Then Return ""
+            ' functions the add-on runs itself are written to 3DxWare with an invisible key - the symbol follows the real shortcut
+            Dim sc = If(String.IsNullOrWhiteSpace(f.RealShortcut), f.Shortcut, f.RealShortcut)
+            If String.IsNullOrWhiteSpace(sc) Then Return ""
+            Dim key = sc.Replace(" ", "")
             Dim glyph As String = Nothing
             Return If(_glyphByShortcut.TryGetValue(key, glyph), glyph, "")
         End Function

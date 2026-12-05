@@ -164,7 +164,7 @@ Namespace Koch3DconnexionKeys
             If Not _hidden.TryGetValue(f.Id, hk) Then Return f
             ' Shortcut = what 3DxWare sends (the invisible key); the runner still knows the real shortcut from the catalog
             Return New KeyFunction With {.Id = f.Id, .Name = f.Name, .Shortcut = hk, .Category = f.Category,
-                                         .Icon = f.Icon, .Command = f.Command}
+                                         .Icon = f.Icon, .Command = f.Command, .RealShortcut = f.Shortcut}
         End Function
 
         ''' <summary>Writes the layout for this context into the 3DxWare profile.</summary>

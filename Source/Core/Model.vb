@@ -20,6 +20,8 @@ Namespace Koch3DconnexionKeys
         Public Property Icon As String = ""
         ''' <summary>Alibre ribbon command (item tag or name). Used to run the command when it has no shortcut.</summary>
         Public Property Command As String = ""
+        ''' <summary>The user's shortcut when Shortcut holds the add-on's invisible key (copy written to 3DxWare; not saved).</summary>
+        Public Property RealShortcut As String = ""
 
         Public Overrides Function ToString() As String
             Return Name
