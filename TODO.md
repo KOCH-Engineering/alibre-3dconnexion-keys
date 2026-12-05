@@ -1,6 +1,5 @@
 # To do – next version
 
-- **Slot numbers clipped in the dialog.** In the radial-menu slot list, the right column's red digits show "5, 5, 7, 3" instead of "5, 6, 7, 8" on bolsover's screen (Alibre forum, 2026-11-30; probably display scaling). Give the number label enough width / use TextRenderer with NoClipping.
-- **Duplicate hidden-menu entries in the function list.** E.g. "Rectangle by Three Points" and "Sketch Rectangle Threepoint" are both Alibre's hidden menu entry for the ribbon's "Rectangle by 3 Corners". Since 0.11.1 they run via the ribbon twin (same icon), but they shouldn't be offered by default – show only with "Show all functions".
-- **More clipped text with larger text scaling** (same screenshot): the device button shows "SpaceMouse Enterpr" instead of "SpaceMouse Enterprise", and the radial-menu help line is cut off at the right ("Click a slot to e…"). Size these from the text (TextRenderer.MeasureText) or let the help line wrap, instead of fixed widths. Check the whole dialog at 125 % / 150 % and with "Make text bigger".
+- **Check the whole window at 125 % / 150 % and with "Make text bigger"** – 0.11.2 fixed the slot numbers, device buttons and help line that bolsover saw; ask him for a new screenshot.
+
 - **4 or 8 slots per mode – discuss with Henrik before building.** Today "8 slots / 4 slots" is one global choice (Settings.RadialSize) and 4 slots = slots 1–4 of the 8, which move position when switching (8: top, top-right, right, bottom-right; 4: top, right, bottom, left). Options: (1) remember 4/8 per mode (suggested), or (2) separate 4- and 8-slot layouts per mode.

@@ -21,6 +21,7 @@ Namespace Koch3DconnexionKeys
         Private _modeHint As Label
         Private ReadOnly _hintTip As New ToolTip()
         Private ReadOnly _previewLabel As Label
+        Private ReadOnly _previewTip As New ToolTip()
 
         Private ReadOnly _tabs As New List(Of ContextTab)
         Private ReadOnly _devices As New List(Of Button)
@@ -136,22 +137,32 @@ Namespace Koch3DconnexionKeys
             Dim dx = 74
             For d = 0 To 2
                 If (d = 0 AndAlso Not hasMouse) OrElse (d = 1 AndAlso Not hasKeyboard) Then Continue For
-                Dim b As New Button With {.Text = {"SpaceMouse Enterprise", "Keyboard Pro", "Radial menu"}(d),
-                                          .FlatStyle = FlatStyle.Flat, .Size = New Size(150, 24), .Location = New Point(dx, 93),
-                                          .Tag = d, .Font = New Font("Segoe UI", 8.5F), .Cursor = Cursors.Hand, .TabStop = False}
+                Dim devFont As New Font("Segoe UI", 8.5F)
+                Dim devText = {"SpaceMouse Enterprise", "Keyboard Pro", "Radial menu"}(d)
+                ' sized from the text: with larger text scaling a fixed width cut it off ("SpaceMouse Enterpr")
+                Dim devSize = TextRenderer.MeasureText(devText, devFont)
+                Dim b As New Button With {.Text = devText,
+                                          .FlatStyle = FlatStyle.Flat, .Size = New Size(Math.Max(150, devSize.Width + 24), Math.Max(24, devSize.Height + 8)),
+                                          .Location = New Point(dx, 93),
+                                          .Tag = d, .Font = devFont, .Cursor = Cursors.Hand, .TabStop = False}
                 b.FlatAppearance.BorderColor = Color.Silver
                 AddHandler b.Click, AddressOf OnDevice
                 If d = 2 Then devTip.SetToolTip(b, "8 functions around the cursor, opened with the MENU button of any SpaceMouse" & vbCrLf &
                                                    "(left button on the SpaceMouse Compact, MENU key on Pro and Enterprise)")
                 _devices.Add(b)
                 Controls.Add(b)
-                dx += 149     ' borders overlap: one segmented control
+                dx += b.Width - 1     ' borders overlap: one segmented control
             Next
             ' radial menu only: 8 slots or 4 bigger ones
+            Dim sx = Math.Max(560, dx + 16)
             For Each n In {8, 4}
-                Dim b As New Button With {.Text = n & " slots", .FlatStyle = FlatStyle.Flat, .Size = New Size(64, 24),
-                                          .Location = New Point(If(n = 8, 560, 623), 93), .Tag = n, .Font = New Font("Segoe UI", 8.5F),
+                Dim szFont As New Font("Segoe UI", 8.5F)
+                Dim szSize = TextRenderer.MeasureText(n & " slots", szFont)
+                Dim b As New Button With {.Text = n & " slots", .FlatStyle = FlatStyle.Flat,
+                                          .Size = New Size(Math.Max(64, szSize.Width + 16), Math.Max(24, szSize.Height + 8)),
+                                          .Location = New Point(sx, 93), .Tag = n, .Font = szFont,
                                           .Cursor = Cursors.Hand, .TabStop = False, .Visible = False}
+                sx += b.Width - 1
                 b.FlatAppearance.BorderColor = Color.Silver
                 AddHandler b.Click, AddressOf OnRadialSize
                 devTip.SetToolTip(b, If(n = 8, "8 slots: more functions", "4 slots: bigger targets, easier to choose by tilting the cap"))
@@ -161,7 +172,8 @@ Namespace Koch3DconnexionKeys
             StyleSelectors()
 
             ' key preview
-            _previewLabel = New Label With {.ForeColor = Color.DimGray, .Location = New Point(20, 126), .AutoSize = True}
+            _previewLabel = New Label With {.ForeColor = Color.DimGray, .Location = New Point(20, 126), .AutoSize = True,
+                                            .MaximumSize = New Size(720, 0), .AutoEllipsis = True}
             Controls.Add(_previewLabel)
             _lcd = New LcdPreview(Me) With {.Location = New Point(20, 146), .Size = New Size(720, 150)}
             Controls.Add(_lcd)
@@ -388,6 +400,11 @@ Namespace Koch3DconnexionKeys
             Return f.Category <> "General" AndAlso f.Category <> "" AndAlso f.Category <> _context
         End Function
 
+        ''' <summary>One of Alibre's commands that is only in its hidden menus (not on a ribbon tab) - usually a duplicate.</summary>
+        Private Function HiddenMenuOnly(f As KeyFunction) As Boolean
+            Return _alibre.Contains(f) AndAlso PlaceOf(f)(0) = ""
+        End Function
+
         Private _captions As HashSet(Of String)
 
         ''' <summary>A function without a shortcut can be run by the add-on if it is one of Alibre's ribbon commands.</summary>
@@ -523,7 +540,22 @@ Namespace Koch3DconnexionKeys
                 _rows(i).Location = New Point(20 + col * 364, 328 + extra + (i Mod perCol) * 38)
                 _rows(i).Visible = i < SlotCount
                 _rows(i).Controls(0).Text = If(RadialMode, "Slot", "Key")
+                PlaceRowLabels(_rows(i))
             Next
+        End Sub
+
+        ' "Key"/"Slot", its number and the function list side by side, measured: with larger text scaling the
+        ' word "Slot" is wider than the fixed gap and covered the left half of the red number (bolsover: 6 looked like 5, 8 like 3)
+        Private Sub PlaceRowLabels(row As Panel)
+            Dim lbl = row.Controls(0), num = row.Controls(1), cb = row.Controls(2), clr = row.Controls(3)
+            ' the label is on top of the number (added first), so the number must start after the label's whole width
+            ' (the order of the row's controls is used elsewhere - don't change it)
+            Dim lw = CType(lbl, Label).PreferredWidth
+            Dim nw = TextRenderer.MeasureText("12", num.Font).Width
+            lbl.Left = 4
+            num.Left = lbl.Left + lw
+            Dim cbLeft = Math.Max(54, num.Left + nw + 2)
+            cb.SetBounds(cbLeft, cb.Top, Math.Max(120, clr.Left - 4 - cbLeft), cb.Height)
         End Sub
 
         Friend ReadOnly Property Settings As Settings
@@ -546,15 +578,21 @@ Namespace Koch3DconnexionKeys
             Dim own = ModeMemory.OwnPages(_context)
             If own.Count = 0 Then
                 ' mode not seen yet: functions for this context (and general ones) first, then the rest
-                items.AddRange(all.Where(Function(f) _showAll.Checked OrElse Not OtherContext(f)) _
+                ' Alibre's hidden menu entries (no ribbon button, e.g. "Sketch Rectangle Threepoint" = the ribbon's
+                ' "Rectangle by 3 Corners") are duplicates - offered only with "Show all functions", as when the mode is known
+                items.AddRange(all.Where(Function(f) _showAll.Checked OrElse (Not OtherContext(f) AndAlso Not HiddenMenuOnly(f))) _
                                   .OrderBy(Function(f) If(OtherContext(f), 1, 0)) _
                                   .ThenBy(Function(f) f.Name, StringComparer.CurrentCultureIgnoreCase))
             Else
                 items.AddRange(GroupedItems(all, own))
             End If
-            _previewLabel.Text = {"LCD preview (click a key to edit it)",
-                                  "Keyboard Pro keys - no display on the keyboard, the icons are for your overview (click a key to edit it)",
-                                  "Radial menu - opens with the MENU button on any SpaceMouse (left button on the Compact). Click a slot to edit it"}(_device)
+            _previewLabel.Text = {"LCD preview - click a key to edit it",
+                                  "Keyboard Pro - click a key to edit it (no display on the keyboard)",
+                                  "Radial menu (MENU button) - click a slot to edit it"}(_device)
+            _previewTip.SetToolTip(_previewLabel, {"The 12 LCD keys of the SpaceMouse Enterprise. Click a key to edit it.",
+                                                   "The Keyboard Pro has no display - the icons are for your overview. Click a key to edit it.",
+                                                   "Opens with the MENU button on any SpaceMouse (left button on the Compact)." & vbCrLf &
+                                                   "Click a slot to edit it."}(_device))
             ArrangeRows()
             Dim layout = CurrentLayout
             For i = 0 To Contexts.KeyCount - 1

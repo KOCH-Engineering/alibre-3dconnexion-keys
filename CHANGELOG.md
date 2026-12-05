@@ -3,6 +3,12 @@
 
 
 
+## 0.11.2 – 2026-12-05
+- **Symbols instead of letters** for the built-in functions that have no Alibre icon: Undo, Redo, Save, Copy, Paste, Select All, Delete, Escape and Enter now show a proper symbol on the LCD and in the window (Undo showed "Un"). Open the window and click **Save to devices** to update the LCD. Icons you picked yourself are kept.
+- **Fixed: slot and key numbers cut off with larger text** (thanks to bolsover in the forum): at higher display scaling or with "Make text bigger" the word "Slot" covered half of the red number, so slots 6 and 8 looked like 5 and 3. The number is now placed after the word, whatever the text size.
+- The device buttons fit their text ("SpaceMouse Enterprise" was cut off at larger text sizes), and the help line above the preview is shorter so it isn't cut off (the full text is in its tooltip).
+- Alibre's hidden menu entries (e.g. "Sketch Rectangle Threepoint", the same as the ribbon's "Rectangle by 3 Corners") are no longer offered in a mode the add-on hasn't seen yet – only with **Show all functions**, as in the modes it knows.
+
 ## 0.11.1 – 2026-11-30
 - **Fixed: some functions did nothing** (reported in the forum: "Rectangle"). Alibre has many commands twice – a button on the ribbon and an entry in a hidden menu, often under another name (the hidden "Rectangle" is the ribbon's "Rectangle by Two Corners"). Clicking the hidden one does nothing. The add-on now finds the ribbon button with the same icon and clicks that instead. This fixes e.g. Rectangle, Rectangle by Three Points, Add Fillet, Thin Wall Extrude Boss and Ambient Occlusion in every mode – your existing layouts keep working, nothing to change.
 - If a function only exists in a hidden menu and has no ribbon button, you get a message suggesting to pick the ribbon version.

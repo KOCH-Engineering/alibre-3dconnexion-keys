@@ -53,11 +53,16 @@ Namespace Koch3DconnexionKeys
                     Using path = RoundRect(r, size * 0.18F), brush As New SolidBrush(CategoryColor(f.Category))
                         g.FillPath(brush, path)
                     End Using
-                    Dim text = Initials(f.Name)
-                    Using font As New Font("Segoe UI", size * 0.38F, FontStyle.Bold, GraphicsUnit.Pixel),
-                          sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
-                        g.DrawString(text, font, Brushes.White, New RectangleF(0, 0, size, size + 1), sf)
-                    End Using
+                    Dim glyph = StandardGlyph(f)
+                    If glyph <> "" Then
+                        DrawGlyph(g, glyph, size)
+                    Else
+                        Dim text = Initials(f.Name)
+                        Using font As New Font("Segoe UI", size * 0.38F, FontStyle.Bold, GraphicsUnit.Pixel),
+                              sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
+                            g.DrawString(text, font, Brushes.White, New RectangleF(0, 0, size, size + 1), sf)
+                        End Using
+                    End If
                 End If
             End Using
             Return bmp
@@ -97,6 +102,92 @@ Namespace Koch3DconnexionKeys
             End Using
             Return name
         End Function
+
+        ' Built-in functions such as Undo and Save have no Alibre icon - draw a symbol instead of initials.
+        ' Recognised by the keyboard shortcut (Windows' standard ones), so a renamed function keeps its symbol.
+        Private ReadOnly _glyphByShortcut As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase) From {
+            {"CTRL+Z", "undo"}, {"CTRL+Y", "redo"}, {"CTRL+S", "save"}, {"CTRL+C", "copy"}, {"CTRL+V", "paste"},
+            {"CTRL+A", "selectall"}, {"DELETE", "delete"}, {"DEL", "delete"}, {"ESC", "escape"}, {"ESCAPE", "escape"},
+            {"ENTER", "enter"}, {"RETURN", "enter"}}
+
+        Friend Function StandardGlyph(f As KeyFunction) As String
+            If f Is Nothing OrElse String.IsNullOrWhiteSpace(f.Shortcut) Then Return ""
+            Dim key = f.Shortcut.Replace(" ", "")
+            Dim glyph As String = Nothing
+            Return If(_glyphByShortcut.TryGetValue(key, glyph), glyph, "")
+        End Function
+
+        ' white symbol on the coloured tile, drawn for any size (24 px on the LCD, 20/48 px in the dialog)
+        Private Sub DrawGlyph(g As Graphics, glyph As String, size As Integer)
+            Dim s = CSng(size)
+            Dim w = Math.Max(1.6F, s * 0.1F)
+            Using pen As New Pen(Color.White, w) With {.StartCap = LineCap.Round, .EndCap = LineCap.Round, .LineJoin = LineJoin.Round},
+                  thin As New Pen(Color.White, Math.Max(1.2F, s * 0.075F)) With {.LineJoin = LineJoin.Round}
+                Select Case glyph
+                    Case "undo", "redo"
+                        Dim st = g.Save()
+                        If glyph = "redo" Then
+                            g.TranslateTransform(s, 0)
+                            g.ScaleTransform(-1, 1)
+                        End If
+                        ' a hook from the right side over the top to the left, arrow head at its left end pointing down-left
+                        Dim r = s * 0.24F
+                        Dim cx = s * 0.52F, cy = s * 0.56F
+                        g.DrawArc(pen, cx - r, cy - r, 2 * r, 2 * r, 200.0F, 210.0F)
+                        Dim tip As New PointF(cx - r * 1.02F, cy + r * 0.55F)
+                        Dim head = s * 0.2F
+                        Using b As New SolidBrush(Color.White)
+                            g.FillPolygon(b, {tip, New PointF(tip.X - head * 0.55F, tip.Y - head * 0.85F),
+                                              New PointF(tip.X + head * 0.75F, tip.Y - head * 0.55F)})
+                        End Using
+                        g.Restore(st)
+                    Case "save"
+                        ' floppy disk: body, shutter at the top, label at the bottom
+                        Dim body As New RectangleF(s * 0.24F, s * 0.24F, s * 0.52F, s * 0.52F)
+                        g.DrawRectangle(thin, body.X, body.Y, body.Width, body.Height)
+                        Using b As New SolidBrush(Color.White)
+                            g.FillRectangle(b, s * 0.36F, s * 0.24F, s * 0.26F, s * 0.15F)
+                        End Using
+                        g.DrawRectangle(thin, s * 0.34F, s * 0.52F, s * 0.32F, s * 0.24F)
+                    Case "copy"
+                        g.DrawRectangle(thin, s * 0.24F, s * 0.22F, s * 0.36F, s * 0.4F)
+                        Using b As New SolidBrush(Color.White)
+                            g.FillRectangle(b, s * 0.4F, s * 0.38F, s * 0.36F, s * 0.4F)
+                        End Using
+                    Case "paste"
+                        ' clipboard with its clip
+                        g.DrawRectangle(thin, s * 0.27F, s * 0.25F, s * 0.46F, s * 0.52F)
+                        Using b As New SolidBrush(Color.White)
+                            g.FillRectangle(b, s * 0.39F, s * 0.19F, s * 0.22F, s * 0.12F)
+                            g.FillRectangle(b, s * 0.36F, s * 0.45F, s * 0.28F, s * 0.06F)
+                            g.FillRectangle(b, s * 0.36F, s * 0.58F, s * 0.28F, s * 0.06F)
+                        End Using
+                    Case "selectall"
+                        Using dash As New Pen(Color.White, Math.Max(1.2F, s * 0.075F)) With {.DashStyle = DashStyle.Dash}
+                            g.DrawRectangle(dash, s * 0.24F, s * 0.24F, s * 0.52F, s * 0.52F)
+                        End Using
+                        Using b As New SolidBrush(Color.White)
+                            g.FillRectangle(b, s * 0.38F, s * 0.38F, s * 0.24F, s * 0.24F)
+                        End Using
+                    Case "delete"
+                        g.DrawLine(pen, s * 0.32F, s * 0.32F, s * 0.68F, s * 0.68F)
+                        g.DrawLine(pen, s * 0.68F, s * 0.32F, s * 0.32F, s * 0.68F)
+                    Case "enter"
+                        ' return arrow: down the right side, then left with an arrow head
+                        g.DrawLines(pen, {New PointF(s * 0.7F, s * 0.26F), New PointF(s * 0.7F, s * 0.58F), New PointF(s * 0.38F, s * 0.58F)})
+                        Dim head = s * 0.17F
+                        Using b As New SolidBrush(Color.White)
+                            g.FillPolygon(b, {New PointF(s * 0.24F, s * 0.58F), New PointF(s * 0.24F + head, s * 0.58F - head * 0.75F),
+                                              New PointF(s * 0.24F + head, s * 0.58F + head * 0.75F)})
+                        End Using
+                    Case "escape"
+                        Using font As New Font("Segoe UI", s * 0.32F, FontStyle.Bold, GraphicsUnit.Pixel),
+                              sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
+                            g.DrawString("Esc", font, Brushes.White, New RectangleF(-2, 0, s + 4, s + 1), sf)
+                        End Using
+                End Select
+            End Using
+        End Sub
 
         Private Function RoundRect(r As RectangleF, radius As Single) As GraphicsPath
             Dim d = radius * 2
