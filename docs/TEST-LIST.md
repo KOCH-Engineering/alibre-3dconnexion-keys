@@ -1,5 +1,7 @@
 # Test list – run before every release
 
+**The rule behind it all:** the add-on does what the user would do with the mouse – it uses the button that is on Alibre's ribbon *now*, in the window the user works in. Lists, names, running and mode all follow from that.
+
 Each line is something that once went wrong. Run it on a real PC with Alibre Design and a SpaceMouse, read the
 add-on's log (`%LOCALAPPDATA%\Alibre AddOns\Koch3DconnexionKeys\addon.log`) where it says so, and tick it off.
 
@@ -12,6 +14,7 @@ add-on's log (`%LOCALAPPDATA%\Alibre AddOns\Koch3DconnexionKeys\addon.log`) wher
 - [ ] Draw lines and use **Trim** with the mouse → keys stay in Sketch the whole time.
 - [ ] Leave the sketch with the Exit/Deactivate Sketch key → keys show **Part** (`Exit Sketch disabled`).
 - [ ] Leave the sketch so it stays selected → keys show Part; **Boss Extrude** opens its dialog with the sketch picked (Rainer).
+- [ ] Assembly → right-click a part → **Edit Here**, select a plane → the Activate 2D Sketch key starts a sketch (the part's button on Model, not the assembly's on Features).
 - [ ] Assembly → right-click a part → **Edit in separate window** → keys show **Part**, not Sketch; back in the assembly window → **Assembly** (Rainer).
 - [ ] An Alibre dialog in front (Edit Sketch, Fillet) → the layout does not change.
 - [ ] Non-English Alibre if possible (German): the same as above.

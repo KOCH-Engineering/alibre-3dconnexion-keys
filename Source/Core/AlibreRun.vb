@@ -1,4 +1,5 @@
 ' AlibreCommands, part 2: finding a command in the open window and clicking it like the user does.
+' The rule: do what the user would do with the mouse - the button on Alibre's ribbon NOW, in the window in front.
 
 Option Strict Off
 Imports System.Collections
