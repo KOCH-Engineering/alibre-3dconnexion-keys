@@ -63,6 +63,7 @@ Namespace Koch3DconnexionKeys
 
         Private _designTicks As Integer
         Private _sketchLogged As Boolean?
+        Private _sketchStateLogged As String = ""
         Private _sketchMissingLogged As Boolean
         Private _prewarmed As Boolean
 
@@ -105,6 +106,15 @@ Namespace Koch3DconnexionKeys
                     _sketchMissingLogged = True
                     _log("Sketch detection: no Trim/Extend/Sketch Fillet button found in the ribbon of '" & Form.ActiveForm.Text & "'")
                 End If
+                ' measurement for the clean-up: how Alibre shows its Exit Sketch button and the 2D Sketch tab
+                Try
+                    Dim st = AlibreCommands.SketchStateForLog(Form.ActiveForm)
+                    If st <> _sketchStateLogged Then
+                        _sketchStateLogged = st
+                        _log("Sketch state: " & st)
+                    End If
+                Catch
+                End Try
                 If sk.HasValue AndAlso (Not _sketchLogged.HasValue OrElse _sketchLogged.Value <> sk.Value) Then
                     _sketchLogged = sk
                     _log("Sketch tools " & If(sk.Value, "enabled -> Sketch", "disabled -> Part") & If(AlibreCommands.SketchReason <> "", " (" & AlibreCommands.SketchReason & ")", ""))

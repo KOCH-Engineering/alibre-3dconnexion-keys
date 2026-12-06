@@ -905,6 +905,42 @@ Namespace Koch3DconnexionKeys
             Return New EnabledProbe With {.Enabled = _exitSketch.Any(Function(it) NotFalse(Prop(it, "Enabled")))}
         End Function
 
+        ''' <summary>For the log: the 2D Sketch tab and every Exit Sketch button with Enabled / Visibility / shown on the ribbon.</summary>
+        Public Function SketchStateForLog(form As Form) As String
+            Dim tab = SketchTabShownRaw(form)
+            ExitSketchButton()
+            Dim parts As New List(Of String)
+            For Each it In _exitSketch
+                Dim vis = CStr(If(Prop(it, "Visibility"), "?"))
+                Dim en = CStr(If(Prop(it, "Enabled"), "?"))
+                Dim shown = "no"
+                Dim pl As List(Of Object()) = Nothing
+                If _places.TryGetValue(it, pl) Then
+                    shown = String.Join("+", pl.Select(Function(x) CStr(If(Prop(x(0), "Text"), "")) & If(NotFalse(Prop(x(0), "Visible")), "", "(hidden)") &
+                                                         If(NotFalse(Prop(x(2), "Visible")), "", "[link hidden]")))
+                End If
+                parts.Add("Exit Sketch Enabled=" & en & " Visibility=" & vis & " on " & shown)
+            Next
+            Return "2D Sketch tab " & If(tab.HasValue, If(tab.Value, "shown", "hidden"), "not found") & "; " &
+                   If(parts.Count = 0, "no Exit Sketch button", String.Join("; ", parts))
+        End Function
+
+        ' the tab alone, without the Exit Sketch rule
+        Private Function SketchTabShownRaw(form As Form) As Boolean?
+            Dim ribbons As List(Of Object) = Nothing
+            If Not _ribbonsOf.TryGetValue(form, ribbons) Then Return Nothing
+            Dim found As Boolean? = Nothing
+            For Each r In ribbons
+                For Each page In AllPages(r)
+                    If Not IsSketchPage(page) Then Continue For
+                    Dim cat = Prop(page, "Category")
+                    If NotFalse(Prop(page, "Visible")) AndAlso (cat Is Nothing OrElse NotFalse(Prop(cat, "Visible"))) Then Return True
+                    found = False
+                Next
+            Next
+            Return found
+        End Function
+
         Public Class EnabledProbe
             Public Property Enabled As Boolean
         End Class

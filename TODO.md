@@ -1,7 +1,7 @@
 # To do – next version
 
 - **NEXT: clean-up round 0.11.6 – no new features** (agreed with Henrik 2026-12-06):
-  - Sketch mode in one rule: Alibre's *Exit Sketch* button (Tag CMD_EXIT_SKETCH_MODE) enabled = editing a sketch. First check on Henrik's PC that it is disabled in Part; then remove the old layers (English tab name, Trim fallback, SketchOnlyButtons/SketchTool/SketchToolDiag from the 0.11.5 guesses).
+  - Sketch mode in one rule: Alibre's *Exit Sketch* button (Tag CMD_EXIT_SKETCH_MODE) enabled = editing a sketch. MEASURED on Henrik's PC 2026-12-06 (0.11.6-MEASURE): Part → Enabled=False, Visibility=1; editing a sketch → Enabled=True, Visibility=0; after Exit Sketch with the sketch selected → Enabled=False; clicking a sketch in the Design Explorer → no change. So Exit Sketch Enabled is exactly 'editing a sketch'. Now remove the old layers (English tab name, Trim fallback, SketchOnlyButtons/SketchTool/SketchToolDiag from the 0.11.5 guesses).
   - Split AlibreCommands.vb (~1000 lines) in three: read the ribbon, run a button, find the mode.
   - Rewrite CommandRunner.Run as one clear order: ribbon button → shortcut → hidden menu item, one log line per decision.
   - Collect the settings migrations in one place (f_regenerate R → F5 etc.).
