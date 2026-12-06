@@ -6,6 +6,7 @@
   - Rewrite CommandRunner.Run as one clear order: ribbon button → shortcut → hidden menu item, one log line per decision.
   - Collect the settings migrations in one place (f_regenerate R → F5 etc.).
   - Function names: the list uses the tooltip title ("Deactivate Sketch Mode") where the ribbon says "Exit Sketch" – show the ribbon text (Henrik 2026-12-06: "Exit er bedre"); only when two buttons have the same ribbon text ("Extrude" for Boss and Cut) use the tooltip title. Existing layouts keep their function ids, only the shown names change.
+  - LCD preview (and labels written to 3DxWare): long names wrap to a clipped second line ("Deactivate Sketch Mode" on key 12 shows only "Deactivate Sketch" + half a line, Henrik 2026-12-06). At most two whole lines, smaller font if needed, then "…" – never a half-cut line.
   - One entry per command in the function list: entries for the same command (same icon / ribbon button + its hidden-menu twin / readable internal name like SKETCH_FILLET → "Sketch Fillet") collapse to the ribbon button; the rest only under "Show all functions". Henrik 2026-12-06: "Fillet sketch" and "Sketch Fillet" both in the Sketch list – "det duer ikke". Also: Part's "Add Fillet" must not be offered in Sketch.
   - A fixed test list to run before every release, covering Harold's, the German user's, the rectangles and Undo.
 
