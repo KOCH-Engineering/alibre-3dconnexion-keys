@@ -38,6 +38,13 @@ Namespace Koch3DconnexionKeys
                 SketchReason = "Exit Sketch disabled"
                 Return False
             End If
+            If _exitSketch.Count > 0 Then
+                ' this Alibre has Exit Sketch buttons, just none in this window (yet): not editing a sketch here -
+                ' never fall back to the old Trim guess, which stays on (a user in Germany, Edit Here)
+                SketchReason = "no Exit Sketch button in this window"
+                Return False
+            End If
+            SketchReason = "no Exit Sketch button at all - older guesses"
             If tab.HasValue Then Return tab
             For Each cap In {"Trim", "Extend", "Sketch Fillet"}
                 Dim it = FindItem(form, "", cap, "")
@@ -141,6 +148,40 @@ Namespace Koch3DconnexionKeys
         End Class
 
 
+        ' A window's ribbon can change while the window stays the same: "Edit Here" on a part in an assembly adds the
+        ' part's tabs and buttons - new ones every time (a user in Germany: the 2nd Edit Here stayed in Sketch). When the
+        ' number of tabs or buttons changes, read the window's ribbon again (places, buttons to click, Exit Sketch).
+        Private ReadOnly _sigOf As New Dictionary(Of Form, String)
+
+        Friend Sub EnsureFresh(form As Form, Optional ribbons As List(Of Object) = Nothing)
+            If form Is Nothing Then Return
+            If ribbons Is Nothing AndAlso Not _ribbonsOf.TryGetValue(form, ribbons) Then
+                ribbons = New List(Of Object)
+                Try
+                    FindRibbons(form, ribbons, 0)
+                Catch
+                End Try
+            End If
+            Dim sig As New System.Text.StringBuilder()
+            For Each r In ribbons
+                Try
+                    sig.Append(AllPages(r).Count).Append("/").Append(CInt(r.Items.Count)).Append(";")
+                Catch
+                End Try
+            Next
+            Dim now = sig.ToString()
+            Dim before As String = Nothing
+            If _sigOf.TryGetValue(form, before) AndAlso before = now Then Return
+            _sigOf(form) = now
+            If before Is Nothing Then Return ' first look: everything is read anyway
+            For Each r In ribbons
+                RememberPlaces(r)
+            Next
+            _itemsByForm.Remove(form)
+            _altsByForm.Remove(form)
+            _exitSketchCount = -1
+        End Sub
+
         ' True/False if the window has a sketch tab (shown or not), Nothing if it has none
         Private Function SketchTabShown(form As Form) As Boolean?
             Dim ribbons As List(Of Object) = Nothing
@@ -158,6 +199,7 @@ Namespace Koch3DconnexionKeys
                 Next
                 _ribbonsOf(form) = ribbons
             End If
+            EnsureFresh(form, ribbons)
             Dim found As Boolean? = Nothing
             For Each r In ribbons
                 For Each page In AllPages(r)

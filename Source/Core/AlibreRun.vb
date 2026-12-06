@@ -19,6 +19,7 @@ Namespace Koch3DconnexionKeys
             For Each dead In _itemsByForm.Keys.Where(Function(f) f.IsDisposed).ToList()
                 _itemsByForm.Remove(dead)
             Next
+            EnsureFresh(form)
             Dim maps As Tuple(Of Dictionary(Of String, Object), Dictionary(Of String, Object), Dictionary(Of String, Object)) = Nothing
             If Not _itemsByForm.TryGetValue(form, maps) Then
                 maps = Tuple.Create(New Dictionary(Of String, Object)(StringComparer.OrdinalIgnoreCase),
