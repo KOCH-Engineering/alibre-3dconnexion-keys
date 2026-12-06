@@ -66,10 +66,34 @@ Namespace Koch3DconnexionKeys
                 If maps.Item1.Count + maps.Item2.Count > 0 Then _itemsByForm(form) = maps
             End If
             Dim found As Object = Nothing
-            If Not String.IsNullOrEmpty(command) AndAlso maps.Item1.TryGetValue(command, found) Then Return OnRibbon(form, found)
-            If Not String.IsNullOrEmpty(caption) AndAlso maps.Item2.TryGetValue(caption.Trim(), found) Then Return OnRibbon(form, found)
-            If Not String.IsNullOrEmpty(shortcut) AndAlso maps.Item3.TryGetValue(shortcut.Trim().ToUpperInvariant(), found) Then Return OnRibbon(form, found)
+            If Not String.IsNullOrEmpty(command) AndAlso maps.Item1.TryGetValue(command, found) Then Return PreferShown(form, OnRibbon(form, found))
+            If Not String.IsNullOrEmpty(caption) AndAlso maps.Item2.TryGetValue(caption.Trim(), found) Then Return PreferShown(form, OnRibbon(form, found))
+            If Not String.IsNullOrEmpty(shortcut) AndAlso maps.Item3.TryGetValue(shortcut.Trim().ToUpperInvariant(), found) Then Return PreferShown(form, OnRibbon(form, found))
             Return Nothing
+        End Function
+
+        ' One window can hold the same command twice: editing a part inside its assembly ("Edit Here") keeps the
+        ' assembly's "Activate 2D Sketch" (tab Features) next to the part's (tab Model). Take the one on a tab that is
+        ' shown now - the one the user would click.
+        Private Function PreferShown(form As Form, item As Object) As Object
+            If item Is Nothing Then Return Nothing
+            Dim shown = VisiblePages(form)
+            If shown.Count = 0 OrElse OnShownTab(item, shown) Then Return item
+            Dim tag = TryCast(Prop(item, "Tag"), String)
+            Dim nm = CStr(If(Prop(item, "Name"), ""))
+            For Each other In _places.Keys
+                If other Is item Then Continue For
+                Dim same = (Not String.IsNullOrEmpty(tag) AndAlso String.Equals(TryCast(Prop(other, "Tag"), String), tag, StringComparison.OrdinalIgnoreCase)) OrElse
+                           (String.IsNullOrEmpty(tag) AndAlso nm <> "" AndAlso String.Equals(CStr(If(Prop(other, "Name"), "")), nm, StringComparison.OrdinalIgnoreCase))
+                If same AndAlso OnShownTab(other, shown) Then Return other
+            Next
+            Return item
+        End Function
+
+        Private Function OnShownTab(item As Object, shown As List(Of String)) As Boolean
+            Dim pl As List(Of Object()) = Nothing
+            If Not _places.TryGetValue(item, pl) Then Return False
+            Return pl.Any(Function(x) shown.Contains(CStr(If(Prop(x(0), "Text"), "")).Replace("&", "").Trim()))
         End Function
 
         ''' <summary>Is this item a button on one of the ribbon's tabs (not only in Alibre's hidden menus)?</summary>
