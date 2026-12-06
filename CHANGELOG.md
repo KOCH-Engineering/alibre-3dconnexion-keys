@@ -3,6 +3,11 @@
 
 
 
+## 0.11.3 – 2026-12-06
+- **Fixed: Chamfer (and sometimes Undo/Redo) said "not available" in a part** (thanks to Harold). The add-on found the 2D Sketch chamfer, which has the same name. A function with a keyboard shortcut is now always typed, and Alibre decides.
+- **Fixed: "the file is being used by another process"** when switching between part and sketch. The add-on now waits a moment and tries again, and swaps the 3DxWare file in one step, so 3DxWare never finds it missing (which could show "No <CreateCfgInfo> element found" in 3DxSmartUI).
+- **Fixed: a few functions (e.g. Midline Constraint) failed with an error** when Alibre could not run them. You now get a message suggesting the ribbon version.
+
 ## 0.11.2 – 2026-12-05
 - **Symbols instead of letters** for the built-in functions that have no Alibre icon: Undo, Redo, Save, Copy, Paste, Select All, Delete, Escape and Enter now show a proper symbol on the LCD and in the window (Undo showed "Un"). Open the window and click **Save to devices** to update the LCD. Icons you picked yourself are kept.
 - **Fixed: slot and key numbers cut off with larger text** (thanks to bolsover in the forum): at higher display scaling or with "Make text bigger" the word "Slot" covered half of the red number, so slots 6 and 8 looked like 5 and 3. The number is now placed after the word, whatever the text size.

@@ -85,7 +85,15 @@ Namespace Koch3DconnexionKeys
             Dim doc As XDocument
             If IO.File.Exists(file) Then
                 Backup(file)
-                doc = XDocument.Load(file, LoadOptions.None)
+                doc = Nothing
+                For attempt = 1 To 10
+                    Try
+                        doc = XDocument.Load(file, LoadOptions.None)
+                        Exit For
+                    Catch ex As IOException When attempt < 10
+                        Threading.Thread.Sleep(100 * attempt)
+                    End Try
+                Next
             Else
                 Directory.CreateDirectory(CfgFolder)
                 doc = NewProfile()
@@ -109,10 +117,28 @@ Namespace Koch3DconnexionKeys
             Using w = XmlWriter.Create(tmp, ws)
                 doc.Save(w)
             End Using
-            If IO.File.Exists(file) Then IO.File.Delete(file)
-            IO.File.Move(tmp, file)
+            ReplaceWithRetry(tmp, file)
             Return file
         End Function
+
+        ' 3DxWare reads this file whenever it likes. Swap it in one step (never a moment without the file - 3DxSmartUI then
+        ' says "No <CreateCfgInfo> element found") and wait a little if 3DxWare has it open ("used by another process").
+        Private Shared Sub ReplaceWithRetry(tmp As String, file As String)
+            For attempt = 1 To 10
+                Try
+                    If IO.File.Exists(file) Then
+                        IO.File.Replace(tmp, file, Nothing, True)
+                    Else
+                        IO.File.Move(tmp, file)
+                    End If
+                    Return
+                Catch ex As IOException When attempt < 10
+                    Threading.Thread.Sleep(100 * attempt)
+                Catch ex As UnauthorizedAccessException When attempt < 10
+                    Threading.Thread.Sleep(100 * attempt)
+                End Try
+            Next
+        End Sub
 
         Private Shared Sub WriteDevice(root As XElement, device As String, inputFor As Func(Of Integer, String), functions As KeyFunction(),
                                        actions As XElement, macros As XElement, written As HashSet(Of String),

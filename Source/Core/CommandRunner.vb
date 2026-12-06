@@ -234,6 +234,11 @@ Namespace Koch3DconnexionKeys
                             ' only in Alibre's hidden menus, no shortcut and no ribbon twin: such a click usually does nothing
                             Toast.Show(f.Name & " is only in a hidden Alibre menu and may do nothing – pick the ribbon version")
                         End If
+                    ElseIf Not String.IsNullOrWhiteSpace(f.Shortcut) AndAlso ToSendKeys(f.Shortcut) <> "" Then
+                        ' the button found may be another command with the same name (Part "Chamfer" found the 2D Sketch
+                        ' chamfer) or look disabled for a moment (Undo): with a shortcut, type it and let Alibre decide
+                        TypeLater(form, ToSendKeys(f.Shortcut))
+                        _log("Typed " & f.Shortcut & " for '" & f.Name & "' in '" & form.Text & "' (button found looked unavailable: " & why & ")")
                     Else
                         _log("'" & f.Name & "' is not available in '" & form.Text & "' (" & why & ")")
                         Toast.Show(f.Name & " is not available here")
@@ -252,7 +257,8 @@ Namespace Koch3DconnexionKeys
                     Toast.Show(f.Name & " is not available in this window")
                 End If
             Catch ex As Exception
-                _log("Run '" & f.Name & "' failed: " & If(ex.InnerException, ex).ToString())
+                _log("Run '" & f.Name & "' failed: " & ex.Message & " – " & If(ex.InnerException, ex).ToString())
+                Toast.Show(f.Name & " could not be run here – pick the version on Alibre's ribbon")
             End Try
         End Sub
 

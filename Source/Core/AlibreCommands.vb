@@ -900,7 +900,12 @@ Namespace Koch3DconnexionKeys
                 m.Invoke(link, Nothing)
                 Return
             Next
-            item.PerformClick()
+            ' not on the ribbon: Alibre's hidden menu item (may throw inside Alibre, e.g. Midline Constraint)
+            Try
+                item.PerformClick()
+            Catch ex As Exception
+                Throw New InvalidOperationException("Alibre could not run its hidden menu item '" & CaptionOf(item) & "'", ex)
+            End Try
         End Sub
 
         ''' <summary>Guess Part/Assembly/Sketch/Drawing/General from the ribbon page and window.</summary>
