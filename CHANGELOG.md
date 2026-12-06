@@ -3,7 +3,7 @@
 
 
 
-## 0.12.0 – unreleased (clean-up)
+## 0.12.0 – 2026-12-06
 - **Names as on Alibre's ribbon.** The function list shows the text you see on Alibre's ribbon (e.g. "Deactivate Sketch", "Fillet"), not the tooltip title. Only internal names like CHAMFER_EDGE are replaced by the tooltip title. Your own keys keep working and get the ribbon's name.
 - **One entry per Alibre command.** A ribbon button and its copies in Alibre's menus (same internal command name, e.g. SKETCH_FILLET) are one entry. Commands that share a name on the ribbon ("Fillet" on Model and on 2D Sketch) are both kept, and the open list shows the tab next to each.
 - Fixed: a menu item could borrow the tab of a ribbon button with the same name and show up in the wrong mode's list.
