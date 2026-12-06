@@ -175,6 +175,23 @@ Namespace Koch3DconnexionKeys
             Return New XDocument(root)
         End Function
 
+        ''' <summary>
+        ''' Every fix of a saved function from an older version, in one place (run when the settings are read):
+        '''  - names: trimmed, internal names made readable (CMD_DESIGN_CHECK_BODY -> Design Check Body);
+        '''  - before 0.7.1 a function taken from Alibre's ribbon had its command only in the id (alibre_XYZ);
+        '''  - before 0.11.3 the default "Regenerate All" typed R, which is not Alibre's shortcut (it started a sketch for
+        '''    Harold); 0.11.3 only clicked the ribbon button, found by its English caption - not in a German Alibre.
+        '''    Alibre's shortcut is F5 in every language.
+        ''' Names as on the ribbon (0.12) are set when the dialog reads Alibre's ribbon (ConfigForm.ScanAlibre).
+        ''' </summary>
+        Private Shared Sub MigrateFunctions(fs As List(Of KeyFunction))
+            For Each f In fs
+                f.Name = Contexts.Readable(f.Name.Trim().TrimEnd("."c, "…"c).Trim())
+                If f.Command = "" AndAlso f.Id.StartsWith("alibre_") Then f.Command = f.Id.Substring(7)
+                If f.Id = "f_regenerate" AndAlso (f.Shortcut = "R" OrElse f.Shortcut = "") Then f.Shortcut = "F5"
+            Next
+        End Sub
+
         Public Shared Function FromXml(doc As XDocument) As Settings
             Dim s As New Settings()
             Dim root = doc.Root
@@ -189,15 +206,8 @@ Namespace Koch3DconnexionKeys
                         .Id = Attr(e, "id"), .Name = Attr(e, "name"), .Shortcut = Attr(e, "shortcut"),
                         .Category = If(Attr(e, "category") = "", "General", Attr(e, "category")),
                         .Icon = Attr(e, "icon"), .Command = Attr(e, "command")})
-                    ' functions taken from Alibre's ribbon before 0.7.1: the command name is in the id
-                    Dim last = s.Functions(s.Functions.Count - 1)
-                    last.Name = Contexts.Readable(last.Name.Trim().TrimEnd("."c, "…"c).Trim())
-                    If last.Command = "" AndAlso last.Id.StartsWith("alibre_") Then last.Command = last.Id.Substring(7)
-                    ' the default "Regenerate All" typed R before 0.11.3, which is not Alibre's shortcut (it started a sketch
-                    ' for Harold); 0.11.3 only clicked the ribbon button, found by its English caption - not in a German
-                    ' Alibre ("ALLES regenerieren", a user in Germany). Alibre's shortcut is F5 in every language.
-                    If last.Id = "f_regenerate" AndAlso (last.Shortcut = "R" OrElse last.Shortcut = "") Then last.Shortcut = "F5"
                 Next
+                MigrateFunctions(s.Functions)
             End If
             Dim lx = root.Element("Layouts")
             If lx IsNot Nothing Then
