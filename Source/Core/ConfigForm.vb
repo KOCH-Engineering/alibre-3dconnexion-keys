@@ -254,14 +254,15 @@ Namespace Koch3DconnexionKeys
         End Sub
 
         ' ribbon place of each Alibre command: caption or command name -> "Tab / Group"
-        Private ReadOnly _placeOf As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _placeOf As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)        ' by ribbon name
+        Private ReadOnly _placeOfCommand As New Dictionary(Of String, String)(StringComparer.Ordinal)        ' by Alibre's command
 
         Private Function PlaceOf(f As KeyFunction) As String()
             Dim p As String = Nothing
             If Not String.IsNullOrEmpty(f.Command) Then
                 ' by Alibre's command only: several commands share a name on the ribbon ("Fillet" on Model and on
                 ' 2D Sketch), so a menu item called "Fillet" must not borrow the sketch Fillet's place
-                If _placeOf.TryGetValue(f.Command, p) Then Return p.Split(New String() {" / "}, 2, StringSplitOptions.None)
+                If _placeOfCommand.TryGetValue(f.Command, p) Then Return p.Split(New String() {" / "}, 2, StringSplitOptions.None)
                 Return {"", ""}
             End If
             If _placeOf.TryGetValue(f.Name.Trim(), p) Then Return p.Split(New String() {" / "}, 2, StringSplitOptions.None)
@@ -278,7 +279,7 @@ Namespace Koch3DconnexionKeys
                 For Each c In found
                     If c.Page <> "" Then
                         If Not _placeOf.ContainsKey(c.Caption) Then _placeOf(c.Caption) = c.Page
-                        If c.Id <> "" AndAlso Not _placeOf.ContainsKey(c.Id) Then _placeOf(c.Id) = c.Page
+                        If c.Id <> "" AndAlso Not _placeOfCommand.ContainsKey(c.Id) Then _placeOfCommand(c.Id) = c.Page
                     End If
                 Next
                 ' the same command under another name - e.g. the built-in "Boss Extrude" (Ctrl+Alt+B) is Alibre's
