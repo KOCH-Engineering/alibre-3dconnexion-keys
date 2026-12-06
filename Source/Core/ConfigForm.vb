@@ -258,7 +258,12 @@ Namespace Koch3DconnexionKeys
 
         Private Function PlaceOf(f As KeyFunction) As String()
             Dim p As String = Nothing
-            If Not String.IsNullOrEmpty(f.Command) AndAlso _placeOf.TryGetValue(f.Command, p) Then Return p.Split(New String() {" / "}, 2, StringSplitOptions.None)
+            If Not String.IsNullOrEmpty(f.Command) Then
+                ' by Alibre's command only: several commands share a name on the ribbon ("Fillet" on Model and on
+                ' 2D Sketch), so a menu item called "Fillet" must not borrow the sketch Fillet's place
+                If _placeOf.TryGetValue(f.Command, p) Then Return p.Split(New String() {" / "}, 2, StringSplitOptions.None)
+                Return {"", ""}
+            End If
             If _placeOf.TryGetValue(f.Name.Trim(), p) Then Return p.Split(New String() {" / "}, 2, StringSplitOptions.None)
             Return {"", ""}
         End Function
