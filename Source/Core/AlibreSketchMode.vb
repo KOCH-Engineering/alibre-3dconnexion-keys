@@ -1,0 +1,161 @@
+' AlibreCommands, part 3: is a sketch being edited? (one rule: Alibre's Exit Sketch button, CMD_EXIT_SKETCH_MODE)
+
+Option Strict Off
+Imports System.Collections
+Imports System.Collections.Generic
+Imports System.Drawing
+Imports System.Linq
+Imports System.Reflection
+Imports System.Windows.Forms
+
+Namespace Koch3DconnexionKeys
+
+    Partial Public Module AlibreCommands
+
+        ' Alibre's API does not tell reliably whether a sketch is being edited, but the sketch tools in the
+        ' ribbon are only enabled while it is. True/False, or Nothing if this window has no such tool.
+        Public Function SketchToolsEnabled(form As Form) As Boolean?
+            If form Is Nothing Then Return Nothing
+            ' One rule (measured 2026-12-06): Alibre's Exit Sketch button (Tag CMD_EXIT_SKETCH_MODE, the same in every
+            ' language) is enabled exactly while a sketch is being edited - not in Part, not while a sketch is only
+            ' selected. The tab and the Trim button below are only for an Alibre without that button.
+            Dim tab = SketchTabShown(form) ' also reads the ribbon's buttons the first time
+            Dim ex = TryCast(ExitSketchButton(), EnabledProbe)
+            If ex IsNot Nothing Then
+                If ex.Enabled Then
+                    _toolsOffSince = Date.MinValue
+                    SketchReason = "Exit Sketch enabled"
+                    _wasEditing = True
+                    Return True
+                End If
+                ' a moment of a disabled button must not switch (1 s grace)
+                If _toolsOffSince = Date.MinValue Then _toolsOffSince = Date.Now
+                If (Date.Now - _toolsOffSince).TotalMilliseconds < 1000 AndAlso _wasEditing Then
+                    SketchReason = "Exit Sketch disabled for a moment"
+                    Return True
+                End If
+                _wasEditing = False
+                SketchReason = "Exit Sketch disabled"
+                Return False
+            End If
+            If tab.HasValue Then Return tab
+            For Each cap In {"Trim", "Extend", "Sketch Fillet"}
+                Dim it = FindItem(form, "", cap, "")
+                If it Is Nothing Then Continue For
+                Dim en = Prop(it, "Enabled")
+                If TypeOf en Is Boolean Then Return CBool(en)
+            Next
+            Return Nothing
+        End Function
+
+        Private ReadOnly _ribbonsOf As New Dictionary(Of Form, List(Of Object))
+
+        Private ReadOnly _isSketchPage As New Dictionary(Of Object, Boolean)
+
+        ' only for an Alibre without the Exit Sketch button: the tab by its English name
+        Private Function IsSketchPage(page As Object) As Boolean
+            Dim r As Boolean
+            If _isSketchPage.TryGetValue(page, r) Then Return r
+            r = CStr(If(Prop(page, "Text"), "")).IndexOf("Sketch", StringComparison.OrdinalIgnoreCase) >= 0
+            _isSketchPage(page) = r
+            Return r
+        End Function
+
+        ''' <summary>Why the last check said sketch or not (for the log).</summary>
+        Public Property SketchReason As String = ""
+
+        ' Alibre's "Exit Sketch" button (Tag CMD_EXIT_SKETCH_MODE, the same in every language): enabled only while a
+        ' sketch is being edited, disabled while one is merely selected (the case where the 2D Sketch tab stays)
+        Private _toolsOffSince As Date = Date.MinValue
+        Private _wasEditing As Boolean
+        Private _exitSketch As New List(Of Object)
+        Private _exitSketchCount As Integer = -1
+        ' one per open design window; returns a stand-in whose Enabled is True if any of them is enabled
+        Private Function ExitSketchButton() As Object
+            If _places.Count <> _exitSketchCount Then
+                _exitSketchCount = _places.Count
+                _exitSketch = _places.Keys.Where(Function(it) String.Equals(TryCast(Prop(it, "Tag"), String),
+                                  "CMD_EXIT_SKETCH_MODE", StringComparison.OrdinalIgnoreCase)).ToList()
+            End If
+            If _exitSketch.Count = 0 Then Return Nothing
+            Return New EnabledProbe With {.Enabled = _exitSketch.Any(Function(it) NotFalse(Prop(it, "Enabled")))}
+        End Function
+
+        ''' <summary>For the log: the 2D Sketch tab and every Exit Sketch button with Enabled / Visibility / shown on the ribbon.</summary>
+        Public Function SketchStateForLog(form As Form) As String
+            Dim tab = SketchTabShownRaw(form)
+            ExitSketchButton()
+            Dim parts As New List(Of String)
+            For Each it In _exitSketch
+                Dim vis = CStr(If(Prop(it, "Visibility"), "?"))
+                Dim en = CStr(If(Prop(it, "Enabled"), "?"))
+                Dim shown = "no"
+                Dim pl As List(Of Object()) = Nothing
+                If _places.TryGetValue(it, pl) Then
+                    shown = String.Join("+", pl.Select(Function(x) CStr(If(Prop(x(0), "Text"), "")) & If(NotFalse(Prop(x(0), "Visible")), "", "(hidden)") &
+                                                         If(NotFalse(Prop(x(2), "Visible")), "", "[link hidden]")))
+                End If
+                parts.Add("Exit Sketch Enabled=" & en & " Visibility=" & vis & " on " & shown)
+            Next
+            Return "2D Sketch tab " & If(tab.HasValue, If(tab.Value, "shown", "hidden"), "not found") & "; " &
+                   If(parts.Count = 0, "no Exit Sketch button", String.Join("; ", parts))
+        End Function
+
+        ' the tab alone, without the Exit Sketch rule
+        Private Function SketchTabShownRaw(form As Form) As Boolean?
+            Dim ribbons As List(Of Object) = Nothing
+            If Not _ribbonsOf.TryGetValue(form, ribbons) Then Return Nothing
+            Dim found As Boolean? = Nothing
+            For Each r In ribbons
+                For Each page In AllPages(r)
+                    If Not IsSketchPage(page) Then Continue For
+                    Dim cat = Prop(page, "Category")
+                    If NotFalse(Prop(page, "Visible")) AndAlso (cat Is Nothing OrElse NotFalse(Prop(cat, "Visible"))) Then Return True
+                    found = False
+                Next
+            Next
+            Return found
+        End Function
+
+        Public Class EnabledProbe
+            Public Property Enabled As Boolean
+        End Class
+
+
+        ' True/False if the window has a sketch tab (shown or not), Nothing if it has none
+        Private Function SketchTabShown(form As Form) As Boolean?
+            Dim ribbons As List(Of Object) = Nothing
+            If Not _ribbonsOf.TryGetValue(form, ribbons) Then
+                For Each dead In _ribbonsOf.Keys.Where(Function(f) f.IsDisposed).ToList()
+                    _ribbonsOf.Remove(dead)
+                Next
+                ribbons = New List(Of Object)
+                Try
+                    FindRibbons(form, ribbons, 0)
+                Catch
+                End Try
+                For Each rb In ribbons
+                    RememberPlaces(rb) ' needed to find the sketch tools inside drop-downs
+                Next
+                _ribbonsOf(form) = ribbons
+            End If
+            Dim found As Boolean? = Nothing
+            For Each r In ribbons
+                For Each page In AllPages(r)
+                    If Not IsSketchPage(page) Then Continue For
+                    Dim cat = Prop(page, "Category")
+                    Dim shown = NotFalse(Prop(page, "Visible")) AndAlso (cat Is Nothing OrElse NotFalse(Prop(cat, "Visible")))
+                    If shown Then
+                        SketchReason = "2D Sketch tab shown"
+                        Return True
+                    End If
+                    SketchReason = "2D Sketch tab hidden"
+                    found = False
+                Next
+            Next
+            Return found
+        End Function
+
+    End Module
+
+End Namespace
