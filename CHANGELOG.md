@@ -9,6 +9,7 @@
 - **Fixed: Boss Extrude, Cut Extrude and Fillet did nothing with nothing selected** (Harold). The add-on typed their shortcut; it now clicks the button on the ribbon, like you do, so the dialog opens.
 - **Fixed: "Regenerate All" started a sketch** (Harold). It typed "R", which is not Alibre's shortcut; it now clicks the ribbon button.
 - **Fixed: a few functions (e.g. Midline Constraint) failed with an error** when Alibre could not run them. You now get a message suggesting the ribbon version.
+- The text "Alibre is in Part mode" under the company name is gone; instead the green dot on the tab is bigger, with a tooltip.
 
 ## 0.11.2 – 2026-12-05
 - **Symbols instead of letters** for the built-in functions that have no Alibre icon: Undo, Redo, Save, Copy, Paste, Select All, Delete, Escape and Enter now show a proper symbol on the LCD and in the window (Undo showed "Un"). Open the window and click **Save to devices** to update the LCD. Icons you picked yourself are kept.

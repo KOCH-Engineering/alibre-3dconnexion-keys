@@ -40,7 +40,6 @@ Namespace Koch3DconnexionKeys
         Private Shared ReadOnly Red As Color = Color.FromArgb(&HC6, &H28, &H28)
         Private Shared ReadOnly Accent As Color = Color.FromArgb(&H18, &H5F, &HA5)
         Private _alibreMode As String
-        Private ReadOnly _modeLabel As New Label With {.ForeColor = Color.FromArgb(&H2E, &H9E, &H4F), .Location = New Point(545, 57), .Size = New Size(195, 18), .TextAlign = ContentAlignment.MiddleRight}
                 ' the mode Alibre is in now ("" = no design window)
         Private Shared ReadOnly NowGreen As Color = Color.FromArgb(&H2E, &H9E, &H4F)
         Private Shared ReadOnly AccentBg As Color = Color.FromArgb(&HE6, &HF1, &HFB)
@@ -123,7 +122,6 @@ Namespace Koch3DconnexionKeys
                 x += 130
             Next
             Controls.Add(New Label With {.BackColor = Color.Gainsboro, .Location = New Point(20, 81), .Size = New Size(720, 1)})
-            Controls.Add(_modeLabel)
             SetAlibreMode(_alibreMode)
 
             ' device: small segmented buttons (what the layout is written to)
@@ -649,9 +647,11 @@ Namespace Koch3DconnexionKeys
         Friend Sub SetAlibreMode(mode As String)
             If Not Contexts.All.Contains(mode) Then mode = ""
             _alibreMode = mode
-            _modeLabel.Text = If(mode = "", "", "●  Alibre is in " & mode & " mode")
+            ' the green dot on the tab says it (a text under the company name looked like part of the byline)
             For Each t In _tabs
                 t.IsAlibreMode = (CStr(t.Tag) = mode)
+                _hintTip.SetToolTip(t, If(t.IsAlibreMode, "Alibre is in " & mode & " mode – the keys use this layout now",
+                                          "Layout for " & CStr(t.Tag) & " mode"))
                 t.Invalidate()
             Next
         End Sub
@@ -851,8 +851,10 @@ Namespace Koch3DconnexionKeys
                     TextRenderer.DrawText(g, Text, fnt, New Rectangle(x0 + isz + 6, 0, tw + 4, Height - 3), col,
                                           TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.NoPadding)
                     If IsAlibreMode Then
+                        ' a clear green dot after the name: Alibre is in this mode now
+                        Const d = 10
                         Using dot As New SolidBrush(NowGreen)
-                            g.FillEllipse(dot, x0 + isz + 6 + tw + 3, iy - 1, 7, 7)
+                            g.FillEllipse(dot, x0 + isz + 6 + tw + 4, (Height - 3 - d) \ 2, d, d)
                         End Using
                     End If
                 End Using
