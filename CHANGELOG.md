@@ -3,6 +3,10 @@
 
 
 
+## 0.11.6 – 2026-12-06
+- **Fixed: in a non-English Alibre the keys could still stay in Sketch while a sketch was only selected** (Rainer). Sketch mode is now decided by one rule: Alibre's *Exit Sketch* button – the same in every language – is enabled exactly while a sketch is being edited (measured: disabled in Part, after leaving a sketch and while a sketch is only selected). The older guesses (the tab's English name, the Trim button) are only used for an Alibre without that button.
+- The log records the state of the 2D Sketch tab and the Exit Sketch button whenever it changes.
+
 ## 0.11.5 – 2026-12-06
 - **Fixed: the keys stayed in Sketch while the sketch was only selected** (thanks to Rainer). After leaving a sketch Alibre keeps it selected – ready to extrude – and still shows the *2D Sketch* tab. The add-on now also checks Alibre's *Exit Sketch* button, which is only active while a sketch is being edited, so the keys switch to Part and you can extrude right away. The log now says why the keys switched.
 

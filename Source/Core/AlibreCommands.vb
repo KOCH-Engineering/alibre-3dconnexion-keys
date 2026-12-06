@@ -842,8 +842,28 @@ Namespace Koch3DconnexionKeys
         ' ribbon are only enabled while it is. True/False, or Nothing if this window has no such tool.
         Public Function SketchToolsEnabled(form As Form) As Boolean?
             If form Is Nothing Then Return Nothing
-            ' best: the "2D Sketch" tab, which Alibre shows only while a sketch is being edited
-            Dim tab = SketchTabShown(form)
+            ' One rule (measured 2026-12-06): Alibre's Exit Sketch button (Tag CMD_EXIT_SKETCH_MODE, the same in every
+            ' language) is enabled exactly while a sketch is being edited - not in Part, not while a sketch is only
+            ' selected. The tab and the Trim button below are only for an Alibre without that button.
+            Dim tab = SketchTabShown(form) ' also reads the ribbon's buttons the first time
+            Dim ex = TryCast(ExitSketchButton(), EnabledProbe)
+            If ex IsNot Nothing Then
+                If ex.Enabled Then
+                    _toolsOffSince = Date.MinValue
+                    SketchReason = "Exit Sketch enabled"
+                    _wasEditing = True
+                    Return True
+                End If
+                ' a moment of a disabled button must not switch (1 s grace)
+                If _toolsOffSince = Date.MinValue Then _toolsOffSince = Date.Now
+                If (Date.Now - _toolsOffSince).TotalMilliseconds < 1000 AndAlso _wasEditing Then
+                    SketchReason = "Exit Sketch disabled for a moment"
+                    Return True
+                End If
+                _wasEditing = False
+                SketchReason = "Exit Sketch disabled"
+                Return False
+            End If
             If tab.HasValue Then Return tab
             For Each cap In {"Trim", "Extend", "Sketch Fillet"}
                 Dim it = FindItem(form, "", cap, "")
@@ -858,40 +878,22 @@ Namespace Koch3DconnexionKeys
 
         Private ReadOnly _isSketchPage As New Dictionary(Of Object, Boolean)
 
-        ' Alibre's internal names of buttons that only sit on the 2D Sketch tab - the same in every language
-        Private ReadOnly SketchOnlyButtons As String() = {"rectTwoPointBtn", "rectangleCenterBtn", "rectangleTwoPointBtn", "rectangleTwoPointGroup"}
-
-        ''' <summary>The contextual 2D Sketch tab - "2D Sketch" in English, "2D-Skizze" in German (Rainer) etc.:
-        ''' found by its English name or by the sketch-only buttons on it.</summary>
+        ' only for an Alibre without the Exit Sketch button: the tab by its English name
         Private Function IsSketchPage(page As Object) As Boolean
             Dim r As Boolean
             If _isSketchPage.TryGetValue(page, r) Then Return r
-            Dim t = CStr(If(Prop(page, "Text"), ""))
-            r = t.IndexOf("Sketch", StringComparison.OrdinalIgnoreCase) >= 0
-            If Not r Then
-                Try
-                    For Each grp In page.Groups
-                        For Each link In grp.ItemLinks
-                            Dim n = CStr(If(Prop(Prop(link, "Item"), "Name"), ""))
-                            If SketchOnlyButtons.Contains(n, StringComparer.OrdinalIgnoreCase) Then r = True : Exit For
-                        Next
-                        If r Then Exit For
-                    Next
-                Catch
-                End Try
-                If Not r Then r = SketchTool(page) IsNot Nothing
-            End If
+            r = CStr(If(Prop(page, "Text"), "")).IndexOf("Sketch", StringComparison.OrdinalIgnoreCase) >= 0
             _isSketchPage(page) = r
             Return r
         End Function
 
         ''' <summary>Why the last check said sketch or not (for the log).</summary>
         Public Property SketchReason As String = ""
-        ''' <summary>Set once when the sketch tool could not be found (for the log).</summary>
-        Public Property SketchToolDiag As String = ""
 
         ' Alibre's "Exit Sketch" button (Tag CMD_EXIT_SKETCH_MODE, the same in every language): enabled only while a
         ' sketch is being edited, disabled while one is merely selected (the case where the 2D Sketch tab stays)
+        Private _toolsOffSince As Date = Date.MinValue
+        Private _wasEditing As Boolean
         Private _exitSketch As New List(Of Object)
         Private _exitSketchCount As Integer = -1
         ' one per open design window; returns a stand-in whose Enabled is True if any of them is enabled
@@ -945,30 +947,6 @@ Namespace Koch3DconnexionKeys
             Public Property Enabled As Boolean
         End Class
 
-        Private ReadOnly _sketchTool As New Dictionary(Of Object, Object)
-        Private _toolsOffSince As Date = Date.MinValue
-
-        ' a drawing tool on the 2D Sketch tab (Rectangle), whose Enabled says whether a sketch is being edited
-        Private Function SketchTool(page As Object) As Object
-            Dim it As Object = Nothing
-            If _sketchTool.TryGetValue(page, it) Then Return it
-            ' the rectangle buttons sit in a drop-down on the tab: look through all places, flyouts included
-            Dim seen As New List(Of String)
-            For Each kv In _places
-                If Not kv.Value.Any(Function(pl) pl(0) Is page) Then Continue For
-                Dim n = CStr(If(Prop(kv.Key, "Name"), ""))
-                Dim t = TryCast(Prop(kv.Key, "Tag"), String)
-                If seen.Count < 40 Then seen.Add(n & If(String.IsNullOrEmpty(t), "", "/" & t))
-                If SketchOnlyButtons.Contains(n, StringComparer.OrdinalIgnoreCase) OrElse
-                   (t IsNot Nothing AndAlso SketchOnlyButtons.Contains(t, StringComparer.OrdinalIgnoreCase)) Then it = kv.Key : Exit For
-            Next
-            If it IsNot Nothing Then
-                _sketchTool(page) = it
-            ElseIf seen.Count > 0 AndAlso SketchToolDiag = "" Then
-                SketchToolDiag = "no sketch tool found on the tab; its buttons: " & String.Join(", ", seen)
-            End If
-            Return it
-        End Function
 
         ' True/False if the window has a sketch tab (shown or not), Nothing if it has none
         Private Function SketchTabShown(form As Form) As Boolean?
@@ -994,22 +972,7 @@ Namespace Koch3DconnexionKeys
                     Dim cat = Prop(page, "Category")
                     Dim shown = NotFalse(Prop(page, "Visible")) AndAlso (cat Is Nothing OrElse NotFalse(Prop(cat, "Visible")))
                     If shown Then
-                        ' Alibre also shows the tab while a sketch is only selected (in the Design Explorer, e.g. right
-                        ' after leaving it to extrude it - Rainer); its drawing tools are then disabled
-                        Dim tool = ExitSketchButton()
-                        Dim en = If(tool Is Nothing, Nothing, Prop(tool, "Enabled"))
-                        If TypeOf en Is Boolean AndAlso Not CBool(en) Then
-                            ' only after a whole second: a moment with disabled tools while drawing must not switch
-                            If _toolsOffSince = Date.MinValue Then _toolsOffSince = Date.Now
-                            If (Date.Now - _toolsOffSince).TotalMilliseconds < 1000 Then
-                                SketchReason = "2D Sketch tab shown, Exit Sketch disabled for a moment"
-                                Return True
-                            End If
-                            SketchReason = "2D Sketch tab shown, but Exit Sketch has been disabled for 1 s (sketch only selected)"
-                            Return False
-                        End If
-                        _toolsOffSince = Date.MinValue
-                        SketchReason = "2D Sketch tab shown" & If(TypeOf en Is Boolean, ", Exit Sketch enabled", ", Exit Sketch button not found")
+                        SketchReason = "2D Sketch tab shown"
                         Return True
                     End If
                     SketchReason = "2D Sketch tab hidden"
