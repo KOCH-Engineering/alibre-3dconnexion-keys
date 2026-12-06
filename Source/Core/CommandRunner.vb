@@ -204,6 +204,29 @@ Namespace Koch3DconnexionKeys
             Return True     ' Alibre never sees the invisible key
         End Function
 
+        Private Enum RunAction
+            ClickRibbon     ' the button on Alibre's ribbon - exactly what the user does
+            TypeShortcut    ' the command's keyboard shortcut, typed into the Alibre window
+            ClickHidden     ' Alibre's hidden menu item - last resort, often does nothing
+            NotHere         ' nothing to do in this window
+        End Enum
+
+        ''' <summary>
+        ''' How to run a function, in one fixed order:
+        '''  1. its button on the ribbon, when shown and enabled (opens the dialog even with nothing selected - Harold);
+        '''  2. its keyboard shortcut (a command that is not on the ribbon, a button that looks disabled for a moment like
+        '''     Undo, another command with the same name like the 2D Sketch "Chamfer" in a part, or your own macro);
+        '''  3. Alibre's hidden menu item, with a hint to pick the ribbon version;
+        '''  4. otherwise: not available here.
+        ''' </summary>
+        Private Function Decide(f As KeyFunction, item As Object, why As String, available As Boolean) As RunAction
+            Dim hasKeys = Not String.IsNullOrWhiteSpace(f.Shortcut) AndAlso ToSendKeys(f.Shortcut) <> ""
+            If item IsNot Nothing AndAlso available AndAlso AlibreCommands.IsOnRibbon(item) Then Return RunAction.ClickRibbon
+            If hasKeys AndAlso (item IsNot Nothing OrElse Not KnownAlibreCommand(f)) Then Return RunAction.TypeShortcut
+            If item IsNot Nothing AndAlso available Then Return RunAction.ClickHidden
+            Return RunAction.NotHere
+        End Function
+
         Private Sub Run(f As KeyFunction, form As Form)
             Try
                 Dim item As Object = Nothing
@@ -214,51 +237,25 @@ Namespace Koch3DconnexionKeys
                     item = AlibreCommands.FindItem(cf, f.Command, f.Name, f.Shortcut)
                     If item IsNot Nothing Then Exit For
                 Next
-                If item IsNot Nothing Then
-                    Dim why As String = ""
-                    If AlibreCommands.Available(item, why) Then
-                        Dim keys = If(String.IsNullOrWhiteSpace(f.Shortcut), "", ToSendKeys(f.Shortcut))
-                        ' A button shown on the ribbon is clicked, exactly like the user does: that opens the dialog
-                        ' even with nothing selected (typed Ctrl+Alt+B did nothing for Harold, and the default "R" for
-                        ' Regenerate All started a sketch). Only commands that are not on the ribbon are typed.
-                        If keys <> "" AndAlso Not AlibreCommands.IsOnRibbon(item) Then
-                            ' a command with a shortcut: type it into the Alibre window, like you would - the way Alibre
-                            ' is built for (clicking Alibre's hidden menu item for e.g. Extrude Boss does nothing)
-                            TypeLater(form, keys)
-                            _log("Typed " & f.Shortcut & " for '" & f.Name & "' in '" & form.Text & "' (" & why & ")")
-                            Return
-                        End If
-                        Dim onRibbon = AlibreCommands.IsOnRibbon(item)
+                Dim why As String = If(item Is Nothing, "not in this window's ribbon", "")
+                Dim available = item IsNot Nothing AndAlso AlibreCommands.Available(item, why)
+                Dim where = " in '" & form.Text & "' (" & why & ")"
+                Select Case Decide(f, item, why, available)
+                    Case RunAction.ClickRibbon
                         AlibreCommands.Click(item)
                         Dim via = AlibreCommands.CaptionOf(item)
-                        _log("Ran '" & f.Name & "'" & If(onRibbon AndAlso via <> "" AndAlso Not String.Equals(via, f.Name, StringComparison.OrdinalIgnoreCase), " via ribbon '" & via & "'", "") &
-                             " in '" & form.Text & "' (" & why & ")")
-                        If Not onRibbon Then
-                            ' only in Alibre's hidden menus, no shortcut and no ribbon twin: such a click usually does nothing
-                            Toast.Show(f.Name & " is only in a hidden Alibre menu and may do nothing – pick the ribbon version")
-                        End If
-                    ElseIf Not String.IsNullOrWhiteSpace(f.Shortcut) AndAlso ToSendKeys(f.Shortcut) <> "" Then
-                        ' the button found may be another command with the same name (Part "Chamfer" found the 2D Sketch
-                        ' chamfer) or look disabled for a moment (Undo): with a shortcut, type it and let Alibre decide
+                        _log("Ran '" & f.Name & "'" & If(via <> "" AndAlso Not String.Equals(via, f.Name, StringComparison.OrdinalIgnoreCase), " via ribbon '" & via & "'", "") & where)
+                    Case RunAction.TypeShortcut
                         TypeLater(form, ToSendKeys(f.Shortcut))
-                        _log("Typed " & f.Shortcut & " for '" & f.Name & "' in '" & form.Text & "' (button found looked unavailable: " & why & ")")
-                    Else
-                        _log("'" & f.Name & "' is not available in '" & form.Text & "' (" & why & ")")
+                        _log("Typed " & f.Shortcut & " for '" & f.Name & "'" & where)
+                    Case RunAction.ClickHidden
+                        AlibreCommands.Click(item)
+                        _log("Ran hidden menu item '" & f.Name & "'" & where)
+                        Toast.Show(f.Name & " is only in a hidden Alibre menu and may do nothing – pick the ribbon version")
+                    Case Else
+                        _log("'" & f.Name & "' is not available" & where)
                         Toast.Show(f.Name & " is not available here")
-                    End If
-                ElseIf KnownAlibreCommand(f) Then
-                    ' an Alibre command, but not in this window (e.g. Boss Extrude in an assembly)
-                    _log("'" & f.Name & "' is not in the ribbon of '" & form.Text & "'")
-                    Toast.Show(f.Name & " is not available in this window")
-                ElseIf Not String.IsNullOrWhiteSpace(f.Shortcut) Then
-                    ' not a ribbon command (e.g. an Alibre Script shortcut): type the shortcut
-                    _log("'" & f.Name & "' not in the ribbon of '" & form.Text & "', typing " & f.Shortcut)
-                    Dim keys = ToSendKeys(f.Shortcut)
-                    If keys <> "" Then SendKeys.Send(keys)
-                Else
-                    _log("'" & f.Name & "' is not in the ribbon of '" & form.Text & "'")
-                    Toast.Show(f.Name & " is not available in this window")
-                End If
+                End Select
             Catch ex As Exception
                 _log("Run '" & f.Name & "' failed: " & ex.Message & " – " & If(ex.InnerException, ex).ToString())
                 Toast.Show(f.Name & " could not be run here – pick the version on Alibre's ribbon")
