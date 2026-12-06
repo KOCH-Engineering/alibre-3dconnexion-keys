@@ -99,11 +99,13 @@ Namespace Koch3DconnexionKeys
             Next
             LastReport.Add("Commands found: " & result.Count & ", with shortcut: " & result.Values.Where(Function(c) c.Shortcut <> "").Count() &
                            " (icons are rendered when shown)")
-            ' the same command often exists twice (ribbon button and menu item "...") - keep one per caption,
-            ' preferring the one with a shortcut; the others' ribbon items are kept as alternatives
+            ' The same command often exists several times: a ribbon button, a menu item, an entry in a hidden menu.
+            ' Alibre's internal command name (Tag, e.g. SKETCH_FILLET) is the same for all of them - one entry per
+            ' command, named and placed like the ribbon button. Without such a name: one entry per caption.
             Dim merged As New List(Of FoundCommand)
-            For Each grp In result.Values.GroupBy(Function(c) c.Caption, StringComparer.OrdinalIgnoreCase)
-                Dim best = grp.OrderBy(Function(c) If(c.Shortcut = "", 1, 0)).First()
+            For Each grp In result.Values.GroupBy(Function(c) If(IsCommandName(c.Id), "T:" & c.Id, "C:" & c.Caption.ToLowerInvariant()))
+                Dim best = grp.OrderBy(Function(c) If(c.Page <> "", 0, 1)).ThenBy(Function(c) If(c.Shortcut = "", 1, 0)).First()
+                If best.Shortcut = "" Then best.Shortcut = If(grp.Select(Function(c) c.Shortcut).FirstOrDefault(Function(x) x <> ""), "")
                 For Each other In grp
                     If other IsNot best Then
                         For Each it In other.Items
@@ -115,49 +117,23 @@ Namespace Koch3DconnexionKeys
                 merged.Add(best)
             Next
             LastReport.Add("Unique commands: " & merged.Count)
-            DumpCommands(merged)
             Return merged.OrderBy(Function(c) c.Caption, StringComparer.CurrentCultureIgnoreCase).ToList()
         End Function
 
-        ' MEASUREMENT (clean-up 0.12): every command with where it sits, written once per session to commands.txt
-        Private _dumped As Boolean
-        Private Sub DumpCommands(cmds As List(Of FoundCommand))
-            If _dumped Then Return
-            _dumped = True
-            Try
-                Dim sb As New System.Text.StringBuilder()
-                sb.AppendLine("Shown name" & vbTab & "Id" & vbTab & "Ribbon caption" & vbTab & "Tooltip title" & vbTab & "Page" & vbTab &
-                              "Shortcut" & vbTab & "Managers" & vbTab & "Visibility" & vbTab & "On ribbon" & vbTab & "Icon")
-                For Each c In cmds.OrderBy(Function(x) x.Caption, StringComparer.OrdinalIgnoreCase)
-                    Dim it = c.Items.FirstOrDefault()
-                    Dim cap = CStr(If(Prop(it, "Caption"), "")).Replace("&", "")
-                    Dim tip = ""
-                    Try
-                        tip = TipTitle(it)
-                    Catch
-                    End Try
-                    Dim managerNames = String.Join("+", c.Items.Select(Function(i)
-                                                                          Dim m = Prop(i, "Manager")
-                                                                          Return If(m Is Nothing, "?", m.GetType().Name)
-                                                                      End Function).Distinct())
-                    Dim onRibbon = c.Items.Any(Function(i) _places.ContainsKey(i))
-                    Dim icon = ""
-                    For Each i In c.Items
-                        icon = IconKey(i)
-                        If icon <> "" Then Exit For
-                    Next
-                    If icon.Length > 20 Then icon = icon.Substring(icon.Length - 20)
-                    sb.AppendLine(String.Join(vbTab, {c.Caption, c.Id, cap, tip, c.Page, c.Shortcut, managerNames,
-                                                      CStr(If(Prop(it, "Visibility"), "")), If(onRibbon, "yes", "no"), icon}))
-                Next
-                Dim dir = IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KOCH Engineering", "Koch3DconnexionKeys")
-                IO.Directory.CreateDirectory(dir)
-                IO.File.WriteAllText(IO.Path.Combine(dir, "commands.txt"), sb.ToString())
-                LastReport.Add("Wrote commands.txt (" & cmds.Count & " commands)")
-            Catch ex As Exception
-                LastReport.Add("commands.txt failed: " & ex.Message)
-            End Try
-        End Sub
+        ''' <summary>The name shown for a command: the text on Alibre's ribbon, as the user sees it there (Henrik
+        ''' 6 Dec 2026). Only when that is an internal name (CHAMFER_EDGE) or empty: the tooltip title.</summary>
+        Friend Function ShownName(caption As String, tipTitle As String) As String
+            Dim c = If(caption, "").Replace("&", "").Trim().TrimEnd("."c, "…"c).Trim()
+            Dim t = If(tipTitle, "").Trim()
+            If c = "" OrElse IsCommandName(c) Then c = If(t <> "", t, c)
+            Return Contexts.Readable(c)
+        End Function
+
+        ''' <summary>An internal Alibre command name like SKETCH_FILLET or CMD_EXIT_SKETCH_MODE (no lower-case letters).</summary>
+        Friend Function IsCommandName(s As String) As Boolean
+            Return Not String.IsNullOrEmpty(s) AndAlso s.Any(Function(ch) Char.IsUpper(ch)) AndAlso Not s.Any(Function(ch) Char.IsLower(ch))
+        End Function
+
 
         ''' <summary>True if t is, or derives from, a DevExpress ribbon or bar manager.</summary>
         Private Function IsBarHost(t As Type) As Boolean
@@ -245,11 +221,8 @@ Namespace Koch3DconnexionKeys
                 Try
                     Dim tn = it.GetType().FullName
                     If Not (tn.Contains("BarButtonItem") OrElse tn.Contains("BarLargeButtonItem") OrElse tn.Contains("BarCheckItem")) Then Continue For
-                    Dim caption = CStr(it.Caption)
-                    Dim title = TipTitle(it)
-                    If title <> "" Then caption = title
+                    Dim caption = ShownName(CStr(it.Caption), TipTitle(it))
                     If String.IsNullOrWhiteSpace(caption) Then Continue For
-                    caption = Contexts.Readable(caption.Replace("&", "").Trim().TrimEnd("."c, "…"c).Trim())
                     Dim name As String = ""
                     Try
                         If TypeOf it.Tag Is String Then name = CStr(it.Tag)

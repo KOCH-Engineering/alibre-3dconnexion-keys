@@ -283,7 +283,22 @@ Namespace Koch3DconnexionKeys
                 For Each f In _settings.Functions
                     If Not String.IsNullOrWhiteSpace(f.Shortcut) AndAlso Not byShortcut.ContainsKey(f.Shortcut.Trim()) Then byShortcut(f.Shortcut.Trim()) = f
                 Next
+                ' functions already in the user's catalog, by Alibre's command: one entry, with the ribbon's name
+                Dim byCommand As New Dictionary(Of String, KeyFunction)(StringComparer.OrdinalIgnoreCase)
+                For Each f In _settings.Functions
+                    If Not String.IsNullOrWhiteSpace(f.Command) AndAlso Not byCommand.ContainsKey(f.Command) Then byCommand(f.Command) = f
+                Next
+                Dim renamed = 0
                 For Each c In found
+                    Dim mine As KeyFunction = Nothing
+                    If c.Id <> "" AndAlso byCommand.TryGetValue(c.Id, mine) Then
+                        If c.Page <> "" AndAlso mine.Id.StartsWith("alibre_") AndAlso mine.Name <> c.Caption Then
+                            mine.Name = c.Caption ' e.g. "Sketch Fillet" -> "Fillet", "Deactivate Sketch Mode" -> "Deactivate Sketch"
+                            renamed += 1
+                        End If
+                        names.Add(c.Caption.ToLowerInvariant())
+                        Continue For
+                    End If
                     If names.Contains(c.Caption.ToLowerInvariant()) Then Continue For
                     Dim same As KeyFunction = Nothing
                     If c.Shortcut <> "" AndAlso byShortcut.TryGetValue(c.Shortcut.Trim(), same) Then
@@ -297,6 +312,7 @@ Namespace Koch3DconnexionKeys
                     _alibre.Add(kf)
                     _alibreImages(kf) = c
                 Next
+                If renamed > 0 Then Diag.Log("Names: " & renamed & " of your functions now use the name on Alibre's ribbon")
             Catch ex As Exception
                 Diag.Log("Scan failed: " & ex.ToString())
             Finally
