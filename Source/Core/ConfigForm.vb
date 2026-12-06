@@ -303,6 +303,8 @@ Namespace Koch3DconnexionKeys
                         End If
                         Continue For
                     End If
+                    ' Alibre's hidden copies (never visible to the user) are not offered at all - a ribbon button does the same
+                    If AlibreCommands.HiddenOnly(c) Then Continue For
                     ' (no longer skipped by name: with the ribbon's names, different commands can share one - "Fillet")
                     Dim same As KeyFunction = Nothing
                     If c.Shortcut <> "" AndAlso byShortcut.TryGetValue(c.Shortcut.Trim(), same) Then

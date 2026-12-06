@@ -130,6 +130,18 @@ Namespace Koch3DconnexionKeys
         End Function
 
         ''' <summary>An internal Alibre command name like SKETCH_FILLET or CMD_EXIT_SKETCH_MODE (no lower-case letters).</summary>
+        ''' <summary>A command that sits in none of Alibre's visible places: not on a ribbon tab and only in hidden menus
+        ''' (Visibility Never/OnlyInRuntime) - Alibre's internal copies the user never sees, e.g. "Sketch Fillet".</summary>
+        Friend Function HiddenOnly(c As FoundCommand) As Boolean
+            If c.Page <> "" OrElse c.Items.Count = 0 Then Return False
+            Return c.Items.All(Function(i)
+                                   Dim v = Prop(i, "Visibility")
+                                   If v Is Nothing Then Return False
+                                   Dim n = Convert.ToInt32(v)
+                                   Return n = 1 OrElse n = 3
+                               End Function)
+        End Function
+
         Friend Function IsCommandName(s As String) As Boolean
             Return Not String.IsNullOrEmpty(s) AndAlso s.Any(Function(ch) Char.IsUpper(ch)) AndAlso Not s.Any(Function(ch) Char.IsLower(ch))
         End Function
