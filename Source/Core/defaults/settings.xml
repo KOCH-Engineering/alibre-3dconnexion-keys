@@ -8,6 +8,7 @@
     <Function id="f_chamfer" name="Chamfer" shortcut="CTRL+ALT+H" category="Part" icon="f_chamfer.png" />
     <Function id="f_regenerate" name="Regenerate All" shortcut="F5" category="General" icon="f_regenerate.png" />
     <Function id="f_toggle_refs" name="Toggle References" shortcut="CTRL+SHIFT+P" category="General" icon="f_toggle_refs.png" />
+    <Function id="f_show_ref_geometry" name="Show Reference Geometry" shortcut="ALT+0" category="Assembly" icon="f_toggle_refs.png" />
     <Function id="f_new_part" name="New Part" shortcut="CTRL+SHIFT+T" category="Assembly" icon="" />
     <Function id="f_undo" name="Undo" shortcut="CTRL+Z" category="General" icon="" />
     <Function id="f_redo" name="Redo" shortcut="CTRL+Y" category="General" icon="" />

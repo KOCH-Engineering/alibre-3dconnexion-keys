@@ -190,6 +190,12 @@ Namespace Koch3DconnexionKeys
                 If f.Command = "" AndAlso f.Id.StartsWith("alibre_") Then f.Command = f.Id.Substring(7)
                 If f.Id = "f_regenerate" AndAlso (f.Shortcut = "R" OrElse f.Shortcut = "") Then f.Shortcut = "F5"
             Next
+            ' 0.12.2: "Show Reference Geometry" (Alt+0) is only in Alibre's right-click menu of a part in an assembly, which
+            ' the add-on can't read - offer it as a built-in function (a user in Germany)
+            If Not fs.Any(Function(x) x.Id = "f_show_ref_geometry") Then
+                fs.Add(New KeyFunction With {.Id = "f_show_ref_geometry", .Name = "Show Reference Geometry", .Shortcut = "ALT+0",
+                                             .Category = "Assembly", .Icon = "f_toggle_refs.png"})
+            End If
         End Sub
 
         Public Shared Function FromXml(doc As XDocument) As Settings

@@ -4,6 +4,7 @@
 
 
 ## 0.12.2 – 2026-12-06
+- **New: "Show Reference Geometry" (Alt+0) in the Assembly list.** It sits only in Alibre's right-click menu of a part, which the add-on can't read, so it is now a built-in function (thanks to a user in Germany). Select the part first.
 - **Fixed: your own function with a keyboard shortcut said "not available here"** (thanks to a user in Germany). A function you made under *Edit functions…* – e.g. Alt+0 for "Show reference geometry" from Alibre's right-click menu, which is on no ribbon – is now always typed, just as you would press it yourself.
 
 ## 0.12.1 – 2026-12-06
