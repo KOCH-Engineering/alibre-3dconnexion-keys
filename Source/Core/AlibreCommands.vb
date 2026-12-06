@@ -887,6 +887,27 @@ Namespace Koch3DconnexionKeys
 
         ''' <summary>Why the last check said sketch or not (for the log).</summary>
         Public Property SketchReason As String = ""
+        ''' <summary>Set once when the sketch tool could not be found (for the log).</summary>
+        Public Property SketchToolDiag As String = ""
+
+        ' Alibre's "Exit Sketch" button (Tag CMD_EXIT_SKETCH_MODE, the same in every language): enabled only while a
+        ' sketch is being edited, disabled while one is merely selected (the case where the 2D Sketch tab stays)
+        Private _exitSketch As New List(Of Object)
+        Private _exitSketchCount As Integer = -1
+        ' one per open design window; returns a stand-in whose Enabled is True if any of them is enabled
+        Private Function ExitSketchButton() As Object
+            If _places.Count <> _exitSketchCount Then
+                _exitSketchCount = _places.Count
+                _exitSketch = _places.Keys.Where(Function(it) String.Equals(TryCast(Prop(it, "Tag"), String),
+                                  "CMD_EXIT_SKETCH_MODE", StringComparison.OrdinalIgnoreCase)).ToList()
+            End If
+            If _exitSketch.Count = 0 Then Return Nothing
+            Return New EnabledProbe With {.Enabled = _exitSketch.Any(Function(it) NotFalse(Prop(it, "Enabled")))}
+        End Function
+
+        Public Class EnabledProbe
+            Public Property Enabled As Boolean
+        End Class
 
         Private ReadOnly _sketchTool As New Dictionary(Of Object, Object)
         Private _toolsOffSince As Date = Date.MinValue
@@ -896,12 +917,20 @@ Namespace Koch3DconnexionKeys
             Dim it As Object = Nothing
             If _sketchTool.TryGetValue(page, it) Then Return it
             ' the rectangle buttons sit in a drop-down on the tab: look through all places, flyouts included
+            Dim seen As New List(Of String)
             For Each kv In _places
+                If Not kv.Value.Any(Function(pl) pl(0) Is page) Then Continue For
                 Dim n = CStr(If(Prop(kv.Key, "Name"), ""))
-                If Not SketchOnlyButtons.Contains(n, StringComparer.OrdinalIgnoreCase) Then Continue For
-                If kv.Value.Any(Function(pl) pl(0) Is page) Then it = kv.Key : Exit For
+                Dim t = TryCast(Prop(kv.Key, "Tag"), String)
+                If seen.Count < 40 Then seen.Add(n & If(String.IsNullOrEmpty(t), "", "/" & t))
+                If SketchOnlyButtons.Contains(n, StringComparer.OrdinalIgnoreCase) OrElse
+                   (t IsNot Nothing AndAlso SketchOnlyButtons.Contains(t, StringComparer.OrdinalIgnoreCase)) Then it = kv.Key : Exit For
             Next
-            If it IsNot Nothing Then _sketchTool(page) = it ' not found yet: try again next time (places fill later)
+            If it IsNot Nothing Then
+                _sketchTool(page) = it
+            ElseIf seen.Count > 0 AndAlso SketchToolDiag = "" Then
+                SketchToolDiag = "no sketch tool found on the tab; its buttons: " & String.Join(", ", seen)
+            End If
             Return it
         End Function
 
@@ -931,20 +960,20 @@ Namespace Koch3DconnexionKeys
                     If shown Then
                         ' Alibre also shows the tab while a sketch is only selected (in the Design Explorer, e.g. right
                         ' after leaving it to extrude it - Rainer); its drawing tools are then disabled
-                        Dim tool = SketchTool(page)
+                        Dim tool = ExitSketchButton()
                         Dim en = If(tool Is Nothing, Nothing, Prop(tool, "Enabled"))
                         If TypeOf en Is Boolean AndAlso Not CBool(en) Then
                             ' only after a whole second: a moment with disabled tools while drawing must not switch
                             If _toolsOffSince = Date.MinValue Then _toolsOffSince = Date.Now
                             If (Date.Now - _toolsOffSince).TotalMilliseconds < 1000 Then
-                                SketchReason = "2D Sketch tab shown, tools disabled for a moment"
+                                SketchReason = "2D Sketch tab shown, Exit Sketch disabled for a moment"
                                 Return True
                             End If
-                            SketchReason = "2D Sketch tab shown, but its tools have been disabled for 1 s (sketch only selected)"
+                            SketchReason = "2D Sketch tab shown, but Exit Sketch has been disabled for 1 s (sketch only selected)"
                             Return False
                         End If
                         _toolsOffSince = Date.MinValue
-                        SketchReason = "2D Sketch tab shown" & If(TypeOf en Is Boolean, ", tools enabled", "")
+                        SketchReason = "2D Sketch tab shown" & If(TypeOf en Is Boolean, ", Exit Sketch enabled", ", Exit Sketch button not found")
                         Return True
                     End If
                     SketchReason = "2D Sketch tab hidden"
