@@ -888,6 +888,7 @@ Namespace Koch3DconnexionKeys
         Public Property SketchReason As String = ""
 
         Private ReadOnly _sketchTool As New Dictionary(Of Object, Object)
+        Private _toolsOffSince As Date = Date.MinValue
 
         ' a drawing tool on the 2D Sketch tab (Rectangle), whose Enabled says whether a sketch is being edited
         Private Function SketchTool(page As Object) As Object
@@ -934,9 +935,16 @@ Namespace Koch3DconnexionKeys
                         Dim tool = SketchTool(page)
                         Dim en = If(tool Is Nothing, Nothing, Prop(tool, "Enabled"))
                         If TypeOf en Is Boolean AndAlso Not CBool(en) Then
-                            SketchReason = "2D Sketch tab shown, but its tools are disabled (sketch only selected)"
+                            ' only after a whole second: a moment with disabled tools while drawing must not switch
+                            If _toolsOffSince = Date.MinValue Then _toolsOffSince = Date.Now
+                            If (Date.Now - _toolsOffSince).TotalMilliseconds < 1000 Then
+                                SketchReason = "2D Sketch tab shown, tools disabled for a moment"
+                                Return True
+                            End If
+                            SketchReason = "2D Sketch tab shown, but its tools have been disabled for 1 s (sketch only selected)"
                             Return False
                         End If
+                        _toolsOffSince = Date.MinValue
                         SketchReason = "2D Sketch tab shown" & If(TypeOf en Is Boolean, ", tools enabled", "")
                         Return True
                     End If
