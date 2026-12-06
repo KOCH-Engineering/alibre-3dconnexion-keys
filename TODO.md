@@ -6,6 +6,8 @@ The rule for everything: **the add-on does what the user would do with the mouse
 
 - **Larger Windows text scaling (125 % / 150 % / "Make text bigger")** – 0.11.2 fixed what bolsover saw; ask him for a new screenshot to confirm.
 
+- **First key press after "Edit Here" is lost** (Henrik 2026-12-06). After right-click → Edit Here the keyboard focus is in the Design Explorer tree; the first SpaceMouse key never reaches the add-on (no log line), the second works. Clicking in the drawing area first makes the first press work. Measure where the key goes (log focus / window on each key) before fixing.
+
 ## Done
 - 0.12.0 (2026-12-06) – clean-up: sketch mode by one rule (Exit Sketch of the window in front), names as on the ribbon, one list entry per command, hidden duplicates gone, lists per mode with *Show all functions* for the rest, Edit Here / separate window, LCD preview names, code split (AlibreCommands / AlibreRun / AlibreSketchMode), Run in one order, migrations in one place, test list.
 - Default keys for activate/deactivate sketch: not added – users map them themselves (Henrik 2026-12-06).

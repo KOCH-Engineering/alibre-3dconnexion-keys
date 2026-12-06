@@ -15,6 +15,7 @@ add-on's log (`%LOCALAPPDATA%\Alibre AddOns\Koch3DconnexionKeys\addon.log`) wher
 - [ ] Leave the sketch with the Exit/Deactivate Sketch key → keys show **Part** (`Exit Sketch disabled`).
 - [ ] Leave the sketch so it stays selected → keys show Part; **Boss Extrude** opens its dialog with the sketch picked (Rainer).
 - [ ] Assembly → right-click a part → **Edit Here**, select a plane → the Activate 2D Sketch key starts a sketch (the part's button on Model, not the assembly's on Features).
+- [ ] Edit Here → back to the assembly (Edit Part/Subassembly) → Edit Here again, three times: keys Part / Sketch / Assembly every time (0.12.1).
 - [ ] Assembly → right-click a part → **Edit in separate window** → keys show **Part**, not Sketch; back in the assembly window → **Assembly** (Rainer).
 - [ ] An Alibre dialog in front (Edit Sketch, Fillet) → the layout does not change.
 - [ ] Non-English Alibre if possible (German): the same as above.
