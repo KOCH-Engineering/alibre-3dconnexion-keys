@@ -856,6 +856,34 @@ Namespace Koch3DconnexionKeys
 
         Private ReadOnly _ribbonsOf As New Dictionary(Of Form, List(Of Object))
 
+        Private ReadOnly _isSketchPage As New Dictionary(Of Object, Boolean)
+
+        ' Alibre's internal names of buttons that only sit on the 2D Sketch tab - the same in every language
+        Private ReadOnly SketchOnlyButtons As String() = {"rectTwoPointBtn", "rectangleCenterBtn", "rectangleTwoPointBtn", "rectangleTwoPointGroup"}
+
+        ''' <summary>The contextual 2D Sketch tab - "2D Sketch" in English, "2D-Skizze" in German (Rainer) etc.:
+        ''' found by its English name or by the sketch-only buttons on it.</summary>
+        Private Function IsSketchPage(page As Object) As Boolean
+            Dim r As Boolean
+            If _isSketchPage.TryGetValue(page, r) Then Return r
+            Dim t = CStr(If(Prop(page, "Text"), ""))
+            r = t.IndexOf("Sketch", StringComparison.OrdinalIgnoreCase) >= 0
+            If Not r Then
+                Try
+                    For Each grp In page.Groups
+                        For Each link In grp.ItemLinks
+                            Dim n = CStr(If(Prop(Prop(link, "Item"), "Name"), ""))
+                            If SketchOnlyButtons.Contains(n, StringComparer.OrdinalIgnoreCase) Then r = True : Exit For
+                        Next
+                        If r Then Exit For
+                    Next
+                Catch
+                End Try
+            End If
+            _isSketchPage(page) = r
+            Return r
+        End Function
+
         ' True/False if the window has a sketch tab (shown or not), Nothing if it has none
         Private Function SketchTabShown(form As Form) As Boolean?
             Dim ribbons As List(Of Object) = Nothing
@@ -873,8 +901,7 @@ Namespace Koch3DconnexionKeys
             Dim found As Boolean? = Nothing
             For Each r In ribbons
                 For Each page In AllPages(r)
-                    Dim t = CStr(If(Prop(page, "Text"), ""))
-                    If t.IndexOf("Sketch", StringComparison.OrdinalIgnoreCase) < 0 Then Continue For
+                    If Not IsSketchPage(page) Then Continue For
                     Dim cat = Prop(page, "Category")
                     Dim shown = NotFalse(Prop(page, "Visible")) AndAlso (cat Is Nothing OrElse NotFalse(Prop(cat, "Visible")))
                     If shown Then Return True

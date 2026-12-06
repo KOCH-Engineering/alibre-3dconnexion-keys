@@ -193,9 +193,10 @@ Namespace Koch3DconnexionKeys
                     Dim last = s.Functions(s.Functions.Count - 1)
                     last.Name = Contexts.Readable(last.Name.Trim().TrimEnd("."c, "…"c).Trim())
                     If last.Command = "" AndAlso last.Id.StartsWith("alibre_") Then last.Command = last.Id.Substring(7)
-                    ' before 0.11.3 the default "Regenerate All" typed R, which is not Alibre's shortcut (it started a sketch
-                    ' for Harold): clicking the ribbon button is right
-                    If last.Id = "f_regenerate" AndAlso last.Shortcut = "R" Then last.Shortcut = ""
+                    ' the default "Regenerate All" typed R before 0.11.3, which is not Alibre's shortcut (it started a sketch
+                    ' for Harold); 0.11.3 only clicked the ribbon button, found by its English caption - not in a German
+                    ' Alibre ("ALLES regenerieren", Rainer). Alibre's shortcut is F5 in every language.
+                    If last.Id = "f_regenerate" AndAlso (last.Shortcut = "R" OrElse last.Shortcut = "") Then last.Shortcut = "F5"
                 Next
             End If
             Dim lx = root.Element("Layouts")
