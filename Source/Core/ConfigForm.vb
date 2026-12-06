@@ -936,6 +936,25 @@ Namespace Koch3DconnexionKeys
 
         Private Class LcdPreview
             Inherits Control
+            ' A long name ("Deactivate Sketch Mode") must never show a half-cut line: try a smaller font, then show only the
+            ' lines that fit whole, the last one ending in "…"
+            Private Shared Sub DrawFittedName(g As Graphics, name As String, baseFont As Font, tr As Rectangle)
+                Const flags = TextFormatFlags.HorizontalCenter Or TextFormatFlags.Top Or TextFormatFlags.WordBreak
+                Dim size = baseFont.Size
+                Do
+                    Using f As New Font(baseFont.FontFamily, size, baseFont.Style)
+                        Dim need = TextRenderer.MeasureText(g, name, f, New Size(tr.Width, Integer.MaxValue), flags)
+                        If need.Height <= tr.Height OrElse size <= 7.0F Then
+                            Dim lineH = TextRenderer.MeasureText(g, "Ag", f).Height
+                            Dim lines = Math.Max(1, tr.Height \ Math.Max(1, lineH))
+                            Dim fit As New Rectangle(tr.X, tr.Y, tr.Width, Math.Min(tr.Height, lines * lineH))
+                            TextRenderer.DrawText(g, name, f, fit, Color.Black, flags Or TextFormatFlags.EndEllipsis)
+                            Return
+                        End If
+                    End Using
+                    size -= 0.5F
+                Loop
+            End Sub
 
             Private ReadOnly _owner As ConfigForm
 
@@ -995,9 +1014,7 @@ Namespace Koch3DconnexionKeys
                                 g.DrawImage(icon, r.X + (r.Width - isz) \ 2, r.Y + 12)
                             End Using
                             Dim tr As New Rectangle(r.X + 2, r.Y + 14 + isz, r.Width - 4, r.Height - 16 - isz)
-                            TextRenderer.DrawText(g, f.Name, nameFont, tr, Color.Black,
-                                                  TextFormatFlags.HorizontalCenter Or TextFormatFlags.Top Or
-                                                  TextFormatFlags.WordBreak Or TextFormatFlags.EndEllipsis)
+                            DrawFittedName(g, f.Name, nameFont, tr)
                         End If
                     Next
                 End Using
