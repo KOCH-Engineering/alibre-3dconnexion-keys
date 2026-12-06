@@ -270,7 +270,6 @@ Namespace Koch3DconnexionKeys
                 For Each line In AlibreCommands.LastReport
                     Diag.Log("Scan: " & line)
                 Next
-                Dim names As New HashSet(Of String)(_settings.Functions.Select(Function(f) f.Name.ToLowerInvariant()))
                 For Each c In found
                     If c.Page <> "" Then
                         If Not _placeOf.ContainsKey(c.Caption) Then _placeOf(c.Caption) = c.Page
@@ -296,16 +295,14 @@ Namespace Koch3DconnexionKeys
                             mine.Name = c.Caption ' e.g. "Sketch Fillet" -> "Fillet", "Deactivate Sketch Mode" -> "Deactivate Sketch"
                             renamed += 1
                         End If
-                        names.Add(c.Caption.ToLowerInvariant())
                         Continue For
                     End If
-                    If names.Contains(c.Caption.ToLowerInvariant()) Then Continue For
+                    ' (no longer skipped by name: with the ribbon's names, different commands can share one - "Fillet")
                     Dim same As KeyFunction = Nothing
                     If c.Shortcut <> "" AndAlso byShortcut.TryGetValue(c.Shortcut.Trim(), same) Then
                         If String.IsNullOrWhiteSpace(same.Command) Then same.Command = c.Id
                         Continue For
                     End If
-                    names.Add(c.Caption.ToLowerInvariant())
                     Dim kf As New KeyFunction With {
                         .Id = "alibre_" & System.Text.RegularExpressions.Regex.Replace(c.Id, "[^A-Za-z0-9_]", "_"),
                         .Name = c.Caption, .Shortcut = c.Shortcut, .Category = AlibreCommands.GuessCategory(c), .Command = c.Id}
@@ -398,6 +395,9 @@ Namespace Koch3DconnexionKeys
             Dim noKey = String.IsNullOrWhiteSpace(f.Shortcut)
             Dim right = If(noKey, If(Runnable(f), "run by add-on", "(not found)"), f.Shortcut)
             If OtherContext(f) Then right = "(" & If(Contexts.All.Contains(f.Category) AndAlso f.Category <> _context, f.Category, "not in " & _context) & ")  ·  " & right
+            ' the ribbon tab it sits on: two commands can have the same name on the ribbon ("Fillet" on Model and on 2D Sketch)
+            Dim tabName = PlaceOf(f)(0)
+            If inList AndAlso tabName <> "" Then right = tabName & "  ·  " & right
             If usedOn >= 0 Then right = If(RadialMode, "slot ", "key ") & (usedOn + 1) & "  ·  " & right
             Dim rw = TextRenderer.MeasureText(right, fnt).Width + 6
             TextRenderer.DrawText(g, f.Name, fnt, New Rectangle(r.X + 26, r.Y, r.Width - 26 - rw, r.Height),
