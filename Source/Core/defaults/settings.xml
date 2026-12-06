@@ -6,7 +6,7 @@
     <Function id="f_cut_extrude" name="Cut Extrude" shortcut="CTRL+ALT+E" category="Part" icon="f_cut_extrude.png" />
     <Function id="f_fillet" name="Fillet" shortcut="CTRL+ALT+F" category="Part" icon="f_fillet.png" />
     <Function id="f_chamfer" name="Chamfer" shortcut="CTRL+ALT+H" category="Part" icon="f_chamfer.png" />
-    <Function id="f_regenerate" name="Regenerate All" shortcut="R" category="General" icon="f_regenerate.png" />
+    <Function id="f_regenerate" name="Regenerate All" shortcut="" category="General" icon="f_regenerate.png" />
     <Function id="f_toggle_refs" name="Toggle References" shortcut="CTRL+SHIFT+P" category="General" icon="f_toggle_refs.png" />
     <Function id="f_new_part" name="New Part" shortcut="CTRL+SHIFT+T" category="Assembly" icon="" />
     <Function id="f_undo" name="Undo" shortcut="CTRL+Z" category="General" icon="" />

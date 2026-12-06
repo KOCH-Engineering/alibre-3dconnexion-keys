@@ -218,7 +218,10 @@ Namespace Koch3DconnexionKeys
                     Dim why As String = ""
                     If AlibreCommands.Available(item, why) Then
                         Dim keys = If(String.IsNullOrWhiteSpace(f.Shortcut), "", ToSendKeys(f.Shortcut))
-                        If keys <> "" Then
+                        ' A button shown on the ribbon is clicked, exactly like the user does: that opens the dialog
+                        ' even with nothing selected (typed Ctrl+Alt+B did nothing for Harold, and the default "R" for
+                        ' Regenerate All started a sketch). Only commands that are not on the ribbon are typed.
+                        If keys <> "" AndAlso Not AlibreCommands.IsOnRibbon(item) Then
                             ' a command with a shortcut: type it into the Alibre window, like you would - the way Alibre
                             ' is built for (clicking Alibre's hidden menu item for e.g. Extrude Boss does nothing)
                             TypeLater(form, keys)
