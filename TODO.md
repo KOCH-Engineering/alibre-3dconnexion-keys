@@ -1,5 +1,12 @@
 # To do – next version
 
+- **NEXT: clean-up round 0.11.6 – no new features** (agreed with Henrik 2026-12-06):
+  - Sketch mode in one rule: Alibre's *Exit Sketch* button (Tag CMD_EXIT_SKETCH_MODE) enabled = editing a sketch. First check on Henrik's PC that it is disabled in Part; then remove the old layers (English tab name, Trim fallback, SketchOnlyButtons/SketchTool/SketchToolDiag from the 0.11.5 guesses).
+  - Split AlibreCommands.vb (~1000 lines) in three: read the ribbon, run a button, find the mode.
+  - Rewrite CommandRunner.Run as one clear order: ribbon button → shortcut → hidden menu item, one log line per decision.
+  - Collect the settings migrations in one place (f_regenerate R → F5 etc.).
+  - A fixed test list to run before every release, covering Harold's, Rainer's, the rectangles and Undo.
+
 - **Check the whole window at 125 % / 150 % and with "Make text bigger"** – 0.11.2 fixed the slot numbers, device buttons and help line that bolsover saw; ask him for a new screenshot.
 
 - **4 or 8 slots per mode – discuss with Henrik before building.** Today "8 slots / 4 slots" is one global choice (Settings.RadialSize) and 4 slots = slots 1–4 of the 8, which move position when switching (8: top, top-right, right, bottom-right; 4: top, right, bottom, left). Options: (1) remember 4/8 per mode (suggested), or (2) separate 4- and 8-slot layouts per mode.
