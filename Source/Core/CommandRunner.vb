@@ -249,7 +249,7 @@ Namespace Koch3DconnexionKeys
                         Dim via = AlibreCommands.CaptionOf(item)
                         _log("Ran '" & f.Name & "'" & If(via <> "" AndAlso Not String.Equals(via, f.Name, StringComparison.OrdinalIgnoreCase), " via ribbon '" & via & "'", "") & where)
                     Case RunAction.TypeShortcut
-                        TypeLater(form, ToSendKeys(f.Shortcut))
+                        TypeLater(form, f.Shortcut)
                         _log("Typed " & f.Shortcut & " for '" & f.Name & "'" & where)
                     Case RunAction.ClickHidden
                         AlibreCommands.Click(item)
@@ -266,7 +266,7 @@ Namespace Koch3DconnexionKeys
         End Sub
 
         ' activate the Alibre window, wait until the radial menu has closed and the keys that fired us are up, then type
-        Private Sub TypeLater(form As Form, keys As String)
+        Private Sub TypeLater(form As Form, shortcut As String)
             Try
                 form.Activate()
             Catch
@@ -277,13 +277,91 @@ Namespace Koch3DconnexionKeys
                                    t.Dispose()
                                    Try
                                        If Not form.IsDisposed Then form.Activate()
-                                       SendKeys.Send(keys)
+                                       PressLikeAPerson(shortcut)
                                    Catch ex As Exception
-                                       _log("Typing " & keys & " failed: " & ex.Message)
+                                       _log("Typing " & shortcut & " failed: " & ex.Message)
                                    End Try
                                End Sub
             t.Start()
         End Sub
+
+        <DllImport("user32.dll")> Private Shared Sub keybd_event(vk As Byte, scan As Byte, flags As Integer, extra As IntPtr)
+        End Sub
+        <DllImport("user32.dll")> Private Shared Function MapVirtualKey(code As UInteger, mapType As UInteger) As UInteger
+        End Function
+
+        ' Press a shortcut the way a person does: modifiers down, key down, key up, and the modifiers released a moment
+        ' later. Sending it all at once (SendKeys) works in the Design Explorer, but Alibre's 3D view then misses Alt
+        ' (measured 2026-12-06 with Alt+0 "Show Reference Geometry": SendKeys → beep in the 3D view, held Alt → works).
+        Private Shared Sub PressLikeAPerson(shortcut As String)
+            Dim mods As New List(Of Keys), key As Keys = Keys.None
+            If Not ParseShortcut(shortcut, mods, key) Then
+                SendKeys.Send(ToSendKeys(shortcut))   ' fallback, never seen with Alibre's shortcuts
+                Return
+            End If
+            For Each m In mods : KeyEvent(m, False) : Next
+            Threading.Thread.Sleep(30)
+            KeyEvent(key, False)
+            Threading.Thread.Sleep(30)
+            KeyEvent(key, True)
+            Dim t As New Timer With {.Interval = 100}
+            AddHandler t.Tick, Sub()
+                                   t.Stop()
+                                   t.Dispose()
+                                   For k = mods.Count - 1 To 0 Step -1 : KeyEvent(mods(k), True) : Next
+                               End Sub
+            t.Start()
+        End Sub
+
+        Private Shared Sub KeyEvent(k As Keys, up As Boolean)
+            Dim vk = CByte(CInt(k) And &HFF)
+            Dim extended = k = Keys.Insert OrElse k = Keys.Delete OrElse k = Keys.Home OrElse k = Keys.End OrElse
+                           k = Keys.PageUp OrElse k = Keys.PageDown OrElse k = Keys.Up OrElse k = Keys.Down OrElse
+                           k = Keys.Left OrElse k = Keys.Right
+            Dim flags = If(up, 2, 0) Or If(extended, 1, 0)
+            keybd_event(vk, CByte(MapVirtualKey(vk, 0) And &HFF), flags, IntPtr.Zero)
+        End Sub
+
+        Friend Shared Function ParseShortcut(shortcut As String, mods As List(Of Keys), ByRef key As Keys) As Boolean
+            key = Keys.None
+            If String.IsNullOrWhiteSpace(shortcut) Then Return False
+            Dim parts = shortcut.ToUpperInvariant().Split("+"c)
+            For i = 0 To parts.Length - 1
+                Dim p = parts(i).Trim()
+                Select Case p
+                    Case "CTRL", "CONTROL" : mods.Add(Keys.ControlKey)
+                    Case "ALT" : mods.Add(Keys.Menu)
+                    Case "SHIFT" : mods.Add(Keys.ShiftKey)
+                    Case "" : If i = parts.Length - 1 Then key = Keys.Oemplus
+                    Case "ENTER" : key = Keys.Enter
+                    Case "ESC" : key = Keys.Escape
+                    Case "DELETE", "DEL" : key = Keys.Delete
+                    Case "BACKSPACE" : key = Keys.Back
+                    Case "TAB" : key = Keys.Tab
+                    Case "SPACE" : key = Keys.Space
+                    Case "INSERT", "INS" : key = Keys.Insert
+                    Case "HOME" : key = Keys.Home
+                    Case "END" : key = Keys.End
+                    Case "PGUP" : key = Keys.PageUp
+                    Case "PGDN" : key = Keys.PageDown
+                    Case "UP" : key = Keys.Up
+                    Case "DOWN" : key = Keys.Down
+                    Case "LEFT" : key = Keys.Left
+                    Case "RIGHT" : key = Keys.Right
+                    Case Else
+                        If p.Length = 1 AndAlso ((p(0) >= "A"c AndAlso p(0) <= "Z"c) OrElse (p(0) >= "0"c AndAlso p(0) <= "9"c)) Then
+                            key = CType(AscW(p(0)), Keys)
+                        ElseIf p.Length >= 2 AndAlso p(0) = "F"c AndAlso Integer.TryParse(p.Substring(1), Nothing) Then
+                            Dim n = Integer.Parse(p.Substring(1))
+                            If n < 1 OrElse n > 24 Then Return False
+                            key = CType(CInt(Keys.F1) + n - 1, Keys)
+                        Else
+                            Return False
+                        End If
+                End Select
+            Next
+            Return key <> Keys.None
+        End Function
 
         ' Is this one of Alibre's ribbon commands (seen in any window)? Then typing its shortcut won't help either.
         Private Shared Function KnownAlibreCommand(f As KeyFunction) As Boolean

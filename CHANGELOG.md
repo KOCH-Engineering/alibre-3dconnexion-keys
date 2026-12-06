@@ -3,6 +3,10 @@
 
 
 
+## 0.12.3 – 2026-12-06
+- **Fixed: "Show Reference Geometry" (Alt+0) from a key** (thanks to a user in Germany). The command is only in Alibre's right-click menu of a part in an assembly. The add-on clicked that hidden menu item, which only works after you have right-clicked once. It now presses Alt+0 instead, as you would on the keyboard. "Show Reference Geometry" is now in the list (Assembly).
+- **Shortcuts are pressed like a person presses them.** Ctrl, Alt and Shift are held down while the key is pressed and released a moment later. Before, everything was sent at once – Alibre's Design Explorer accepted that, but the 3D view missed Alt and beeped.
+
 ## 0.12.2 – 2026-12-06
 - **Fixed: your own function with a keyboard shortcut said "not available here"** (thanks to a user in Germany). A function you made under *Edit functions…* – e.g. Alt+0 for "Show reference geometry" from Alibre's right-click menu, which is on no ribbon – is now always typed, just as you would press it yourself.
 
