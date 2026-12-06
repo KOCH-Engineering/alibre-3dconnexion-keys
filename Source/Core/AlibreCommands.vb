@@ -879,6 +879,7 @@ Namespace Koch3DconnexionKeys
                     Next
                 Catch
                 End Try
+                If Not r Then r = SketchTool(page) IsNot Nothing
             End If
             _isSketchPage(page) = r
             Return r
@@ -894,18 +895,13 @@ Namespace Koch3DconnexionKeys
         Private Function SketchTool(page As Object) As Object
             Dim it As Object = Nothing
             If _sketchTool.TryGetValue(page, it) Then Return it
-            Try
-                For Each grp In page.Groups
-                    For Each link In grp.ItemLinks
-                        Dim i = Prop(link, "Item")
-                        Dim n = CStr(If(Prop(i, "Name"), ""))
-                        If SketchOnlyButtons.Contains(n, StringComparer.OrdinalIgnoreCase) Then it = i : Exit For
-                    Next
-                    If it IsNot Nothing Then Exit For
-                Next
-            Catch
-            End Try
-            _sketchTool(page) = it
+            ' the rectangle buttons sit in a drop-down on the tab: look through all places, flyouts included
+            For Each kv In _places
+                Dim n = CStr(If(Prop(kv.Key, "Name"), ""))
+                If Not SketchOnlyButtons.Contains(n, StringComparer.OrdinalIgnoreCase) Then Continue For
+                If kv.Value.Any(Function(pl) pl(0) Is page) Then it = kv.Key : Exit For
+            Next
+            If it IsNot Nothing Then _sketchTool(page) = it ' not found yet: try again next time (places fill later)
             Return it
         End Function
 
@@ -921,6 +917,9 @@ Namespace Koch3DconnexionKeys
                     FindRibbons(form, ribbons, 0)
                 Catch
                 End Try
+                For Each rb In ribbons
+                    RememberPlaces(rb) ' needed to find the sketch tools inside drop-downs
+                Next
                 _ribbonsOf(form) = ribbons
             End If
             Dim found As Boolean? = Nothing
