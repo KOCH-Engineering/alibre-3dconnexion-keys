@@ -8,6 +8,9 @@
 - **One entry per Alibre command.** A ribbon button and its copies in Alibre's menus (same internal command name, e.g. SKETCH_FILLET) are one entry. Commands that share a name on the ribbon ("Fillet" on Model and on 2D Sketch) are both kept, and the open list shows the tab next to each.
 - Fixed: a menu item could borrow the tab of a ribbon button with the same name and show up in the wrong mode's list.
 - **Clearer lists.** Without *Show all functions* a mode's list shows only that mode's own ribbon tab (in Sketch: *2D Sketch*), your own functions that aren't Alibre commands, and whatever is already on a key of the layout. Part functions in the Sketch list, Alibre's old menu bar and commands picked earlier now only appear with *Show all functions*.
+- **Fixed: a part opened from an assembly with "Edit in separate window" stayed in Sketch** (a user in Germany). Only the Exit Sketch button of the window you work in counts now, not another window's.
+- LCD preview: long names no longer show a half-cut second line (smaller font, whole lines, "…").
+- Inside: the code is tidied up (Alibre ribbon reading split in three parts, one fixed order for running a function, settings migrations in one place) and a test list (docs/TEST-LIST.md) is run before every release.
 - **Alibre's hidden menu copies are gone** from the list altogether (about 400 of them) – they are internal duplicates of ribbon buttons. Keys already using one keep working.
 
 ## 0.11.6 – 2026-12-06

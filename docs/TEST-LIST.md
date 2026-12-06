@@ -1,0 +1,40 @@
+# Test list – run before every release
+
+Each line is something that once went wrong. Run it on a real PC with Alibre Design and a SpaceMouse, read the
+add-on's log (`%LOCALAPPDATA%\Alibre AddOns\Koch3DconnexionKeys\addon.log`) where it says so, and tick it off.
+
+## Install and update
+- [ ] Install the new version over the old one **without closing Alibre** (`Setup.exe /S /HOT`), then *Add-on → 3Dconnexion Keys → Reload add-on*. Log: `Reloaded core x -> y`.
+- [ ] *Update* in the add-on offers the new version once it is on GitHub.
+
+## Mode switching (log: `Sketch tools … (reason)`)
+- [ ] Part → enter a sketch → keys show **Sketch** (`Exit Sketch enabled`).
+- [ ] Draw lines and use **Trim** with the mouse → keys stay in Sketch the whole time.
+- [ ] Leave the sketch with the Exit/Deactivate Sketch key → keys show **Part** (`Exit Sketch disabled`).
+- [ ] Leave the sketch so it stays selected → keys show Part; **Boss Extrude** opens its dialog with the sketch picked (Rainer).
+- [ ] Assembly → right-click a part → **Edit in separate window** → keys show **Part**, not Sketch; back in the assembly window → **Assembly** (Rainer).
+- [ ] An Alibre dialog in front (Edit Sketch, Fillet) → the layout does not change.
+- [ ] Non-English Alibre if possible (German): the same as above.
+
+## Running functions (log: `Ran …` / `Typed …`)
+- [ ] Part, nothing selected: **Boss Extrude, Cut Extrude, Fillet, Chamfer** open their dialogs (Harold).
+- [ ] **Regenerate All** regenerates and does not start a sketch (Harold).
+- [ ] **Undo / Redo** work.
+- [ ] Sketch: **Rectangle** (all variants), **Tangent Arc**, **Midline Constraint** start their tools.
+- [ ] Radial menu: the same functions from the MENU button.
+- [ ] A function only in Alibre's hidden menus shows the hint "pick the ribbon version".
+
+## Function list
+- [ ] Sketch tab, search "fillet" without *Show all functions*: only **Fillet · 2D Sketch** and what is on your keys.
+- [ ] With *Show all functions*: also **Fillet · Model** and Alibre's old menu bar ("2D Fillet"); never "Sketch Fillet".
+- [ ] Part tab: Boss Extrude, Fillet, Chamfer … are there.
+- [ ] Names as on the ribbon ("Deactivate Sketch", not "Deactivate Sketch Mode").
+
+## Display
+- [ ] LCD preview: no half-cut names (key 12 "Deactivate Sketch").
+- [ ] With larger Windows text scaling (125 %/150 %): slot numbers 5–8 and "SpaceMouse Enterprise" are not clipped (bolsover).
+- [ ] The green dot on the tab marks Alibre's current mode; the tooltip says so.
+
+## Files
+- [ ] Switching part ↔ sketch many times: no "file is being used by another process" in the log, no 3DxSmartUI error.
+- [ ] *Report a problem* creates the zip and shows where it is.
