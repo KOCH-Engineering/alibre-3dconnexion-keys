@@ -7,6 +7,8 @@
 - **Names as on Alibre's ribbon.** The function list shows the text you see on Alibre's ribbon (e.g. "Deactivate Sketch", "Fillet"), not the tooltip title. Only internal names like CHAMFER_EDGE are replaced by the tooltip title. Your own keys keep working and get the ribbon's name.
 - **One entry per Alibre command.** A ribbon button and its copies in Alibre's menus (same internal command name, e.g. SKETCH_FILLET) are one entry. Commands that share a name on the ribbon ("Fillet" on Model and on 2D Sketch) are both kept, and the open list shows the tab next to each.
 - Fixed: a menu item could borrow the tab of a ribbon button with the same name and show up in the wrong mode's list.
+- **Clearer lists.** Without *Show all functions* a mode's list shows only that mode's own ribbon tab (in Sketch: *2D Sketch*), your own functions that aren't Alibre commands, and whatever is already on a key of the layout. Part functions in the Sketch list, Alibre's old menu bar and commands picked earlier now only appear with *Show all functions*.
+- **Alibre's hidden menu copies are gone** from the list altogether (about 400 of them) – they are internal duplicates of ribbon buttons. Keys already using one keep working.
 
 ## 0.11.6 – 2026-12-06
 - **Fixed: in a non-English Alibre the keys could still stay in Sketch while a sketch was only selected** (a user in Germany). Sketch mode is now decided by one rule: Alibre's *Exit Sketch* button – the same in every language – is enabled exactly while a sketch is being edited (measured: disabled in Part, after leaving a sketch and while a sketch is only selected). The older guesses (the tab's English name, the Trim button) are only used for an Alibre without that button.
