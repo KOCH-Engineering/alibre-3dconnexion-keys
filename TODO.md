@@ -5,7 +5,7 @@
   - Split AlibreCommands.vb (~1000 lines) in three: read the ribbon, run a button, find the mode.
   - Rewrite CommandRunner.Run as one clear order: ribbon button → shortcut → hidden menu item, one log line per decision.
   - Collect the settings migrations in one place (f_regenerate R → F5 etc.).
-  - Function names: the list uses the tooltip title ("Deactivate Sketch Mode") where the ribbon says "Exit Sketch" – show the ribbon text, with the tooltip title in brackets when different (Henrik 2026-12-06).
+  - Function names: the list uses the tooltip title ("Deactivate Sketch Mode") where the ribbon says "Exit Sketch" – show the ribbon text (Henrik 2026-12-06: "Exit er bedre"); only when two buttons have the same ribbon text ("Extrude" for Boss and Cut) use the tooltip title. Existing layouts keep their function ids, only the shown names change.
   - A fixed test list to run before every release, covering Harold's, Rainer's, the rectangles and Undo.
 
 - **Check the whole window at 125 % / 150 % and with "Make text bigger"** – 0.11.2 fixed the slot numbers, device buttons and help line that bolsover saw; ask him for a new screenshot.
