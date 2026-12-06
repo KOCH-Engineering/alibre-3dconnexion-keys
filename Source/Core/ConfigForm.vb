@@ -653,7 +653,11 @@ Namespace Koch3DconnexionKeys
             For Each tabName In own
                 tabGroups(tabName, fits)
             Next
-            addGroup("Your functions", fits.Where(Function(f) _settings.Functions.Contains(f)))
+            ' your own functions - but not Alibre commands picked earlier that sit on no ribbon tab of this mode (e.g. the
+            ' Part's "Add Fillet" in Sketch): those only under "Show all functions", unless one is on a key of this layout
+            Dim layout = CurrentLayout
+            addGroup("Your functions", fits.Where(Function(f) _settings.Functions.Contains(f) AndAlso
+                         (Not f.Id.StartsWith("alibre_") OrElse layout.Contains(f.Id))))
             If _showAll.Checked Then
                 Dim tabs = fits.Select(Function(f) PlaceOf(f)(0)).Where(Function(t) t <> "" AndAlso Not own.Contains(t)).Distinct().OrderBy(Function(t) t, byName).ToList()
                 For Each tabName In tabs
