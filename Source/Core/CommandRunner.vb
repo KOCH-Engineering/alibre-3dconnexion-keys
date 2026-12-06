@@ -222,7 +222,10 @@ Namespace Koch3DconnexionKeys
         Private Function Decide(f As KeyFunction, item As Object, why As String, available As Boolean) As RunAction
             Dim hasKeys = Not String.IsNullOrWhiteSpace(f.Shortcut) AndAlso ToSendKeys(f.Shortcut) <> ""
             If item IsNot Nothing AndAlso available AndAlso AlibreCommands.IsOnRibbon(item) Then Return RunAction.ClickRibbon
-            If hasKeys AndAlso (item IsNot Nothing OrElse Not KnownAlibreCommand(f)) Then Return RunAction.TypeShortcut
+            ' your own function (Edit functions…) with a shortcut is always typed - just as you would press it yourself,
+            ' e.g. Alt+0 "Show reference geometry" from Alibre's right-click menu, which is on no ribbon (a user in Germany)
+            Dim own = Not f.Id.StartsWith("alibre_") AndAlso String.IsNullOrEmpty(f.Command) ' not tied to a ribbon button
+            If hasKeys AndAlso (item IsNot Nothing OrElse own OrElse Not KnownAlibreCommand(f)) Then Return RunAction.TypeShortcut
             If item IsNot Nothing AndAlso available Then Return RunAction.ClickHidden
             Return RunAction.NotHere
         End Function

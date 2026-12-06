@@ -3,6 +3,9 @@
 
 
 
+## 0.12.2 – 2026-12-06
+- **Fixed: your own function with a keyboard shortcut said "not available here"** (thanks to a user in Germany). A function you made under *Edit functions…* – e.g. Alt+0 for "Show reference geometry" from Alibre's right-click menu, which is on no ribbon – is now always typed, just as you would press it yourself.
+
 ## 0.12.1 – 2026-12-06
 - **Fixed: the second "Edit Here" on a part in an assembly stayed in Sketch** (a user in Germany). Alibre adds new tabs and buttons to the same window each time; the add-on now reads the window's ribbon again when it changes, and no longer falls back to an old guess (whether Trim is active) when the window has no Exit Sketch button of its own.
 
