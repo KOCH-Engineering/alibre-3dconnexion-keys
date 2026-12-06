@@ -884,6 +884,30 @@ Namespace Koch3DconnexionKeys
             Return r
         End Function
 
+        ''' <summary>Why the last check said sketch or not (for the log).</summary>
+        Public Property SketchReason As String = ""
+
+        Private ReadOnly _sketchTool As New Dictionary(Of Object, Object)
+
+        ' a drawing tool on the 2D Sketch tab (Rectangle), whose Enabled says whether a sketch is being edited
+        Private Function SketchTool(page As Object) As Object
+            Dim it As Object = Nothing
+            If _sketchTool.TryGetValue(page, it) Then Return it
+            Try
+                For Each grp In page.Groups
+                    For Each link In grp.ItemLinks
+                        Dim i = Prop(link, "Item")
+                        Dim n = CStr(If(Prop(i, "Name"), ""))
+                        If SketchOnlyButtons.Contains(n, StringComparer.OrdinalIgnoreCase) Then it = i : Exit For
+                    Next
+                    If it IsNot Nothing Then Exit For
+                Next
+            Catch
+            End Try
+            _sketchTool(page) = it
+            Return it
+        End Function
+
         ' True/False if the window has a sketch tab (shown or not), Nothing if it has none
         Private Function SketchTabShown(form As Form) As Boolean?
             Dim ribbons As List(Of Object) = Nothing
@@ -904,7 +928,19 @@ Namespace Koch3DconnexionKeys
                     If Not IsSketchPage(page) Then Continue For
                     Dim cat = Prop(page, "Category")
                     Dim shown = NotFalse(Prop(page, "Visible")) AndAlso (cat Is Nothing OrElse NotFalse(Prop(cat, "Visible")))
-                    If shown Then Return True
+                    If shown Then
+                        ' Alibre also shows the tab while a sketch is only selected (in the Design Explorer, e.g. right
+                        ' after leaving it to extrude it - Rainer); its drawing tools are then disabled
+                        Dim tool = SketchTool(page)
+                        Dim en = If(tool Is Nothing, Nothing, Prop(tool, "Enabled"))
+                        If TypeOf en Is Boolean AndAlso Not CBool(en) Then
+                            SketchReason = "2D Sketch tab shown, but its tools are disabled (sketch only selected)"
+                            Return False
+                        End If
+                        SketchReason = "2D Sketch tab shown" & If(TypeOf en Is Boolean, ", tools enabled", "")
+                        Return True
+                    End If
+                    SketchReason = "2D Sketch tab hidden"
                     found = False
                 Next
             Next

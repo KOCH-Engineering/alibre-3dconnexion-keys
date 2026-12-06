@@ -3,6 +3,9 @@
 
 
 
+## 0.11.5 – 2026-12-06
+- **Fixed: the keys stayed in Sketch while the sketch was only selected** (thanks to Rainer). After leaving a sketch Alibre keeps it selected – ready to extrude – and still shows the *2D Sketch* tab. The add-on now also checks that the sketch tools are enabled, so the keys switch to Part and you can extrude right away.
+
 ## 0.11.4 – 2026-12-06
 - **Fixed: in a non-English Alibre the keys could stay in Sketch after leaving the sketch** (thanks to Rainer). The add-on recognised the *2D Sketch* tab by its English name; it now recognises it by the buttons on it, in every language.
 - **Fixed: "Regenerate All" did nothing in a non-English Alibre.** It now uses Alibre's own shortcut F5, which works in every language (and still clicks the ribbon button when it finds it).

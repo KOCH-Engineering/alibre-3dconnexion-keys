@@ -107,7 +107,7 @@ Namespace Koch3DconnexionKeys
                 End If
                 If sk.HasValue AndAlso (Not _sketchLogged.HasValue OrElse _sketchLogged.Value <> sk.Value) Then
                     _sketchLogged = sk
-                    _log("Sketch tools " & If(sk.Value, "enabled -> Sketch", "disabled -> Part"))
+                    _log("Sketch tools " & If(sk.Value, "enabled -> Sketch", "disabled -> Part") & If(AlibreCommands.SketchReason <> "", " (" & AlibreCommands.SketchReason & ")", ""))
                 End If
             End If
             If ctx <> "" AndAlso ctx <> _current AndAlso _config IsNot Nothing AndAlso Not _config.IsDisposed Then _config.SetAlibreMode(ctx)
