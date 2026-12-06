@@ -20,7 +20,7 @@ Namespace Koch3DconnexionKeys
             ' language) is enabled exactly while a sketch is being edited - not in Part, not while a sketch is only
             ' selected. The tab and the Trim button below are only for an Alibre without that button.
             Dim tab = SketchTabShown(form) ' also reads the ribbon's buttons the first time
-            Dim ex = TryCast(ExitSketchButton(), EnabledProbe)
+            Dim ex = TryCast(ExitSketchButton(form), EnabledProbe)
             If ex IsNot Nothing Then
                 If ex.Enabled Then
                     _toolsOffSince = Date.MinValue
@@ -71,20 +71,38 @@ Namespace Koch3DconnexionKeys
         Private _exitSketch As New List(Of Object)
         Private _exitSketchCount As Integer = -1
         ' one per open design window; returns a stand-in whose Enabled is True if any of them is enabled
-        Private Function ExitSketchButton() As Object
+        ' The Exit Sketch button(s) of THIS window only. With several Alibre windows open (an assembly and a part opened
+        ' from it with "Edit in separate window" - a user in Germany), another window's enabled button must not count.
+        Private Function ExitSketchButton(form As Form) As Object
             If _places.Count <> _exitSketchCount Then
                 _exitSketchCount = _places.Count
                 _exitSketch = _places.Keys.Where(Function(it) String.Equals(TryCast(Prop(it, "Tag"), String),
                                   "CMD_EXIT_SKETCH_MODE", StringComparison.OrdinalIgnoreCase)).ToList()
             End If
-            If _exitSketch.Count = 0 Then Return Nothing
-            Return New EnabledProbe With {.Enabled = _exitSketch.Any(Function(it) NotFalse(Prop(it, "Enabled")))}
+            Dim pages = PagesOf(form)
+            Dim mine = _exitSketch.Where(Function(it) _places(it).Any(Function(pl) pages.Contains(pl(0)))).ToList()
+            If mine.Count = 0 Then Return Nothing
+            Return New EnabledProbe With {.Enabled = mine.Any(Function(it) NotFalse(Prop(it, "Enabled")))}
+        End Function
+
+        ' every ribbon tab of this window (its ribbons are read by SketchTabShown)
+        Private Function PagesOf(form As Form) As HashSet(Of Object)
+            Dim result As New HashSet(Of Object)
+            Dim ribbons As List(Of Object) = Nothing
+            If form Is Nothing OrElse Not _ribbonsOf.TryGetValue(form, ribbons) Then Return result
+            For Each r In ribbons
+                For Each pg In AllPages(r)
+                    result.Add(pg)
+                Next
+            Next
+            Return result
         End Function
 
         ''' <summary>For the log: the 2D Sketch tab and every Exit Sketch button with Enabled / Visibility / shown on the ribbon.</summary>
         Public Function SketchStateForLog(form As Form) As String
             Dim tab = SketchTabShownRaw(form)
-            ExitSketchButton()
+            ExitSketchButton(form)
+            Dim pages = PagesOf(form)
             Dim parts As New List(Of String)
             For Each it In _exitSketch
                 Dim vis = CStr(If(Prop(it, "Visibility"), "?"))
@@ -95,7 +113,8 @@ Namespace Koch3DconnexionKeys
                     shown = String.Join("+", pl.Select(Function(x) CStr(If(Prop(x(0), "Text"), "")) & If(NotFalse(Prop(x(0), "Visible")), "", "(hidden)") &
                                                          If(NotFalse(Prop(x(2), "Visible")), "", "[link hidden]")))
                 End If
-                parts.Add("Exit Sketch Enabled=" & en & " Visibility=" & vis & " on " & shown)
+                Dim own = _places.ContainsKey(it) AndAlso _places(it).Any(Function(x) pages.Contains(x(0)))
+                parts.Add(If(own, "this window", "other window") & ": Exit Sketch Enabled=" & en & " Visibility=" & vis & " on " & shown)
             Next
             Return "2D Sketch tab " & If(tab.HasValue, If(tab.Value, "shown", "hidden"), "not found") & "; " &
                    If(parts.Count = 0, "no Exit Sketch button", String.Join("; ", parts))
