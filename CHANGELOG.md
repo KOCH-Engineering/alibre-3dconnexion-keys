@@ -4,7 +4,7 @@
 
 
 ## 0.11.3 – 2026-12-06
-- **Fixed: Chamfer (and sometimes Undo/Redo) said "not available" in a part** (thanks to Harold). The add-on found the 2D Sketch chamfer, which has the same name. A function with a keyboard shortcut is now always typed, and Alibre decides.
+- **Fixed: Chamfer (and sometimes Undo/Redo) said "not available" in a part** (thanks to Harold). The add-on found the 2D Sketch chamfer, which has the same name; when the button found looks unavailable, a function with a keyboard shortcut is now typed, and Alibre decides.
 - **Fixed: "the file is being used by another process"** when switching between part and sketch. The add-on now waits a moment and tries again, and swaps the 3DxWare file in one step, so 3DxWare never finds it missing (which could show "No <CreateCfgInfo> element found" in 3DxSmartUI).
 - **Fixed: Boss Extrude, Cut Extrude and Fillet did nothing with nothing selected** (Harold). The add-on typed their shortcut; it now clicks the button on the ribbon, like you do, so the dialog opens.
 - **Fixed: "Regenerate All" started a sketch** (Harold). It typed "R", which is not Alibre's shortcut; it now clicks the ribbon button.
