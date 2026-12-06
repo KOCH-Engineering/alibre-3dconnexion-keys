@@ -155,16 +155,16 @@ Namespace Koch3DconnexionKeys
 
         Friend Sub EnsureFresh(form As Form, Optional ribbons As List(Of Object) = Nothing)
             If form Is Nothing Then Return
-            If ribbons Is Nothing AndAlso Not _ribbonsOf.TryGetValue(form, ribbons) Then
-                ribbons = New List(Of Object)
-                Try
-                    FindRibbons(form, ribbons, 0)
-                Catch
-                End Try
-            End If
+            ' look for the window's ribbons every time: the 2nd "Edit Here" gives the window a NEW ribbon, not just new buttons
+            Dim current As New List(Of Object)
+            Try
+                FindRibbons(form, current, 0)
+            Catch
+            End Try
             Dim sig As New System.Text.StringBuilder()
-            For Each r In ribbons
+            For Each r In current
                 Try
+                    sig.Append(Runtime.CompilerServices.RuntimeHelpers.GetHashCode(r)).Append(":")
                     sig.Append(AllPages(r).Count).Append("/").Append(CInt(r.Items.Count)).Append(";")
                 Catch
                 End Try
@@ -174,7 +174,8 @@ Namespace Koch3DconnexionKeys
             If _sigOf.TryGetValue(form, before) AndAlso before = now Then Return
             _sigOf(form) = now
             If before Is Nothing Then Return ' first look: everything is read anyway
-            For Each r In ribbons
+            _ribbonsOf(form) = current
+            For Each r In current
                 RememberPlaces(r)
             Next
             _itemsByForm.Remove(form)
@@ -199,7 +200,8 @@ Namespace Koch3DconnexionKeys
                 Next
                 _ribbonsOf(form) = ribbons
             End If
-            EnsureFresh(form, ribbons)
+            EnsureFresh(form)
+            _ribbonsOf.TryGetValue(form, ribbons)
             Dim found As Boolean? = Nothing
             For Each r In ribbons
                 For Each page In AllPages(r)
