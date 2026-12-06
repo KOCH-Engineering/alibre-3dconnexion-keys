@@ -4,14 +4,14 @@
 
 
 ## 0.11.6 – 2026-12-06
-- **Fixed: in a non-English Alibre the keys could still stay in Sketch while a sketch was only selected** (Rainer). Sketch mode is now decided by one rule: Alibre's *Exit Sketch* button – the same in every language – is enabled exactly while a sketch is being edited (measured: disabled in Part, after leaving a sketch and while a sketch is only selected). The older guesses (the tab's English name, the Trim button) are only used for an Alibre without that button.
+- **Fixed: in a non-English Alibre the keys could still stay in Sketch while a sketch was only selected** (a user in Germany). Sketch mode is now decided by one rule: Alibre's *Exit Sketch* button – the same in every language – is enabled exactly while a sketch is being edited (measured: disabled in Part, after leaving a sketch and while a sketch is only selected). The older guesses (the tab's English name, the Trim button) are only used for an Alibre without that button.
 - The log records the state of the 2D Sketch tab and the Exit Sketch button whenever it changes.
 
 ## 0.11.5 – 2026-12-06
-- **Fixed: the keys stayed in Sketch while the sketch was only selected** (thanks to Rainer). After leaving a sketch Alibre keeps it selected – ready to extrude – and still shows the *2D Sketch* tab. The add-on now also checks Alibre's *Exit Sketch* button, which is only active while a sketch is being edited, so the keys switch to Part and you can extrude right away. The log now says why the keys switched.
+- **Fixed: the keys stayed in Sketch while the sketch was only selected** (thanks to a user in Germany). After leaving a sketch Alibre keeps it selected – ready to extrude – and still shows the *2D Sketch* tab. The add-on now also checks Alibre's *Exit Sketch* button, which is only active while a sketch is being edited, so the keys switch to Part and you can extrude right away. The log now says why the keys switched.
 
 ## 0.11.4 – 2026-12-06
-- **Fixed: in a non-English Alibre the keys could stay in Sketch after leaving the sketch** (thanks to Rainer). The add-on recognised the *2D Sketch* tab by its English name; it now recognises it by the buttons on it, in every language.
+- **Fixed: in a non-English Alibre the keys could stay in Sketch after leaving the sketch** (thanks to a user in Germany). The add-on recognised the *2D Sketch* tab by its English name; it now recognises it by the buttons on it, in every language.
 - **Fixed: "Regenerate All" did nothing in a non-English Alibre.** It now uses Alibre's own shortcut F5, which works in every language (and still clicks the ribbon button when it finds it).
 
 ## 0.11.3 – 2026-12-06

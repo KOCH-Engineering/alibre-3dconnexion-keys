@@ -195,7 +195,7 @@ Namespace Koch3DconnexionKeys
                     If last.Command = "" AndAlso last.Id.StartsWith("alibre_") Then last.Command = last.Id.Substring(7)
                     ' the default "Regenerate All" typed R before 0.11.3, which is not Alibre's shortcut (it started a sketch
                     ' for Harold); 0.11.3 only clicked the ribbon button, found by its English caption - not in a German
-                    ' Alibre ("ALLES regenerieren", Rainer). Alibre's shortcut is F5 in every language.
+                    ' Alibre ("ALLES regenerieren", a user in Germany). Alibre's shortcut is F5 in every language.
                     If last.Id = "f_regenerate" AndAlso (last.Shortcut = "R" OrElse last.Shortcut = "") Then last.Shortcut = "F5"
                 Next
             End If

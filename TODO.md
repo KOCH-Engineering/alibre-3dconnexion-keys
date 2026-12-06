@@ -7,7 +7,7 @@
   - Collect the settings migrations in one place (f_regenerate R → F5 etc.).
   - Function names: the list uses the tooltip title ("Deactivate Sketch Mode") where the ribbon says "Exit Sketch" – show the ribbon text (Henrik 2026-12-06: "Exit er bedre"); only when two buttons have the same ribbon text ("Extrude" for Boss and Cut) use the tooltip title. Existing layouts keep their function ids, only the shown names change.
   - One entry per command in the function list: entries for the same command (same icon / ribbon button + its hidden-menu twin / readable internal name like SKETCH_FILLET → "Sketch Fillet") collapse to the ribbon button; the rest only under "Show all functions". Henrik 2026-12-06: "Fillet sketch" and "Sketch Fillet" both in the Sketch list – "det duer ikke". Also: Part's "Add Fillet" must not be offered in Sketch.
-  - A fixed test list to run before every release, covering Harold's, Rainer's, the rectangles and Undo.
+  - A fixed test list to run before every release, covering Harold's, the German user's, the rectangles and Undo.
 
 - **Check the whole window at 125 % / 150 % and with "Make text bigger"** – 0.11.2 fixed the slot numbers, device buttons and help line that bolsover saw; ask him for a new screenshot.
 
