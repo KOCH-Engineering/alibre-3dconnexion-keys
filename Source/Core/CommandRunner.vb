@@ -169,7 +169,8 @@ Namespace Koch3DconnexionKeys
 
         Private Sub RunInLastWindow(f As KeyFunction)
             Dim form As Form = Form.ActiveForm
-            If form Is Nothing OrElse TypeOf form Is Toast Then form = _lastForm
+            ' this add-on's own windows (settings, toast) are never where a command runs - the Alibre window behind them is
+            If form Is Nothing OrElse form.GetType().Assembly Is GetType(CommandRunner).Assembly Then form = _lastForm
             If form Is Nothing OrElse form.IsDisposed Then
                 _log("'" & f.Name & "': no Alibre window to run it in")
                 Return

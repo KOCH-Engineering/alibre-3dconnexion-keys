@@ -44,7 +44,28 @@ Namespace Koch3DconnexionKeys
         Private Shared ReadOnly NowGreen As Color = Color.FromArgb(&H2E, &H9E, &H4F)
         Private Shared ReadOnly AccentBg As Color = Color.FromArgb(&HE6, &HF1, &HFB)
 
+        ''' <summary>Twice a second while this window (or one of its own dialogs) is in front: the mode tab shown, so the
+        ''' SpaceMouse can show that layout before it is saved (Henrik 2026-12-12).</summary>
+        Public Event PreviewTick(context As String)
+        Private ReadOnly _previewTimer As New Timer With {.Interval = 500}
+
+        Friend ReadOnly Property ShownContext As String
+            Get
+                Return _context
+            End Get
+        End Property
+
         Public Sub New(settings As Settings, startContext As String)
+            AddHandler _previewTimer.Tick, Sub()
+                                                Dim a = Form.ActiveForm
+                                                If a IsNot Nothing AndAlso a.GetType().Assembly Is GetType(ConfigForm).Assembly AndAlso
+                                                   Not TypeOf a Is Toast Then RaiseEvent PreviewTick(_context)
+                                            End Sub
+            AddHandler FormClosed, Sub()
+                                       _previewTimer.Stop()
+                                       _previewTimer.Dispose()
+                                   End Sub
+            _previewTimer.Start()
             _settings = settings
             _context = If(Contexts.All.Contains(startContext), startContext, "Part")
             _alibreMode = If(Contexts.All.Contains(startContext), startContext, "")

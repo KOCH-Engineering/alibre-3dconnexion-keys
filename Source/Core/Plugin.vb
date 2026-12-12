@@ -169,9 +169,13 @@ Namespace Koch3DconnexionKeys
 
         ''' <summary>The function as 3DxWare should send it: its own shortcut, or its invisible key.</summary>
         Private Function Effective(f As KeyFunction) As KeyFunction
+            Return Effective(f, _hidden)
+        End Function
+
+        Private Shared Function Effective(f As KeyFunction, hidden As Dictionary(Of String, String)) As KeyFunction
             If f Is Nothing Then Return f
             Dim hk As String = Nothing
-            If Not _hidden.TryGetValue(f.Id, hk) Then Return f
+            If Not hidden.TryGetValue(f.Id, hk) Then Return f
             ' Shortcut = what 3DxWare sends (the invisible key); the runner still knows the real shortcut from the catalog
             Return New KeyFunction With {.Id = f.Id, .Name = f.Name, .Shortcut = hk, .Category = f.Category,
                                          .Icon = f.Icon, .Command = f.Command, .RealShortcut = f.Shortcut}
@@ -179,33 +183,63 @@ Namespace Koch3DconnexionKeys
 
         ''' <summary>Writes the layout for this context into the 3DxWare profile.</summary>
         Public Sub Apply(ctx As String)
+            If _previewing Then
+                _previewing = False
+                _previewSig = ""
+                _runner.SetMap(_settings, _hidden)       ' the keys run the saved functions again
+            End If
+            WriteProfile(_settings, _hidden, ctx, "")
+            _applied = ctx      ' also when it failed: don't retry every tick
+        End Sub
+
+        ' Preview: while the settings window is in front, the SpaceMouse shows the tab you look at - with your changes,
+        ' before they are saved. Alibre in front again (or Cancel) puts the saved layout back.
+        Private _previewing As Boolean
+        Private _previewSig As String = ""
+
+        Private Sub OnPreview(copy As Settings, ctx As String)
             Try
-                Dim ids = _settings.Layout(ctx)
-                Dim kbIds = _settings.Layout(ctx & Contexts.KeyboardSuffix)
+                Dim sig = ctx & vbLf & copy.ToXml().ToString(Xml.Linq.SaveOptions.DisableFormatting)
+                If sig = _previewSig Then Return
+                _previewSig = sig
+                Dim hidden = copy.HiddenKeys()
+                _runner.SetMap(copy, hidden)             ' a key pressed now runs what it shows
+                _previewing = True
+                WriteProfile(copy, hidden, ctx, " (preview, not saved)")
+                _applied = ""                            ' Alibre in front again: its mode's saved layout is written
+            Catch ex As Exception
+                _log("Preview failed: " & ex.Message)
+            End Try
+        End Sub
+
+        Private Function WriteProfile(s As Settings, hidden As Dictionary(Of String, String), ctx As String, note As String) As Boolean
+            Try
+                Dim ids = s.Layout(ctx)
+                Dim kbIds = s.Layout(ctx & Contexts.KeyboardSuffix)
                 Dim fs(Contexts.KeyCount - 1) As KeyFunction
                 Dim kb(Contexts.KeyCount - 1) As KeyFunction
                 For i = 0 To Contexts.KeyCount - 1
-                    fs(i) = Effective(_settings.Find(ids(i)))
-                    kb(i) = Effective(_settings.Find(kbIds(i)))
+                    fs(i) = Effective(s.Find(ids(i)), hidden)
+                    kb(i) = Effective(s.Find(kbIds(i)), hidden)
                 Next
                 ' all four radial menus are written (each with its own ID); MENU points at the one for this context
                 Dim radials As New Dictionary(Of String, KeyFunction())
                 For Each c In Contexts.All
-                    Dim rmIds = _settings.Layout(c & Contexts.RadialSuffix)
-                    Dim rm(_settings.RadialSizeFor(c) - 1) As KeyFunction
+                    Dim rmIds = s.Layout(c & Contexts.RadialSuffix)
+                    Dim rm(s.RadialSizeFor(c) - 1) As KeyFunction
                     For i = 0 To rm.Length - 1
-                        rm(i) = Effective(_settings.Find(rmIds(i)))
+                        rm(i) = Effective(s.Find(rmIds(i)), hidden)
                     Next
                     radials(c) = rm
                 Next
                 Dim file = DxWareProfile.Write(fs, kb, radials, ctx, AddressOf Icons.LcdPng)
-                _applied = ctx
-                _log("Applied " & ctx & " layout to " & file)
+                _log("Applied " & ctx & " layout" & note & " to " & file)
+                Return True
             Catch ex As Exception
-                _applied = ctx   ' don't retry every tick
-                _log("Applying " & ctx & " failed: " & ex.ToString())
+                _log("Applying " & ctx & note & " failed: " & ex.ToString())
+                Return False
             End Try
-        End Sub
+        End Function
 
         Public Sub ShowAbout(owner As IWin32Window)
             Using f As New AboutForm()
@@ -234,9 +268,14 @@ Namespace Koch3DconnexionKeys
             Catch
             End Try
             _config = f
+            AddHandler f.PreviewTick, Sub(c) OnPreview(copy, c)
             AddHandler f.FormClosed, Sub()
                                          _config = Nothing
-                                         If f.DialogResult = DialogResult.OK Then Saved(copy, owner)
+                                         If f.DialogResult = DialogResult.OK Then
+                                             Saved(copy, owner)
+                                         ElseIf _previewing Then
+                                             Apply(If(_current <> "", _current, "Part"))   ' Cancel: the saved layout back
+                                         End If
                                          f.Dispose()
                                      End Sub
             f.Show()

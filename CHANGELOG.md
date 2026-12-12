@@ -3,6 +3,9 @@
 
 
 
+## 0.12.5 – 2026-12-12
+- **Live preview on the SpaceMouse.** While the settings window is in front, the SpaceMouse display and the radial menu (MENU button) show the mode tab you are looking at – with your changes, before you save. Click back into Alibre, or press *Cancel*, and the saved layout for Alibre's mode comes back. *Save to devices* saves as before. 3DxWare needs about a second to show a change.
+
 ## 0.12.4 – 2026-12-12
 - **4 or 8 radial slots for each mode.** On the *Radial menu* tab, *8 slots / 4 slots* now applies to the mode you are on (Part, Assembly, Sketch or Drawing), so e.g. Sketch can have 4 big slots and Part 8. Your earlier choice is the start value for every mode. Switching to 4 only hides slots 5–8; switch back to 8 and they are still there.
 - The log now has a line for every SpaceMouse key the add-on receives, with the window in front – it makes problem reports easier to read.
