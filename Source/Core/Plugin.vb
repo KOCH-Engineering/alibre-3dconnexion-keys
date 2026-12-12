@@ -46,7 +46,9 @@ Namespace Koch3DconnexionKeys
             ' before 0.11 the settings were in ...\Koch Engineering\SpaceMouse and the log in ...\KochSpaceMouse
             Migration.Run("SpaceMouse", "KochSpaceMouse", "Koch3DconnexionKeys", Nothing, log)
             _settings = Settings.Load(installFolder)
+            Dim rotated = LogFile.KeepSmall()
             _log("Core " & Version & " loaded; " & _settings.Functions.Count & " functions")
+            If rotated <> "" Then _log(rotated)
             _runner = New CommandRunner(log)
             UpdateRunner()
             Application.AddMessageFilter(_runner)

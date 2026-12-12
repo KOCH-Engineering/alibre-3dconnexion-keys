@@ -3,6 +3,9 @@
 
 
 
+## 0.12.6 – 2026-12-12
+- **The log stays small.** When `addon.log` passes 1 MB, it becomes `addon.old.log` and a new log starts – at most about 2 MB in all. A problem report includes both files.
+
 ## 0.12.5 – 2026-12-12
 - **Live preview on the SpaceMouse.** While the settings window is in front, the SpaceMouse display and the radial menu (MENU button) show the mode tab you are looking at – with your changes, before you save. Click back into Alibre, or press *Cancel*, and the saved layout for Alibre's mode comes back. *Save to devices* saves as before. 3DxWare needs about a second to show a change.
 

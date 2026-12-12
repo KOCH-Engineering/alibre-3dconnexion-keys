@@ -4,6 +4,8 @@ The rule for everything: **the add-on does what the user would do with the mouse
 
 - **Larger Windows text scaling (125 % / 150 % / "Make text bigger")** – 0.11.2 fixed what bolsover saw; ask him for a new screenshot to confirm.
 
+- **0.12.6 built, not tested or released** (2026-12-12): log over 1 MB → addon.old.log at core start; problem report includes both. Test: copy a >1 MB addon.log in place, Reload add-on, check addon.old.log + new log line "Log was … KB"; make a problem report and check both files are in the zip.
+
 ## Done
 - 0.12.4 (2026-12-12) – 4 or 8 radial slots chosen per mode (Henrik: "for hver mode skal der være et valg om man ønsker 4 eller 8"). The old global choice is the start value for every mode.
 - 0.12.4 – "First key press after Edit Here is lost": not reproduced 2026-12-12 (twice, first press worked; the very first took 2 s while the new window's ribbon was read). Every SpaceMouse key is now logged ("Key F21, Control from 3DxWare -> …; in front: …"), so it shows at once if it comes back.

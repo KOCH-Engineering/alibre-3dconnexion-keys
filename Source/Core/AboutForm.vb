@@ -76,7 +76,7 @@ Namespace Koch3DconnexionKeys
 
         ' what goes into a problem report
         Private Shared Function ReportFiles() As String()
-            Return New String() {IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Alibre AddOns", "Koch3DconnexionKeys", "addon.log"),
+            Return New String() {LogFile.CurrentPath, LogFile.OldPath,
                                             Settings.FilePath,
                                             IO.Path.Combine(Settings.Folder, "modes2.txt"),
                                             DxWareProfile.FindProfile(),
