@@ -163,7 +163,7 @@ Namespace Koch3DconnexionKeys
                 sx += b.Width - 1
                 b.FlatAppearance.BorderColor = Color.Silver
                 AddHandler b.Click, AddressOf OnRadialSize
-                devTip.SetToolTip(b, If(n = 8, "8 slots: more functions", "4 slots: bigger targets, easier to choose by tilting the cap"))
+                devTip.SetToolTip(b, If(n = 8, "8 slots in this mode: more functions", "4 slots in this mode: bigger targets, easier to choose by tilting the cap"))
                 _sizes.Add(b)
                 Controls.Add(b)
             Next
@@ -497,14 +497,14 @@ Namespace Koch3DconnexionKeys
         ''' <summary>12 keys, or 8 slots for the radial menu.</summary>
         Friend ReadOnly Property SlotCount As Integer
             Get
-                Return If(RadialMode, _settings.RadialSize, Contexts.KeyCount)
+                Return If(RadialMode, _settings.RadialSizeFor(_context), Contexts.KeyCount)
             End Get
         End Property
 
         Private Sub OnRadialSize(sender As Object, e As EventArgs)
             Dim n = CInt(CType(sender, Control).Tag)
-            If n = _settings.RadialSize Then Return
-            _settings.RadialSize = n
+            If n = _settings.RadialSizeFor(_context) Then Return
+            _settings.SetRadialSize(_context, n)
             If _selected >= n Then _selected = 0
             StyleSelectors()
             LoadContext()
@@ -525,7 +525,7 @@ Namespace Koch3DconnexionKeys
                 t.Selected = (CStr(t.Tag) = _context)
             Next
             For Each b In _sizes
-                Dim sel = (CInt(b.Tag) = _settings.RadialSize)
+                Dim sel = (CInt(b.Tag) = _settings.RadialSizeFor(_context))
                 b.Visible = RadialMode
                 b.BackColor = If(sel, AccentBg, Color.White)
                 b.ForeColor = If(sel, Accent, Color.FromArgb(&H55, &H55, &H55))
@@ -713,6 +713,7 @@ Namespace Koch3DconnexionKeys
             Dim c = CStr(CType(sender, Control).Tag)
             If c = _context Then Return
             _context = c
+            If _selected >= SlotCount Then _selected = 0   ' the radial menu can have 4 slots in this mode and 8 in the other
             StyleSelectors()
             LoadContext()
         End Sub

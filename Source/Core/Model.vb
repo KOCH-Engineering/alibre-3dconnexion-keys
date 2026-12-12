@@ -62,7 +62,19 @@ Namespace Koch3DconnexionKeys
         Public Property Layouts As New Dictionary(Of String, String())
         Public Property AutoSwitch As Boolean = True
         ' Radial menu with 8 slots (default) or 4 bigger ones (easier to hit by tilting the cap)
-        Public Property RadialSize As Integer = 8
+        Public Property RadialSize As Integer = 8   ' before 0.12.4 one choice for all modes; now the default for a mode without its own
+        ' 4 or 8 slots for each mode (Part, Assembly, Sketch, Drawing) - Henrik 2026-12-12
+        Public ReadOnly Property RadialSizes As New Dictionary(Of String, Integer)(StringComparer.OrdinalIgnoreCase)
+
+        Public Function RadialSizeFor(context As String) As Integer
+            Dim n As Integer
+            If RadialSizes.TryGetValue(context, n) AndAlso (n = 4 OrElse n = 8) Then Return n
+            Return RadialSize
+        End Function
+
+        Public Sub SetRadialSize(context As String, n As Integer)
+            RadialSizes(context) = If(n = 4, 4, 8)
+        End Sub
 
         Public Shared ReadOnly Property Folder As String
             Get
@@ -151,6 +163,9 @@ Namespace Koch3DconnexionKeys
                 New XAttribute("version", "1"),
                 New XElement("AutoSwitch", AutoSwitch),
                 New XElement("RadialSize", RadialSize))
+            For Each c In Contexts.All
+                root.Add(New XElement("RadialSize", New XAttribute("context", c), RadialSizeFor(c)))
+            Next
             Dim fx As New XElement("Functions")
             For Each f In Functions
                 fx.Add(New XElement("Function",
@@ -205,8 +220,11 @@ Namespace Koch3DconnexionKeys
             Dim root = doc.Root
             Dim a = root.Element("AutoSwitch")
             If a IsNot Nothing Then s.AutoSwitch = (a.Value.Trim().ToLowerInvariant() = "true")
-            Dim rs = root.Element("RadialSize")
-            If rs IsNot Nothing AndAlso rs.Value.Trim() = "4" Then s.RadialSize = 4
+            For Each rs In root.Elements("RadialSize")
+                Dim n = If(rs.Value.Trim() = "4", 4, 8)
+                Dim ctx = If(rs.Attribute("context") Is Nothing, "", rs.Attribute("context").Value)
+                If ctx = "" Then s.RadialSize = n Else s.RadialSizes(ctx) = n
+            Next
             Dim fx = root.Element("Functions")
             If fx IsNot Nothing Then
                 For Each e In fx.Elements("Function")

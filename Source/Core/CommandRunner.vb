@@ -99,7 +99,8 @@ Namespace Koch3DconnexionKeys
             Try
                 If nCode >= 0 Then
                     Dim k = Marshal.PtrToStructure(Of KBDLLHOOKSTRUCT)(lParam)
-                    If k.vkCode >= Keys.F13 AndAlso k.vkCode <= Keys.F24 AndAlso ForUs() Then
+                    If k.vkCode >= Keys.F13 AndAlso k.vkCode <= Keys.F24 Then
+                        Dim weGetIt = ForUs()
                         Dim msg = wParam.ToInt32()
                         Dim isDown = (msg = WM_KEYDOWN OrElse msg = WM_SYSKEYDOWN)
                         Dim mods As Keys = Keys.None
@@ -107,7 +108,13 @@ Namespace Koch3DconnexionKeys
                         If GetAsyncKeyState(&H10) < 0 Then mods = mods Or Keys.Shift
                         If GetAsyncKeyState(&H12) < 0 Then mods = mods Or Keys.Alt
                         Dim f As KeyFunction = Nothing
-                        If _map.TryGetValue(CType(k.vkCode, Keys) Or mods, f) OrElse _down.Contains(k.vkCode) Then
+                        Dim mapped = _map.TryGetValue(CType(k.vkCode, Keys) Or mods, f)
+                        If isDown AndAlso Not _down.Contains(k.vkCode) Then
+                            Dim line = "Key " & (CType(k.vkCode, Keys) Or mods).ToString() & " from 3DxWare -> " &
+                                       If(f IsNot Nothing, "'" & f.Name & "'", "no function") & If(weGetIt, "", " (not for us)") & "; in front: " & FrontDescription()
+                            _invoker.BeginInvoke(New MethodInvoker(Sub() _log(line)))
+                        End If
+                        If weGetIt AndAlso (mapped OrElse _down.Contains(k.vkCode)) Then
                             If isDown Then
                                 If Not _down.Contains(k.vkCode) AndAlso f IsNot Nothing Then
                                     _down.Add(k.vkCode)
@@ -137,6 +144,26 @@ Namespace Koch3DconnexionKeys
                 End Using
             Catch
                 Return False
+            End Try
+        End Function
+
+        <DllImport("user32.dll", CharSet:=CharSet.Unicode)>
+        Private Shared Function GetWindowText(h As IntPtr, sb As Text.StringBuilder, n As Integer) As Integer
+        End Function
+
+        ' the window in front and its program, for the log
+        Private Shared Function FrontDescription() As String
+            Try
+                Dim h = GetForegroundWindow()
+                Dim pid As Integer
+                GetWindowThreadProcessId(h, pid)
+                Dim t As New Text.StringBuilder(256)
+                GetWindowText(h, t, 256)
+                Using p = Diagnostics.Process.GetProcessById(pid)
+                    Return p.ProcessName & " '" & t.ToString() & "'"
+                End Using
+            Catch ex As Exception
+                Return "? (" & ex.Message & ")"
             End Try
         End Function
 

@@ -192,7 +192,7 @@ Namespace Koch3DconnexionKeys
                 Dim radials As New Dictionary(Of String, KeyFunction())
                 For Each c In Contexts.All
                     Dim rmIds = _settings.Layout(c & Contexts.RadialSuffix)
-                    Dim rm(_settings.RadialSize - 1) As KeyFunction
+                    Dim rm(_settings.RadialSizeFor(c) - 1) As KeyFunction
                     For i = 0 To rm.Length - 1
                         rm(i) = Effective(_settings.Find(rmIds(i)))
                     Next

@@ -3,6 +3,10 @@
 
 
 
+## 0.12.4 – 2026-12-12
+- **4 or 8 radial slots for each mode.** On the *Radial menu* tab, *8 slots / 4 slots* now applies to the mode you are on (Part, Assembly, Sketch or Drawing), so e.g. Sketch can have 4 big slots and Part 8. Your earlier choice is the start value for every mode. Switching to 4 only hides slots 5–8; switch back to 8 and they are still there.
+- The log now has a line for every SpaceMouse key the add-on receives, with the window in front – it makes problem reports easier to read.
+
 ## 0.12.3 – 2026-12-06
 - **Fixed: "Show Reference Geometry" (Alt+0) from a key** (thanks to a user in Germany). The command is only in Alibre's right-click menu of a part in an assembly. The add-on clicked that hidden menu item, which only works after you have right-clicked once. It now presses Alt+0 instead, as you would on the keyboard. "Show Reference Geometry" is now in the list (Assembly).
 - **Shortcuts are pressed like a person presses them.** Ctrl, Alt and Shift are held down while the key is pressed and released a moment later. Before, everything was sent at once – Alibre's Design Explorer accepted that, but the 3D view missed Alt and beeped.
