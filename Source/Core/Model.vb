@@ -29,7 +29,45 @@ Namespace Koch3DconnexionKeys
     End Class
 
     Public Module Contexts
-        Public ReadOnly All As String() = {"Part", "Assembly", "Sketch", "Drawing"}
+        ' Sheet Metal and Weldment are Alibre document types of their own (0.13, HaroldL / Henrik 2026-12-14), each with
+        ' its own sketch layout. Ids without spaces; Title/ModeTab give the names shown.
+        Public ReadOnly All As String() = {"Part", "Assembly", "Sketch", "Drawing", "SheetMetal", "SheetMetalSketch", "Weldment", "WeldmentSketch"}
+        ''' <summary>Top-level tabs of the settings window; the first is the window as it was before 0.13.</summary>
+        Public ReadOnly Groups As String() = {"Part & Assembly", "Sheet Metal", "Weldment"}
+
+        Public Function GroupOf(ctx As String) As String
+            If ctx.StartsWith("SheetMetal") Then Return "Sheet Metal"
+            If ctx.StartsWith("Weldment") Then Return "Weldment"
+            Return "Part & Assembly"
+        End Function
+
+        Public Function InGroup(group As String) As String()
+            Return All.Where(Function(c) GroupOf(c) = group).ToArray()
+        End Function
+
+        ''' <summary>Name on a mode tab: "Sheet Metal", "Sketch" ...</summary>
+        Public Function ModeTab(ctx As String) As String
+            If ctx.EndsWith("Sketch") Then Return "Sketch"
+            If ctx = "SheetMetal" Then Return "Sheet Metal"
+            Return ctx
+        End Function
+
+        ''' <summary>Full name for texts: "Sheet Metal Sketch" ...</summary>
+        Public Function Title(ctx As String) As String
+            Select Case ctx
+                Case "SheetMetal" : Return "Sheet Metal"
+                Case "SheetMetalSketch" : Return "Sheet Metal Sketch"
+                Case "WeldmentSketch" : Return "Weldment Sketch"
+                Case Else : Return ctx
+            End Select
+        End Function
+
+        ''' <summary>The classic mode a function's category is compared with: a sheet metal sketch is a sketch.</summary>
+        Public Function Base(ctx As String) As String
+            If ctx.EndsWith("Sketch") Then Return "Sketch"
+            If ctx = "SheetMetal" OrElse ctx = "Weldment" Then Return "Part"
+            Return ctx
+        End Function
         Public Const KeyCount As Integer = 12
         Public Const KeyboardSuffix As String = "|Keyboard"
         ''' <summary>Radial menu on the MENU button of any SpaceMouse (Compact, Wireless, Pro, Enterprise).</summary>
@@ -236,9 +274,11 @@ Namespace Koch3DconnexionKeys
                 MigrateFunctions(s.Functions)
             End If
             Dim lx = root.Element("Layouts")
+            Dim present As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
             If lx IsNot Nothing Then
                 For Each e In lx.Elements("Layout")
                     Dim ctx = Attr(e, "context")
+                    present.Add(ctx)
                     If Not Contexts.AllLayoutKeys().Contains(ctx) Then Continue For
                     Dim l = s.Layout(ctx)
                     For Each k In e.Elements("Key")
@@ -249,6 +289,14 @@ Namespace Koch3DconnexionKeys
                     Next
                 Next
             End If
+            ' 0.13: the sheet metal and weldment sketches start as a copy of the sketch layout (keys, keyboard, radial menu)
+            For Each target In {"SheetMetalSketch", "WeldmentSketch"}
+                If present.Contains(target) Then Continue For
+                For Each suffix In {"", Contexts.KeyboardSuffix, Contexts.RadialSuffix}
+                    s.Layouts(target & suffix) = CType(s.Layout("Sketch" & suffix).Clone(), String())
+                Next
+                If Not s.RadialSizes.ContainsKey(target) Then s.RadialSizes(target) = s.RadialSizeFor("Sketch")
+            Next
             For Each c In Contexts.AllLayoutKeys()
                 s.Layout(c)
             Next

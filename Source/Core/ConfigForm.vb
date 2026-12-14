@@ -24,6 +24,7 @@ Namespace Koch3DconnexionKeys
         Private ReadOnly _previewTip As New ToolTip()
 
         Private ReadOnly _tabs As New List(Of ContextTab)
+        Private ReadOnly _groupTabs As New List(Of ContextTab)
         Private ReadOnly _devices As New List(Of Button)
         Private ReadOnly _sizes As New List(Of Button)
         Private ReadOnly _lcd As LcdPreview
@@ -79,7 +80,7 @@ Namespace Koch3DconnexionKeys
             StartPosition = FormStartPosition.CenterScreen
             ShowInTaskbar = True
             AutoScaleMode = AutoScaleMode.Dpi
-            ClientSize = New Size(760, 676)
+            ClientSize = New Size(760, 714)
             BackColor = Color.White
 
             ' header
@@ -132,17 +133,28 @@ Namespace Koch3DconnexionKeys
             Next
             Controls.Add(title)
 
+            ' 0.13: top-level tabs for Alibre's document kinds (Part & Assembly = the window as before, Sheet Metal, Weldment)
+            Dim gx = 20
+            For Each grp In Contexts.Groups
+                Dim gt As New ContextTab With {.Text = grp, .Size = New Size(If(grp = "Part & Assembly", 190, 160), 34),
+                                               .Location = New Point(gx, 45), .Tag = grp, .Icon = If(grp = "Part & Assembly", "Part", Contexts.All.First(Function(c) Contexts.GroupOf(c) = grp))}
+                AddHandler gt.Click, AddressOf OnGroup
+                _groupTabs.Add(gt)
+                Controls.Add(gt)
+                gx += gt.Width + 2
+            Next
+            Controls.Add(New Label With {.BackColor = Color.Gainsboro, .Location = New Point(20, 79), .Size = New Size(720, 1)})
             ' context: tabs with a blue bar under the chosen one (what Alibre window the layout is for)
-            Dim x = 20
             For Each c In Contexts.All
-                Dim tab As New ContextTab With {.Text = c, .Size = New Size(128, 36), .Location = New Point(x, 45), .Tag = c,
+                Dim tab As New ContextTab With {.Text = Contexts.ModeTab(c), .Icon = If(c.EndsWith("Sketch"), "Sketch", c),
+                                                .Size = New Size(128, 34), .Location = New Point(20, 83), .Tag = c,
                                                 .IsAlibreMode = (c = _alibreMode)}
                 AddHandler tab.Click, AddressOf OnTab
                 _tabs.Add(tab)
                 Controls.Add(tab)
-                x += 130
             Next
-            Controls.Add(New Label With {.BackColor = Color.Gainsboro, .Location = New Point(20, 81), .Size = New Size(720, 1)})
+            Controls.Add(New Label With {.BackColor = Color.Gainsboro, .Location = New Point(20, 117), .Size = New Size(720, 1)})
+            ShowGroup()
             SetAlibreMode(_alibreMode)
 
             ' device: small segmented buttons (what the layout is written to)
@@ -152,7 +164,7 @@ Namespace Koch3DconnexionKeys
             If unknown Then hasMouse = True : hasKeyboard = True
             _device = If(unknown, 2, If(hasMouse, 0, 1))
             Dim devTip As New ToolTip()
-            Controls.Add(New Label With {.Text = "Device", .ForeColor = Color.DimGray, .AutoSize = True, .Location = New Point(20, 97)})
+            Controls.Add(New Label With {.Text = "Device", .ForeColor = Color.DimGray, .AutoSize = True, .Location = New Point(20, 135)})
             Dim dx = 74
             For d = 0 To 2
                 If (d = 0 AndAlso Not hasMouse) OrElse (d = 1 AndAlso Not hasKeyboard) Then Continue For
@@ -162,7 +174,7 @@ Namespace Koch3DconnexionKeys
                 Dim devSize = TextRenderer.MeasureText(devText, devFont)
                 Dim b As New Button With {.Text = devText,
                                           .FlatStyle = FlatStyle.Flat, .Size = New Size(Math.Max(150, devSize.Width + 24), Math.Max(24, devSize.Height + 8)),
-                                          .Location = New Point(dx, 93),
+                                          .Location = New Point(dx, 131),
                                           .Tag = d, .Font = devFont, .Cursor = Cursors.Hand, .TabStop = False}
                 b.FlatAppearance.BorderColor = Color.Silver
                 AddHandler b.Click, AddressOf OnDevice
@@ -179,7 +191,7 @@ Namespace Koch3DconnexionKeys
                 Dim szSize = TextRenderer.MeasureText(n & " slots", szFont)
                 Dim b As New Button With {.Text = n & " slots", .FlatStyle = FlatStyle.Flat,
                                           .Size = New Size(Math.Max(64, szSize.Width + 16), Math.Max(24, szSize.Height + 8)),
-                                          .Location = New Point(sx, 93), .Tag = n, .Font = szFont,
+                                          .Location = New Point(sx, 131), .Tag = n, .Font = szFont,
                                           .Cursor = Cursors.Hand, .TabStop = False, .Visible = False}
                 sx += b.Width - 1
                 b.FlatAppearance.BorderColor = Color.Silver
@@ -191,21 +203,21 @@ Namespace Koch3DconnexionKeys
             StyleSelectors()
 
             ' key preview
-            _previewLabel = New Label With {.ForeColor = Color.DimGray, .Location = New Point(20, 126), .AutoSize = True,
+            _previewLabel = New Label With {.ForeColor = Color.DimGray, .Location = New Point(20, 164), .AutoSize = True,
                                             .MaximumSize = New Size(720, 0), .AutoEllipsis = True}
             Controls.Add(_previewLabel)
-            _lcd = New LcdPreview(Me) With {.Location = New Point(20, 146), .Size = New Size(720, 150)}
+            _lcd = New LcdPreview(Me) With {.Location = New Point(20, 184), .Size = New Size(720, 150)}
             Controls.Add(_lcd)
 
             ' 12 rows in two columns: keys 1-6 left, 7-12 right
             _rowsLabel = New Label With {.Text = "Function per key", .ForeColor = Color.DimGray,
-                                         .Location = New Point(20, 308), .AutoSize = True}
+                                         .Location = New Point(20, 346), .AutoSize = True}
             Controls.Add(_rowsLabel)
             _modeHint = New Label With {.ForeColor = Color.FromArgb(&HB4, &H5F, &H6), .AutoSize = True, .Visible = False}
             Controls.Add(_modeHint)
             ' the lists show only functions for this mode (and general ones); tick to see the other modes' too
             _showAll = New CheckBox With {.Text = "Show all functions", .ForeColor = Color.DimGray, .AutoSize = True,
-                                          .Location = New Point(540, 306), .TabStop = False}
+                                          .Location = New Point(540, 344), .TabStop = False}
             AddHandler _showAll.CheckedChanged, Sub(s, e) LoadContext()
             Dim allTip As New ToolTip()
             allTip.SetToolTip(_showAll, "Off: only functions that work in this mode, plus your own and general ones." & vbCrLf &
@@ -242,21 +254,21 @@ Namespace Koch3DconnexionKeys
             Next
 
             _auto = New CheckBox With {.Text = "Switch layout automatically with the active Alibre window",
-                                       .Location = New Point(22, 562), .AutoSize = True, .Checked = _settings.AutoSwitch}
+                                       .Location = New Point(22, 600), .AutoSize = True, .Checked = _settings.AutoSwitch}
             Controls.Add(_auto)
 
             Dim profile As New Label With {.Text = "3DxWare profile: " & DxWareProfile.FindProfile(), .ForeColor = Color.Gray,
-                                           .Location = New Point(22, 588), .Size = New Size(720, 18), .AutoEllipsis = True}
+                                           .Location = New Point(22, 626), .Size = New Size(720, 18), .AutoEllipsis = True}
             Controls.Add(profile)
 
             ' bottom buttons
-            Dim sep As New Label With {.BorderStyle = BorderStyle.Fixed3D, .Location = New Point(20, 614), .Size = New Size(720, 2)}
+            Dim sep As New Label With {.BorderStyle = BorderStyle.Fixed3D, .Location = New Point(20, 652), .Size = New Size(720, 2)}
             Controls.Add(sep)
-            Dim edit = MakeButton("Edit functions…", 20, 628, 120)
-            Dim imp = MakeButton("Import layout…", 146, 628, 112)
-            Dim exp = MakeButton("Export layout…", 264, 628, 112)
-            Dim cancel = MakeButton("Cancel", 500, 628, 90)
-            Dim save = MakeButton("Save to devices", 596, 628, 144)
+            Dim edit = MakeButton("Edit functions…", 20, 666, 120)
+            Dim imp = MakeButton("Import layout…", 146, 666, 112)
+            Dim exp = MakeButton("Export layout…", 264, 666, 112)
+            Dim cancel = MakeButton("Cancel", 500, 666, 90)
+            Dim save = MakeButton("Save to devices", 596, 666, 144)
             save.BackColor = Color.FromArgb(&H19, &H19, &H19)
             save.ForeColor = Color.White
             save.FlatStyle = FlatStyle.Flat
@@ -423,7 +435,7 @@ Namespace Koch3DconnexionKeys
             End Using
             Dim noKey = String.IsNullOrWhiteSpace(f.Shortcut)
             Dim right = If(noKey, If(Runnable(f), "run by add-on", "(not found)"), f.Shortcut)
-            If OtherContext(f) Then right = "(" & If(Contexts.All.Contains(f.Category) AndAlso f.Category <> _context, f.Category, "not in " & _context) & ")  ·  " & right
+            If OtherContext(f) Then right = "(" & If(Contexts.All.Contains(f.Category) AndAlso f.Category <> Contexts.Base(_context), f.Category, "not in " & Contexts.Title(_context)) & ")  ·  " & right
             ' the ribbon tab it sits on: two commands can have the same name on the ribbon ("Fillet" on Model and on 2D Sketch)
             Dim tabName = PlaceOf(f)(0)
             If inList AndAlso tabName <> "" Then right = tabName & "  ·  " & right
@@ -440,7 +452,7 @@ Namespace Koch3DconnexionKeys
         Friend Function OtherContext(f As KeyFunction) As Boolean
             Dim w = ModeMemory.Works(_context, f)
             If w.HasValue Then Return Not w.Value
-            Return f.Category <> "General" AndAlso f.Category <> "" AndAlso f.Category <> _context
+            Return f.Category <> "General" AndAlso f.Category <> "" AndAlso f.Category <> Contexts.Base(_context)
         End Function
 
         ''' <summary>One of Alibre's commands that is only in its hidden menus (not on a ribbon tab) - usually a duplicate.</summary>
@@ -565,22 +577,22 @@ Namespace Koch3DconnexionKeys
             Dim perCol = SlotCount \ 2
             Dim extra = If(RadialMode, 76, 0)
             _lcd.Height = 150 + extra
-            _rowsLabel.Top = 308 + extra
-            _showAll.Top = 306 + extra
+            _rowsLabel.Top = 346 + extra
+            _showAll.Top = 344 + extra
             ' until the add-on has seen Alibre in this mode, the list is a guess - say so
             Dim unknown = Not ModeMemory.Knows(_context)
             _modeHint.Visible = unknown
             If unknown Then
-                _modeHint.Text = "⚠ " & _context & " mode not seen yet - list is a guess"
+                _modeHint.Text = "⚠ " & Contexts.Title(_context) & " mode not seen yet - list is a guess"
                 _modeHint.Location = New Point(_rowsLabel.Right + 14, _rowsLabel.Top)
                 _hintTip.SetToolTip(_modeHint, "The add-on learns which functions work in each mode by watching Alibre's ribbon." & vbCrLf &
-                                               "Use Alibre in " & _context & " mode for a few seconds and open this window again:" & vbCrLf &
+                                               "Use Alibre in " & Contexts.Title(_context) & " mode for a few seconds and open this window again:" & vbCrLf &
                                                "then the list shows exactly what can be run there.")
             End If
             _rowsLabel.Text = If(RadialMode, "Function per slot (1 = top, then clockwise)", "Function per key")
             For i = 0 To Contexts.KeyCount - 1
                 Dim col = i \ perCol
-                _rows(i).Location = New Point(20 + col * 364, 328 + extra + (i Mod perCol) * 38)
+                _rows(i).Location = New Point(20 + col * 364, 366 + extra + (i Mod perCol) * 38)
                 _rows(i).Visible = i < SlotCount
                 _rows(i).Controls(0).Text = If(RadialMode, "Slot", "Key")
                 PlaceRowLabels(_rows(i))
@@ -688,7 +700,7 @@ Namespace Koch3DconnexionKeys
                     tabGroups(tabName, fits)
                 Next
                 addGroup("Other Alibre commands (menus)", fits)
-                addGroup("Not available in " & _context & " mode", all)
+                addGroup("Not available in " & Contexts.Title(_context) & " mode", all)
             End If
             Return result
         End Function
@@ -700,9 +712,14 @@ Namespace Koch3DconnexionKeys
             ' the green dot on the tab says it (a text under the company name looked like part of the byline)
             For Each t In _tabs
                 t.IsAlibreMode = (CStr(t.Tag) = mode)
-                _hintTip.SetToolTip(t, If(t.IsAlibreMode, "Alibre is in " & mode & " mode – the keys use this layout now",
-                                          "Layout for " & CStr(t.Tag) & " mode"))
+                _hintTip.SetToolTip(t, If(t.IsAlibreMode, "Alibre is in " & Contexts.Title(mode) & " mode – the keys use this layout now",
+                                          "Layout for " & Contexts.Title(CStr(t.Tag)) & " mode"))
                 t.Invalidate()
+            Next
+            For Each g In _groupTabs
+                g.IsAlibreMode = mode <> "" AndAlso Contexts.GroupOf(mode) = CStr(g.Tag)
+                _hintTip.SetToolTip(g, If(g.IsAlibreMode, "Alibre is in a " & CStr(g.Tag) & " window now", "Layouts for " & CStr(g.Tag) & " windows"))
+                g.Invalidate()
             Next
         End Sub
 
@@ -730,10 +747,38 @@ Namespace Koch3DconnexionKeys
 
         ' ---------------------------------------------------------------- events
 
+        ' a top-level tab: its first mode, or the mode Alibre is in when that is in this group
+        Private Sub OnGroup(sender As Object, e As EventArgs)
+            Dim grp = CStr(CType(sender, Control).Tag)
+            If grp = Contexts.GroupOf(_context) Then Return
+            Dim target = If(_alibreMode <> "" AndAlso Contexts.GroupOf(_alibreMode) = grp, _alibreMode, Contexts.InGroup(grp)(0))
+            OnTab(_tabs.First(Function(t) CStr(t.Tag) = target), EventArgs.Empty)
+        End Sub
+
+        ' only the mode tabs of the chosen top-level tab, side by side
+        Private Sub ShowGroup()
+            Dim grp = Contexts.GroupOf(_context)
+            Dim x = 20
+            For Each t In _tabs
+                Dim mine = Contexts.GroupOf(CStr(t.Tag)) = grp
+                t.Visible = mine
+                If mine Then
+                    t.Left = x
+                    x += t.Width + 2
+                End If
+            Next
+            For Each g In _groupTabs
+                g.Selected = (CStr(g.Tag) = grp)
+                g.IsAlibreMode = _alibreMode <> "" AndAlso Contexts.GroupOf(_alibreMode) = CStr(g.Tag)
+                g.Invalidate()
+            Next
+        End Sub
+
         Private Sub OnTab(sender As Object, e As EventArgs)
             Dim c = CStr(CType(sender, Control).Tag)
             If c = _context Then Return
             _context = c
+            ShowGroup()
             If _selected >= SlotCount Then _selected = 0   ' the radial menu can have 4 slots in this mode and 8 in the other
             StyleSelectors()
             LoadContext()
@@ -864,6 +909,8 @@ Namespace Koch3DconnexionKeys
 
             ''' <summary>The mode Alibre is in right now: a small green dot after the name.</summary>
             Public Property IsAlibreMode As Boolean
+            ''' <summary>Which line icon: Part, Assembly, Sketch, Drawing, SheetMetal, Weldment.</summary>
+            Public Property Icon As String = ""
 
             Public Property Selected As Boolean
                 Get
@@ -893,14 +940,14 @@ Namespace Koch3DconnexionKeys
                 End Using
                 Dim col = If(_selected, Accent, Color.FromArgb(&H6B, &H6B, &H6B))
                 Using fnt As New Font("Segoe UI", 10.0F, If(_selected, FontStyle.Bold, FontStyle.Regular))
-                    Dim tw = TextRenderer.MeasureText(Text, fnt).Width
+                    Dim tw = TextRenderer.MeasureText(Text, fnt, Size.Empty, TextFormatFlags.NoPrefix).Width   ' "Part & Assembly": no mnemonic
                     Const isz = 16
                     Dim total = isz + 6 + tw
                     Dim x0 = (Width - total) \ 2
                     Dim iy = (Height - 3 - isz) \ 2
-                    DrawIcon(g, Text, New RectangleF(x0, iy, isz, isz), col)
+                    DrawIcon(g, If(Icon <> "", Icon, Text), New RectangleF(x0, iy, isz, isz), col)
                     TextRenderer.DrawText(g, Text, fnt, New Rectangle(x0 + isz + 6, 0, tw + 4, Height - 3), col,
-                                          TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.NoPadding)
+                                          TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
                     If IsAlibreMode Then
                         ' a clear green dot after the name: Alibre is in this mode now
                         Const d = 10
@@ -939,6 +986,17 @@ Namespace Koch3DconnexionKeys
                             Dim tip = New PointF(r.X + 3, r.Bottom - 4)
                             g.DrawPolygon(pen, {tip, New PointF(r.X + 5, r.Bottom - 8), New PointF(r.Right - 3, r.Y + 1),
                                                 New PointF(r.Right - 1, r.Y + 3), New PointF(r.X + 7, r.Bottom - 6)})
+                        Case "SheetMetal"
+                            ' a bent sheet: flat, a bend, a flange going up
+                            g.DrawLines(pen, {New PointF(r.X + 1, r.Bottom - 2), New PointF(r.Right - 6, r.Bottom - 2),
+                                              New PointF(r.Right - 2, r.Bottom - 6), New PointF(r.Right - 2, r.Y + 2)})
+                            g.DrawLines(pen, {New PointF(r.X + 1, r.Bottom - 6), New PointF(r.Right - 7, r.Bottom - 6),
+                                              New PointF(r.Right - 6, r.Bottom - 7), New PointF(r.Right - 6, r.Y + 2)})
+                        Case "Weldment"
+                            ' an I-beam end
+                            g.DrawLine(pen, r.X + 2, r.Y + 2, r.Right - 2, r.Y + 2)
+                            g.DrawLine(pen, r.X + 2, r.Bottom - 2, r.Right - 2, r.Bottom - 2)
+                            g.DrawLine(pen, r.X + r.Width / 2, r.Y + 2, r.X + r.Width / 2, r.Bottom - 2)
                         Case "Drawing"
                             g.DrawPolygon(pen, {New PointF(r.X + 2, r.Y + 1), New PointF(r.Right - 5, r.Y + 1), New PointF(r.Right - 2, r.Y + 4),
                                                 New PointF(r.Right - 2, r.Bottom - 1), New PointF(r.X + 2, r.Bottom - 1)})

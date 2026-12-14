@@ -122,6 +122,19 @@ Namespace Koch3DconnexionKeys
                     _log("Sketch tools " & If(sk.Value, "enabled -> Sketch", "disabled -> Part") & If(AlibreCommands.SketchReason <> "", " (" & AlibreCommands.SketchReason & ")", ""))
                 End If
             End If
+            ' sheet metal and weldment windows: own layouts (the API sees a part)
+            If (ctx = "Part" OrElse ctx = "Sketch") AndAlso Form.ActiveForm IsNot Nothing Then
+                Dim kind = ""
+                Try
+                    kind = AlibreCommands.PartKind(Form.ActiveForm)
+                Catch
+                End Try
+                If kind <> "" Then ctx = kind & If(ctx = "Sketch", "Sketch", "")
+                If kind <> _kindLogged Then
+                    _kindLogged = kind
+                    _log("Window kind: " & If(kind = "", "part", Contexts.Title(kind)) & If(AlibreCommands.PartKindReason <> "", " (" & AlibreCommands.PartKindReason & ")", ""))
+                End If
+            End If
             If ctx <> "" AndAlso ctx <> _current AndAlso _config IsNot Nothing AndAlso Not _config.IsDisposed Then _config.SetAlibreMode(ctx)
             If ctx <> "" Then _current = ctx
             LearnMode(ctx)
@@ -131,6 +144,7 @@ Namespace Koch3DconnexionKeys
         End Sub
 
         ' note which commands Alibre lets you click in each mode, once the mode has been steady for 2 s
+        Private _kindLogged As String = ""
         Private _current As String = ""      ' the mode Alibre is in, sketch included (the API alone says Part)
         Private _learnCtx As String = ""
         Private _learnTicks As Integer

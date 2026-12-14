@@ -262,7 +262,7 @@ Namespace Koch3DconnexionKeys
             If root.Attribute(XNamespace.Xmlns + "xsi") Is Nothing Then root.Add(New XAttribute(XNamespace.Xmlns + "xsi", xsi.NamespaceName))
             For Each kv In filled
                 Dim radial = kv.Value
-                Dim menuName = "Alibre " & kv.Key
+                Dim menuName = "Alibre " & Contexts.Title(kv.Key)
                 Dim menu As New XElement("Menu", New XAttribute("Type", "Radial"),
                     New XElement("ID", MenuIdFor(kv.Key)),
                     New XElement("Name", menuName),

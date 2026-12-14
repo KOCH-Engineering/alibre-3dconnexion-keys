@@ -92,6 +92,41 @@ Namespace Koch3DconnexionKeys
             Return New EnabledProbe With {.Enabled = mine.Any(Function(it) NotFalse(Prop(it, "Enabled")))}
         End Function
 
+        ' Sheet metal and weldment windows are part sessions to the API. Measured 2026-12-14: their ribbon has a tab of
+        ' its own ("Sheet Metal" / "Weldments", Model hidden or absent). Tab names are translated (German Alibre), so
+        ' the test is by Alibre's command names on a shown tab of this window - like Exit Sketch.
+        Private ReadOnly SheetMetalTags As String() = {"CMD_SHEET_METAL_PARAMETERS", "CMD_INSERT_FLANGE", "CMD_UNBEND", "CMD_REBEND", "CMD_INSERT_CONTOUR_FLANGE"}
+        Private ReadOnly WeldmentTags As String() = {"CMD_WELDMENT_STRUCTURE", "CMD_WELDMENT_TRIM_EXTEND", "CMD_WELDMENT_CUTLIST_PROPERTIES"}
+        Private _kindItems As List(Of Object)
+        Private _kindCount As Integer = -1
+        Public Property PartKindReason As String = ""
+
+        ''' <summary>"SheetMetal", "Weldment" or "" (an ordinary part) for a part window. Call after SketchToolsEnabled
+        ''' (which reads this window's ribbons).</summary>
+        Public Function PartKind(form As Form) As String
+            If _places.Count <> _kindCount OrElse _kindItems Is Nothing Then
+                _kindCount = _places.Count
+                _kindItems = _places.Keys.Where(Function(it)
+                                                    Dim t = TryCast(Prop(it, "Tag"), String)
+                                                    Return t IsNot Nothing AndAlso (SheetMetalTags.Contains(t) OrElse WeldmentTags.Contains(t))
+                                                End Function).ToList()
+            End If
+            Dim pages = PagesOf(form)
+            For Each it In _kindItems
+                For Each pl In _places(it)
+                    Dim page = pl(0)
+                    If Not pages.Contains(page) OrElse Not NotFalse(Prop(page, "Visible")) Then Continue For
+                    Dim cat = Prop(page, "Category")
+                    If cat IsNot Nothing AndAlso Not NotFalse(Prop(cat, "Visible")) Then Continue For
+                    Dim t = CStr(Prop(it, "Tag"))
+                    PartKindReason = t & " on the '" & CStr(If(Prop(page, "Text"), "")) & "' tab"
+                    Return If(SheetMetalTags.Contains(t), "SheetMetal", "Weldment")
+                Next
+            Next
+            PartKindReason = ""
+            Return ""
+        End Function
+
         ' every ribbon tab of this window (its ribbons are read by SketchTabShown)
         Private Function PagesOf(form As Form) As HashSet(Of Object)
             Dim result As New HashSet(Of Object)
