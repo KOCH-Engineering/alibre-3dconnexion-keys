@@ -130,6 +130,7 @@ Namespace Koch3DconnexionKeys
                 Catch
                 End Try
                 If kind <> "" Then ctx = kind & If(ctx = "Sketch", "Sketch", "")
+                If kind <> "" AndAlso ctx = kind AndAlso Not _settings.Seeded.Contains(kind & SeedVersion) AndAlso _config Is Nothing Then Seed(kind, Form.ActiveForm)
                 If kind <> _kindLogged Then
                     _kindLogged = kind
                     _log("Window kind: " & If(kind = "", "part", Contexts.Title(kind)) & If(AlibreCommands.PartKindReason <> "", " (" & AlibreCommands.PartKindReason & ")", ""))
@@ -174,6 +175,60 @@ Namespace Koch3DconnexionKeys
                 If first OrElse added > 0 Then _log("Mode " & ctx & ": " & names.Count & " clickable commands, " & added & " new; tabs: " & String.Join(", ", pages))
             Catch ex As Exception
                 _log("Learning mode " & ctx & " failed: " & ex.Message)
+            End Try
+        End Sub
+
+        ' The first time a sheet metal / weldment window is seen and its layout is still empty: the commands on Alibre's
+        ' own tab for it (in ribbon order) go on the 12 keys and the radial menu, with Alibre's icons (Henrik 2026-12-15:
+        ' empty, the display showed 3DxWare's own keys). Once per mode; a layout the user made is left alone.
+        ' "@2": the first test (2026-12-15) took the tab's first 12 commands - Undo, Copy, Paste ... (Henrik: "det ligner
+        ' ikke sheet metal"); a layout that is exactly that is made again from the mode's own commands
+        Private Const SeedVersion As String = "@2"
+
+        Private Sub Seed(kind As String, form As Form)
+            Try
+                Dim keys = _settings.Layout(kind)
+                Dim radial = _settings.Layout(kind & Contexts.RadialSuffix)
+                Dim all = AlibreCommands.TabCommands(form, kind)
+                ' one of each name on the display (the weldment tab has Extrude and Revolve twice: Boss and Cut)
+                Dim cmds = AlibreCommands.TabCommands(form, kind, True).GroupBy(Function(c) c.Caption, StringComparer.OrdinalIgnoreCase).Select(Function(g) g.First()).ToList()
+                If cmds.Count = 0 Then Return           ' the ribbon is not ready yet - next time
+                _settings.Seeded.Add(kind & SeedVersion)
+                Dim firstTry = all.Take(Contexts.KeyCount).Select(Function(c) "alibre_" & c.Id).ToList()
+                Dim isFirstTry = keys.Where(Function(id) id <> "").SequenceEqual(firstTry)
+                If Not isFirstTry AndAlso (keys.Any(Function(id) id <> "") OrElse radial.Any(Function(id) id <> "")) Then
+                    _settings.Save()                     ' the user's own layout: left alone
+                    Return
+                End If
+                For i = 0 To keys.Length - 1 : keys(i) = "" : Next
+                For i = 0 To radial.Length - 1 : radial(i) = "" : Next
+                Dim used = 0
+                For Each fc In cmds.Take(Contexts.KeyCount)
+                    Dim id = "alibre_" & fc.Id
+                    Dim f = _settings.Find(id)
+                    If f Is Nothing Then
+                        f = New KeyFunction With {.Id = id, .Name = fc.Caption, .Command = fc.Id, .Category = kind}
+                        Try
+                            Dim img = fc.Image
+                            If img IsNot Nothing Then
+                                IO.Directory.CreateDirectory(Settings.IconFolder)
+                                img.Save(IO.Path.Combine(Settings.IconFolder, id & ".png"), Drawing.Imaging.ImageFormat.Png)
+                                f.Icon = id & ".png"
+                            End If
+                        Catch
+                        End Try
+                        _settings.Functions.Add(f)
+                    End If
+                    keys(used) = id
+                    If used < _settings.RadialSizeFor(kind) Then radial(used) = id
+                    used += 1
+                Next
+                _settings.Save()
+                UpdateRunner()
+                _log("First " & Contexts.Title(kind) & " layout: " & used & " commands from Alibre's '" & cmds(0).Page.Split("/"c)(0).Trim() & "' tab: " &
+                     String.Join(", ", cmds.Take(used).Select(Function(c) c.Caption)))
+            Catch ex As Exception
+                _log("First " & kind & " layout failed: " & ex.Message)
             End Try
         End Sub
 

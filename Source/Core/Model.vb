@@ -102,6 +102,8 @@ Namespace Koch3DconnexionKeys
         ''' <summary>Context -> 12 function ids ("" = 3DxWare default for that key).</summary>
         Public Property Layouts As New Dictionary(Of String, String())
         Public Property AutoSwitch As Boolean = True
+        ''' <summary>Modes whose first layout has been made from Alibre's ribbon (SheetMetal, Weldment) - only once.</summary>
+        Public ReadOnly Property Seeded As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
         ' Radial menu with 8 slots (default) or 4 bigger ones (easier to hit by tilting the cap)
         ''' <summary>Radial menu 2 on the right button (Compact / Wireless); off by default - that button is Fit.</summary>
         Public Property Radial2 As Boolean
@@ -206,7 +208,8 @@ Namespace Koch3DconnexionKeys
                 New XAttribute("version", "1"),
                 New XElement("AutoSwitch", AutoSwitch),
                 New XElement("RadialSize", RadialSize),
-                New XElement("Radial2", Radial2))
+                New XElement("Radial2", Radial2),
+                New XElement("Seeded", String.Join(",", Seeded)))
             For Each c In Contexts.All
                 root.Add(New XElement("RadialSize", New XAttribute("context", c), RadialSizeFor(c)))
                 root.Add(New XElement("RadialSize", New XAttribute("context", c & Contexts.Radial2Suffix), RadialSizeFor(c & Contexts.Radial2Suffix)))
@@ -265,6 +268,12 @@ Namespace Koch3DconnexionKeys
             Dim root = doc.Root
             Dim a = root.Element("AutoSwitch")
             If a IsNot Nothing Then s.AutoSwitch = (a.Value.Trim().ToLowerInvariant() = "true")
+            Dim sd = root.Element("Seeded")
+            If sd IsNot Nothing Then
+                For Each m In sd.Value.Split(","c)
+                    If m.Trim() <> "" Then s.Seeded.Add(m.Trim())
+                Next
+            End If
             Dim r2 = root.Element("Radial2")
             If r2 IsNot Nothing Then s.Radial2 = String.Equals(r2.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase)
             For Each rs In root.Elements("RadialSize")

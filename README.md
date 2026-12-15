@@ -8,7 +8,7 @@
 
 💬 **Questions, ideas or bugs?** Join the discussion in the [Alibre forum](https://www.alibre.com/forum/index.php?threads/three-free-add-ons-for-alibre-design-%E2%80%93-export-parts-send-to-prusaslicer-3dconnexion-keys.27260/) or open a GitHub issue.
 
-With this Alibre Design add-on you choose what the **12 LCD keys of a 3Dconnexion SpaceMouse Enterprise**, the **12 macro keys of a 3Dconnexion Keyboard Pro** and a **radial menu on the MENU button of any SpaceMouse** (also the two-button SpaceMouse Compact) do. Each key and slot gets a name and an icon, the way SOLIDWORKS users already have it. Part, Assembly, Sketch and Drawing each get their own layout, and everything **switches automatically** when you move between them in Alibre. **Any Alibre ribbon command** works – no keyboard shortcut needed.
+With this Alibre Design add-on you choose what the **12 LCD keys of a 3Dconnexion SpaceMouse Enterprise**, the **12 macro keys of a 3Dconnexion Keyboard Pro** and a **radial menu on the MENU button of any SpaceMouse** (also the two-button SpaceMouse Compact) do. Each key and slot gets a name and an icon, the way SOLIDWORKS users already have it. Part, Assembly, Sketch, Drawing, Sheet Metal and Weldment each get their own layout, and everything **switches automatically** when you move between them in Alibre. **Any Alibre ribbon command** works – no keyboard shortcut needed.
 
 Alibre Design has no native 3Dconnexion integration for these keys, so the add-on adds one.
 
@@ -24,7 +24,7 @@ Alibre Design has no native 3Dconnexion integration for these keys, so the add-o
 - **12 LCD keys** on the SpaceMouse Enterprise, each with a name and an icon on the display.
 - **12 macro keys** on the Keyboard Pro, shown as three groups of four. The keyboard has no display, but the dialog still shows icons, so you can see what is mapped where.
 - **Radial menu for every SpaceMouse** – also the two-button SpaceMouse Compact. Eight functions around the cursor, opened with the MENU button (left button on the Compact, MENU key on Pro and Enterprise). Idea by HaroldL.
-- **Four layouts per device:** Part, Assembly, Sketch and Drawing. The add-on follows Alibre – also into and out of a sketch – and updates the keys within about half a second. It keeps the layout while another window is in front (the radial menu, an Alibre dialog, another program), so the keys don't jump to Part in the middle of a sketch.
+- **A layout per mode:** Part, Assembly, Sketch and Drawing – and on their own tabs Sheet Metal and Weldment, each with its own sketch layout. The add-on follows Alibre – also into and out of a sketch – and updates the keys within about half a second. It keeps the layout while another window is in front (the radial menu, an Alibre dialog, another program), so the keys don't jump to Part in the middle of a sketch.
 - **Lists that fit the mode.** The add-on learns from Alibre's own ribbon which commands work in each mode. The function list starts with the mode's own tab, grouped like the ribbon (in Sketch: *2D Sketch › Sketch Figures*, *Sketch Tools*, *Constraints* …). *Show all functions* shows the rest.
 - **Opens on the mode you are in**, with a green dot showing it. The window is not modal – keep working in Alibre while it is open.
 - **Clear a key or slot** with ✕, the Delete key, or *Clear* in the list.

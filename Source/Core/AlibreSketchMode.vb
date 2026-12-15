@@ -95,7 +95,9 @@ Namespace Koch3DconnexionKeys
         ' Sheet metal and weldment windows are part sessions to the API. Measured 2026-12-14: their ribbon has a tab of
         ' its own ("Sheet Metal" / "Weldments", Model hidden or absent). Tab names are translated (German Alibre), so
         ' the test is by Alibre's command names on a shown tab of this window - like Exit Sketch.
-        Private ReadOnly SheetMetalTags As String() = {"CMD_SHEET_METAL_PARAMETERS", "CMD_INSERT_FLANGE", "CMD_UNBEND", "CMD_REBEND", "CMD_INSERT_CONTOUR_FLANGE"}
+        Private ReadOnly SheetMetalTags As String() = {"CMD_SHEET_METAL_PARAMETERS", "CMD_INSERT_FLANGE", "CMD_UNBEND", "CMD_REBEND", "CMD_INSERT_CONTOUR_FLANGE",
+                                                              "CMD_INSERT_LOFTED_FLANGE", "CMD_INSERT_SKETCH_BEND", "CMD_INSERT_CLOSED_CORNER",
+                                                              "CMD_CORNER_ROUND", "CMD_CORNER_CHAMFER", "CMD_FORM_DIMPLE"}
         Private ReadOnly WeldmentTags As String() = {"CMD_WELDMENT_STRUCTURE", "CMD_WELDMENT_TRIM_EXTEND", "CMD_WELDMENT_CUTLIST_PROPERTIES"}
         Private _kindItems As List(Of Object)
         Private _kindCount As Integer = -1
@@ -125,6 +127,60 @@ Namespace Koch3DconnexionKeys
             Next
             PartKindReason = ""
             Return ""
+        End Function
+
+        ''' <summary>The commands on this window's sheet metal or weldment tab, in ribbon order (the tab found by Alibre's
+        ''' command names, so in any language). For a first layout of a new mode (Henrik 2026-12-15).</summary>
+        ''' The tab starts with the groups every part has (Sketch, Edit: Undo, Copy ...) - with specificOnly, the list
+        ''' has only the groups with the mode's own commands (measured 2026-12-15: Tab, Flange ... Unbend).
+        Public Function TabCommands(form As Form, kind As String, Optional specificOnly As Boolean = False) As List(Of FoundCommand)
+            Dim tags = If(kind = "SheetMetal", SheetMetalTags, WeldmentTags)
+            Dim result As New List(Of FoundCommand)
+            Dim seen As New HashSet(Of String)
+            Dim ribbons As New List(Of Object)
+            FindRibbons(form, ribbons, 0)
+            For Each r In ribbons
+                Try
+                    For Each page In AllPages(r)
+                        If Not NotFalse(Prop(page, "Visible")) Then Continue For
+                        Dim found As New List(Of FoundCommand)
+                        Dim others As New List(Of FoundCommand)
+                        Dim mine = False
+                        For Each grp In page.Groups
+                            Dim groupStart = found.Count
+                            Dim groupMine = False
+                            For Each link In grp.ItemLinks
+                                Dim it = link.Item
+                                Dim tn = it.GetType().FullName
+                                If Not (tn.Contains("BarButtonItem") OrElse tn.Contains("BarLargeButtonItem") OrElse tn.Contains("BarCheckItem")) Then Continue For
+                                Dim tag = TryCast(Prop(it, "Tag"), String)
+                                If String.IsNullOrEmpty(tag) OrElse Not IsCommandName(tag) Then Continue For
+                                If tags.Contains(tag) Then mine = True : groupMine = True
+                                If seen.Contains(tag) Then Continue For
+                                seen.Add(tag)
+                                Dim fc As New FoundCommand With {.Id = tag, .Caption = ShownName(CStr(it.Caption), TipTitle(it)),
+                                                                 .Page = CStr(page.Text) & " / " & CStr(grp.Text), .Window = form.Text}
+                                fc.Items.Add(it)
+                                found.Add(fc)
+                            Next
+                            ' the groups with the mode's own commands first (Base Feature, Sheet Metal Tools, Bend / Weldments); the
+                            ' groups after the first of them (Boss, Cut, Part Tools ...) only fill up; the general ones before (Sketch,
+                            ' Edit) are left out - measured 2026-12-15, the weldment tab has just 5 own commands
+                            If specificOnly AndAlso Not groupMine Then
+                                If mine Then others.AddRange(found.GetRange(groupStart, found.Count - groupStart))
+                                found.RemoveRange(groupStart, found.Count - groupStart)
+                            End If
+                        Next
+                        If mine Then
+                            result.AddRange(found)
+                            result.AddRange(others)
+                            Return result
+                        End If
+                    Next
+                Catch
+                End Try
+            Next
+            Return result
         End Function
 
         ' every ribbon tab of this window (its ribbons are read by SketchTabShown)

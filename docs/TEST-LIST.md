@@ -42,3 +42,11 @@ add-on's log (`%LOCALAPPDATA%\Alibre AddOns\Koch3DconnexionKeys\addon.log`) wher
 ## Files
 - [ ] Switching part ↔ sketch many times: no "file is being used by another process" in the log, no 3DxSmartUI error.
 - [ ] *Report a problem* creates the zip and shows where it is.
+
+## Sheet Metal and Weldment (0.13)
+- [ ] Settings: three top tabs (Part & Assembly / Sheet Metal / Weldment); Part & Assembly looks as before.
+- [ ] Home → Sheet Metal: log "Window kind: Sheet Metal (CMD_… on the '…' tab)"; display shows the Sheet Metal layout.
+- [ ] Activate 2D Sketch / Deactivate Sketch in it: Sheet Metal Sketch layout and back.
+- [ ] The same for Home → Weldment.
+- [ ] An ordinary part afterwards: Part layout ("Window kind: part").
+- [ ] Radial menu 2: tick at the bottom shows the "Radial menu 2" device button; untick hides it. (Right button: tester with a Compact/Wireless.)
