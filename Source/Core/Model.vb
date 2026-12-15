@@ -72,6 +72,8 @@ Namespace Koch3DconnexionKeys
         Public Const KeyboardSuffix As String = "|Keyboard"
         ''' <summary>Radial menu on the MENU button of any SpaceMouse (Compact, Wireless, Pro, Enterprise).</summary>
         Public Const RadialSuffix As String = "|Radial"
+        ''' <summary>Radial menu 2 (0.13.1, HaroldL): the right button of a SpaceMouse Compact / Wireless (Fit by default).</summary>
+        Public Const Radial2Suffix As String = "|Radial2"
         Public Const RadialSlots As Integer = 8
 
         ''' <summary>Layout keys: "Part" ... for the SpaceMouse, "Part|Keyboard" ... for the Keyboard Pro
@@ -89,7 +91,8 @@ Namespace Koch3DconnexionKeys
         End Function
 
         Public Function AllLayoutKeys() As String()
-            Return All.Concat(All.Select(Function(c) c & KeyboardSuffix)).Concat(All.Select(Function(c) c & RadialSuffix)).ToArray()
+            Return All.Concat(All.Select(Function(c) c & KeyboardSuffix)).Concat(All.Select(Function(c) c & RadialSuffix)) _
+                      .Concat(All.Select(Function(c) c & Radial2Suffix)).ToArray()
         End Function
     End Module
 
@@ -100,6 +103,8 @@ Namespace Koch3DconnexionKeys
         Public Property Layouts As New Dictionary(Of String, String())
         Public Property AutoSwitch As Boolean = True
         ' Radial menu with 8 slots (default) or 4 bigger ones (easier to hit by tilting the cap)
+        ''' <summary>Radial menu 2 on the right button (Compact / Wireless); off by default - that button is Fit.</summary>
+        Public Property Radial2 As Boolean
         Public Property RadialSize As Integer = 8   ' before 0.12.4 one choice for all modes; now the default for a mode without its own
         ' 4 or 8 slots for each mode (Part, Assembly, Sketch, Drawing) - Henrik 2026-12-12
         Public ReadOnly Property RadialSizes As New Dictionary(Of String, Integer)(StringComparer.OrdinalIgnoreCase)
@@ -200,9 +205,11 @@ Namespace Koch3DconnexionKeys
             Dim root As New XElement("SpaceMouse",
                 New XAttribute("version", "1"),
                 New XElement("AutoSwitch", AutoSwitch),
-                New XElement("RadialSize", RadialSize))
+                New XElement("RadialSize", RadialSize),
+                New XElement("Radial2", Radial2))
             For Each c In Contexts.All
                 root.Add(New XElement("RadialSize", New XAttribute("context", c), RadialSizeFor(c)))
+                root.Add(New XElement("RadialSize", New XAttribute("context", c & Contexts.Radial2Suffix), RadialSizeFor(c & Contexts.Radial2Suffix)))
             Next
             Dim fx As New XElement("Functions")
             For Each f In Functions
@@ -258,6 +265,8 @@ Namespace Koch3DconnexionKeys
             Dim root = doc.Root
             Dim a = root.Element("AutoSwitch")
             If a IsNot Nothing Then s.AutoSwitch = (a.Value.Trim().ToLowerInvariant() = "true")
+            Dim r2 = root.Element("Radial2")
+            If r2 IsNot Nothing Then s.Radial2 = String.Equals(r2.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase)
             For Each rs In root.Elements("RadialSize")
                 Dim n = If(rs.Value.Trim() = "4", 4, 8)
                 Dim ctx = If(rs.Attribute("context") Is Nothing, "", rs.Attribute("context").Value)
@@ -292,7 +301,7 @@ Namespace Koch3DconnexionKeys
             ' 0.13: the sheet metal and weldment sketches start as a copy of the sketch layout (keys, keyboard, radial menu)
             For Each target In {"SheetMetalSketch", "WeldmentSketch"}
                 If present.Contains(target) Then Continue For
-                For Each suffix In {"", Contexts.KeyboardSuffix, Contexts.RadialSuffix}
+                For Each suffix In {"", Contexts.KeyboardSuffix, Contexts.RadialSuffix, Contexts.Radial2Suffix}
                     s.Layouts(target & suffix) = CType(s.Layout("Sketch" & suffix).Clone(), String())
                 Next
                 If Not s.RadialSizes.ContainsKey(target) Then s.RadialSizes(target) = s.RadialSizeFor("Sketch")

@@ -31,6 +31,8 @@ Namespace Koch3DconnexionKeys
         Private ReadOnly _combos(Contexts.KeyCount - 1) As FunctionPicker
         Private ReadOnly _rows(Contexts.KeyCount - 1) As Panel
         Private ReadOnly _auto As CheckBox
+        Private ReadOnly _radial2 As CheckBox
+        Private _radial2Button As Button
         Private ReadOnly _showAll As CheckBox
         Private _loading As Boolean
         ' Alibre commands found in its ribbons that are not (yet) in the catalog
@@ -166,26 +168,32 @@ Namespace Koch3DconnexionKeys
             Dim devTip As New ToolTip()
             Controls.Add(New Label With {.Text = "Device", .ForeColor = Color.DimGray, .AutoSize = True, .Location = New Point(20, 135)})
             Dim dx = 74
-            For d = 0 To 2
+            For d = 0 To 3
                 If (d = 0 AndAlso Not hasMouse) OrElse (d = 1 AndAlso Not hasKeyboard) Then Continue For
                 Dim devFont As New Font("Segoe UI", 8.5F)
-                Dim devText = {"SpaceMouse Enterprise", "Keyboard Pro", "Radial menu"}(d)
+                Dim devText = {"SpaceMouse Enterprise", "Keyboard Pro", "Radial menu", "Radial menu 2"}(d)
                 ' sized from the text: with larger text scaling a fixed width cut it off ("SpaceMouse Enterpr")
                 Dim devSize = TextRenderer.MeasureText(devText, devFont)
                 Dim b As New Button With {.Text = devText,
-                                          .FlatStyle = FlatStyle.Flat, .Size = New Size(Math.Max(150, devSize.Width + 24), Math.Max(24, devSize.Height + 8)),
+                                          .FlatStyle = FlatStyle.Flat, .Size = New Size(Math.Max(If(d = 0, 150, 112), devSize.Width + 24), Math.Max(24, devSize.Height + 8)),
                                           .Location = New Point(dx, 131),
                                           .Tag = d, .Font = devFont, .Cursor = Cursors.Hand, .TabStop = False}
                 b.FlatAppearance.BorderColor = Color.Silver
                 AddHandler b.Click, AddressOf OnDevice
                 If d = 2 Then devTip.SetToolTip(b, "8 functions around the cursor, opened with the MENU button of any SpaceMouse" & vbCrLf &
                                                    "(left button on the SpaceMouse Compact, MENU key on Pro and Enterprise)")
+                If d = 3 Then
+                    devTip.SetToolTip(b, "A second radial menu on the right button of a SpaceMouse Compact or Wireless" & vbCrLf &
+                                         "(instead of Fit) - turn it on with the tick box at the bottom")
+                    b.Visible = _settings.Radial2
+                    _radial2Button = b
+                End If
                 _devices.Add(b)
                 Controls.Add(b)
                 dx += b.Width - 1     ' borders overlap: one segmented control
             Next
             ' radial menu only: 8 slots or 4 bigger ones
-            Dim sx = Math.Max(560, dx + 16)
+            Dim sx = Math.Max(600, dx + 16)
             For Each n In {8, 4}
                 Dim szFont As New Font("Segoe UI", 8.5F)
                 Dim szSize = TextRenderer.MeasureText(n & " slots", szFont)
@@ -256,6 +264,13 @@ Namespace Koch3DconnexionKeys
             _auto = New CheckBox With {.Text = "Switch layout automatically with the active Alibre window",
                                        .Location = New Point(22, 600), .AutoSize = True, .Checked = _settings.AutoSwitch}
             Controls.Add(_auto)
+            _radial2 = New CheckBox With {.Text = "Radial menu 2 on the right button", .Location = New Point(440, 600),
+                                          .AutoSize = True, .Checked = _settings.Radial2}
+            Dim r2Tip As New ToolTip()
+            r2Tip.SetToolTip(_radial2, "SpaceMouse Compact and Wireless: the right button opens a second radial menu" & vbCrLf &
+                                       "(one per mode) instead of Fit. Off: the right button is Fit as before.")
+            AddHandler _radial2.CheckedChanged, AddressOf OnRadial2
+            Controls.Add(_radial2)
 
             Dim profile As New Label With {.Text = "3DxWare profile: " & DxWareProfile.FindProfile(), .ForeColor = Color.Gray,
                                            .Location = New Point(22, 626), .Size = New Size(720, 18), .AutoEllipsis = True}
@@ -511,7 +526,7 @@ Namespace Koch3DconnexionKeys
 
         Friend ReadOnly Property CurrentLayout As String()
             Get
-                Return _settings.Layout(_context & {"", Contexts.KeyboardSuffix, Contexts.RadialSuffix}(_device))
+                Return _settings.Layout(_context & {"", Contexts.KeyboardSuffix, Contexts.RadialSuffix, Contexts.Radial2Suffix}(_device))
             End Get
         End Property
 
@@ -523,21 +538,41 @@ Namespace Koch3DconnexionKeys
 
         Friend ReadOnly Property RadialMode As Boolean
             Get
-                Return _device = 2
+                Return _device >= 2
             End Get
         End Property
+
+        ' radial menu 1 or 2 of this mode: the key its 4/8 choice is kept under
+        Private ReadOnly Property SizeKey As String
+            Get
+                Return If(_device = 3, _context & Contexts.Radial2Suffix, _context)
+            End Get
+        End Property
+
+        Private Sub OnRadial2(sender As Object, e As EventArgs)
+            _settings.Radial2 = _radial2.Checked
+            _radial2Button.Visible = _radial2.Checked
+            If _radial2.Checked Then
+                OnDevice(_radial2Button, EventArgs.Empty)
+            ElseIf _device = 3 Then
+                _device = 2
+                _selected = 0
+                StyleSelectors()
+                LoadContext()
+            End If
+        End Sub
 
         ''' <summary>12 keys, or 8 slots for the radial menu.</summary>
         Friend ReadOnly Property SlotCount As Integer
             Get
-                Return If(RadialMode, _settings.RadialSizeFor(_context), Contexts.KeyCount)
+                Return If(RadialMode, _settings.RadialSizeFor(SizeKey), Contexts.KeyCount)
             End Get
         End Property
 
         Private Sub OnRadialSize(sender As Object, e As EventArgs)
             Dim n = CInt(CType(sender, Control).Tag)
-            If n = _settings.RadialSizeFor(_context) Then Return
-            _settings.SetRadialSize(_context, n)
+            If n = _settings.RadialSizeFor(SizeKey) Then Return
+            _settings.SetRadialSize(SizeKey, n)
             If _selected >= n Then _selected = 0
             StyleSelectors()
             LoadContext()
@@ -558,7 +593,7 @@ Namespace Koch3DconnexionKeys
                 t.Selected = (CStr(t.Tag) = _context)
             Next
             For Each b In _sizes
-                Dim sel = (CInt(b.Tag) = _settings.RadialSizeFor(_context))
+                Dim sel = (CInt(b.Tag) = _settings.RadialSizeFor(SizeKey))
                 b.Visible = RadialMode
                 b.BackColor = If(sel, AccentBg, Color.White)
                 b.ForeColor = If(sel, Accent, Color.FromArgb(&H55, &H55, &H55))
@@ -643,10 +678,13 @@ Namespace Koch3DconnexionKeys
             End If
             _previewLabel.Text = {"LCD preview - click a key to edit it",
                                   "Keyboard Pro - click a key to edit it (no display on the keyboard)",
-                                  "Radial menu (MENU button) - click a slot to edit it"}(_device)
+                                  "Radial menu (MENU button) - click a slot to edit it",
+                                  "Radial menu 2 (right button of a SpaceMouse Compact / Wireless) - click a slot to edit it"}(_device)
             _previewTip.SetToolTip(_previewLabel, {"The 12 LCD keys of the SpaceMouse Enterprise. Click a key to edit it.",
                                                    "The Keyboard Pro has no display - the icons are for your overview. Click a key to edit it.",
                                                    "Opens with the MENU button on any SpaceMouse (left button on the Compact)." & vbCrLf &
+                                                   "Click a slot to edit it.",
+                                                   "Opens with the right button of a SpaceMouse Compact or Wireless (instead of Fit)." & vbCrLf &
                                                    "Click a slot to edit it."}(_device))
             ArrangeRows()
             Dim layout = CurrentLayout

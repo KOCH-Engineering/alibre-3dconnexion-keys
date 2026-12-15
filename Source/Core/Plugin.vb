@@ -247,6 +247,15 @@ Namespace Koch3DconnexionKeys
                         rm(i) = Effective(s.Find(rmIds(i)), hidden)
                     Next
                     radials(c) = rm
+                    If s.Radial2 Then
+                        Dim k2 = c & Contexts.Radial2Suffix
+                        Dim r2Ids = s.Layout(k2)
+                        Dim r2(s.RadialSizeFor(k2) - 1) As KeyFunction
+                        For i = 0 To r2.Length - 1
+                            r2(i) = Effective(s.Find(r2Ids(i)), hidden)
+                        Next
+                        radials(k2) = r2
+                    End If
                 Next
                 Dim file = DxWareProfile.Write(fs, kb, radials, ctx, AddressOf Icons.LcdPng)
                 _log("Applied " & ctx & " layout" & note & " to " & file)

@@ -215,15 +215,17 @@ Namespace Koch3DconnexionKeys
         ' The MENU button: V3DK_MENU on Pro/Enterprise; the SpaceMouse Compact's (and Wireless') left button is
         ' looked up as V3DK_MENU_1 first (3DxWare binds its "Common Tools" radial menu there), so bind both
         Public Shared ReadOnly MenuInputs As String() = {"V3DK_MENU", "V3DK_MENU_1"}
+        ' the right button of the Compact / Wireless / SpaceNavigator: V3DKID V3DK_FIT, ParentID V3DK_MENU_2 (3DxWare's Base.xml)
+        Public Const Menu2Input As String = "V3DK_MENU_2"
         ' One menu per context with its own ID ("KOCH_MenuRM_Part" ...). All of them stay in the profile; a context
         ' switch only moves the MENU binding. 3DxPieMenus keeps menus it has seen by ID, so re-using one ID for
         ' different contents mixed old and new slots (HaroldL: "part of the part buttons and part of the sketch").
         Private Shared Function MenuIdFor(ctx As String) As String
-            Return Prefix & "MenuRM_" & ctx
+            Return Prefix & "MenuRM_" & ctx.Replace("|", "_")
         End Function
 
         Private Shared Function MenuActionFor(ctx As String) As String
-            Return Prefix & "RadialMenu_" & ctx
+            Return Prefix & "RadialMenu_" & ctx.Replace("|", "_")
         End Function
 
         Private Shared Sub WriteRadial(root As XElement, radials As Dictionary(Of String, KeyFunction()), context As String,
@@ -235,7 +237,7 @@ Namespace Koch3DconnexionKeys
                 menus.Elements("Menu").Where(Function(m) IdOf(m).StartsWith(Prefix)).ToList().ForEach(Sub(m) m.Remove())
             End If
             Dim bank = GetBank(root, StandardMouseId)
-            bank.Elements("Button").Where(Function(b) MenuInputs.Contains(InputOf(b)) AndAlso OutputOf(b).StartsWith(Prefix)).ToList().ForEach(Sub(b) b.Remove())
+            bank.Elements("Button").Where(Function(b) (MenuInputs.Contains(InputOf(b)) OrElse InputOf(b) = Menu2Input) AndAlso OutputOf(b).StartsWith(Prefix)).ToList().ForEach(Sub(b) b.Remove())
 
             Dim filled = If(radials, New Dictionary(Of String, KeyFunction())).
                          Where(Function(kv) kv.Value IsNot Nothing AndAlso kv.Value.Any(Function(f) f IsNot Nothing)).ToList()
@@ -262,7 +264,8 @@ Namespace Koch3DconnexionKeys
             If root.Attribute(XNamespace.Xmlns + "xsi") Is Nothing Then root.Add(New XAttribute(XNamespace.Xmlns + "xsi", xsi.NamespaceName))
             For Each kv In filled
                 Dim radial = kv.Value
-                Dim menuName = "Alibre " & Contexts.Title(kv.Key)
+                Dim two = kv.Key.EndsWith(Contexts.Radial2Suffix)
+                Dim menuName = "Alibre " & Contexts.Title(If(two, kv.Key.Substring(0, kv.Key.Length - Contexts.Radial2Suffix.Length), kv.Key)) & If(two, " 2", "")
                 Dim menu As New XElement("Menu", New XAttribute("Type", "Radial"),
                     New XElement("ID", MenuIdFor(kv.Key)),
                     New XElement("Name", menuName),
@@ -287,13 +290,23 @@ Namespace Koch3DconnexionKeys
             Next
 
             ' MENU button -> the menu of the active context; with an empty menu there, 3DxWare's own menu comes back
-            If Not filled.Any(Function(kv) kv.Key = context) Then Return
-            bank.Elements("Button").Where(Function(b) MenuInputs.Contains(InputOf(b))).ToList().ForEach(Sub(b) b.Remove())
-            For Each menuIn In MenuInputs
+            If filled.Any(Function(kv) kv.Key = context) Then
+                bank.Elements("Button").Where(Function(b) MenuInputs.Contains(InputOf(b))).ToList().ForEach(Sub(b) b.Remove())
+                For Each menuIn In MenuInputs
+                    bank.Add(New XElement("Button",
+                        New XElement("Input", New XElement("ActionID", menuIn)),
+                        New XElement("Output", New XElement("ActionID", MenuActionFor(context)))))
+                Next
+            End If
+            ' radial menu 2 (only when turned on: the dictionary then has "Part|Radial2" ...) -> the right button of a
+            ' SpaceMouse Compact / Wireless, which 3DxWare looks up as V3DK_MENU_2 before Fit (its Base.xml)
+            Dim key2 = context & Contexts.Radial2Suffix
+            If filled.Any(Function(kv) kv.Key = key2) Then
+                bank.Elements("Button").Where(Function(b) InputOf(b) = Menu2Input).ToList().ForEach(Sub(b) b.Remove())
                 bank.Add(New XElement("Button",
-                    New XElement("Input", New XElement("ActionID", menuIn)),
-                    New XElement("Output", New XElement("ActionID", MenuActionFor(context)))))
-            Next
+                    New XElement("Input", New XElement("ActionID", Menu2Input)),
+                    New XElement("Output", New XElement("ActionID", MenuActionFor(key2)))))
+            End If
         End Sub
 
         Private Shared Function OutputOf(button As XElement) As String
