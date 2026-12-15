@@ -6,6 +6,8 @@ The rule for everything: **the add-on does what the user would do with the mouse
 
 
 
+- **When Harold confirms radial menu 2 works:** ask him (reply or private message) whether he would make a YouTube video about the add-on - wait until he is happy with it (Henrik 2026-12-15). Draft: "Thanks for testing, Harold! I've seen your videos on YouTube – would you consider making one about the add-on some day? ... No pressure at all – only if you find it useful."
+
 ## Done
 - 2026-12-15: units toggle answered in the forum (not possible: AlibreX reads units, cannot set them; use Document Properties). Waiting: the right button (radial menu 2) tested on a Compact. Reported to Alibre: add-ons missing from the Add-on ribbon tab in Weldment parts (V29.1).
 - 0.13.0 (2026-12-15): Sheet Metal / Weldment modes with top-level tabs (detected by CMD_ tags on a shown tab, measured); first layout from Alibre's own tab (own groups first, then the groups after; one of each name); radial menu 2 on V3DK_MENU_2 (Compact right button, from 3DxWare Base.xml) - right button itself to be tested by Harold; log rotation (0.12.6 folded in).
