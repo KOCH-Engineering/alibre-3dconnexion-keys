@@ -7,6 +7,7 @@
 - **Sheet Metal and Weldment get their own layouts** (asked for by HaroldL). The settings window has three tabs at the top: *Part & Assembly* (as before), *Sheet Metal* and *Weldment* – each with its own Sketch. The add-on recognises a sheet metal or weldment window by Alibre's own command names, so it works in every Alibre language. The green dot shows which one Alibre is in.
 - **A ready first layout:** the first time you open a sheet metal or weldment part, its keys and radial menu are filled with the commands from Alibre's own Sheet Metal / Weldments tab (Tab, Contour, Flange … / Weldment Structure, Trim and Extend …), with Alibre's icons. Their Sketch starts as a copy of your Sketch layout. Change anything you like – a layout you made yourself is never touched.
 - **Radial menu 2 on the right button** (HaroldL). For the SpaceMouse Compact and Wireless: tick *Radial menu 2 on the right button* at the bottom of the window, and the right button opens a second radial menu (one per mode) instead of Fit. Off by default.
+- **Device row with icons:** SpaceMouse Enterprise, Keyboard Pro and the radial menus each have a small icon, and the chosen one is light blue like the chosen tab; *Save to devices* is the same blue, solid.
 - **The log stays small:** when `addon.log` passes 1 MB, it becomes `addon.old.log` and a new log starts (at most about 2 MB). A problem report includes both.
 
 ## 0.12.5 – 2026-12-12

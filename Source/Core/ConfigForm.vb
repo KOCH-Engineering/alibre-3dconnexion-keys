@@ -175,11 +175,27 @@ Namespace Koch3DconnexionKeys
                 ' sized from the text: with larger text scaling a fixed width cut it off ("SpaceMouse Enterpr")
                 Dim devSize = TextRenderer.MeasureText(devText, devFont)
                 Dim b As New Button With {.Text = devText,
-                                          .FlatStyle = FlatStyle.Flat, .Size = New Size(Math.Max(If(d = 0, 150, 112), devSize.Width + 24), Math.Max(24, devSize.Height + 8)),
+                                          .FlatStyle = FlatStyle.Flat, .Size = New Size(Math.Max(If(d = 0, 150, 112), devSize.Width + 44), Math.Max(24, devSize.Height + 8)),
                                           .Location = New Point(dx, 131),
                                           .Tag = d, .Font = devFont, .Cursor = Cursors.Hand, .TabStop = False}
                 b.FlatAppearance.BorderColor = Color.Silver
                 AddHandler b.Click, AddressOf OnDevice
+                ' icon and text drawn here, each centred on its own: the button's own image placement put the icon low and
+                ' against the text (Henrik's screenshot 2026-12-15)
+                b.AccessibleName = devText
+                b.Text = ""
+                Dim label = devText
+                AddHandler b.Paint, Sub(sender, pe)
+                                        Dim btn = CType(sender, Button)
+                                        Dim tw = TextRenderer.MeasureText(pe.Graphics, label, btn.Font, Size.Empty, TextFormatFlags.NoPadding).Width
+                                        Const isz = 16, gap = 6
+                                        Dim x0 = (btn.Width - (isz + gap + tw)) \ 2
+                                        Using ic = DeviceGlyph(CInt(btn.Tag), btn.ForeColor)
+                                            pe.Graphics.DrawImage(ic, x0, (btn.Height - isz) \ 2)
+                                        End Using
+                                        TextRenderer.DrawText(pe.Graphics, label, btn.Font, New Rectangle(x0 + isz + gap, 0, tw + 2, btn.Height), btn.ForeColor,
+                                                              TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.NoPadding Or TextFormatFlags.SingleLine)
+                                    End Sub
                 If d = 2 Then devTip.SetToolTip(b, "8 functions around the cursor, opened with the MENU button of any SpaceMouse" & vbCrLf &
                                                    "(left button on the SpaceMouse Compact, MENU key on Pro and Enterprise)")
                 If d = 3 Then
@@ -284,9 +300,13 @@ Namespace Koch3DconnexionKeys
             Dim exp = MakeButton("Export layout…", 264, 666, 112)
             Dim cancel = MakeButton("Cancel", 500, 666, 90)
             Dim save = MakeButton("Save to devices", 596, 666, 144)
-            save.BackColor = Color.FromArgb(&H19, &H19, &H19)
+            ' the one action that saves: solid blue - the same blue as the chosen tab and device, at full strength
+            ' (Henrik 2026-12-15: the chosen device and Save to devices belong together)
+            save.BackColor = Accent
             save.ForeColor = Color.White
             save.FlatStyle = FlatStyle.Flat
+            save.FlatAppearance.BorderColor = Accent
+            save.FlatAppearance.MouseOverBackColor = ControlPaint.Dark(Accent, 0.1F)
             AddHandler edit.Click, AddressOf OnEditFunctions
             AddHandler imp.Click, AddressOf OnImport
             AddHandler exp.Click, AddressOf OnExport
@@ -587,7 +607,35 @@ Namespace Koch3DconnexionKeys
             LoadContext()
         End Sub
 
-        ' chosen tab: bold, blue, bar underneath - chosen device: dark button with white text
+        ' chosen tab: bold, blue, bar underneath - chosen device and slot count: light blue with blue text
+        ''' <summary>Small line icons for the Device row, drawn here (not 3Dconnexion's product pictures): 0 SpaceMouse
+        ''' Enterprise (display, keys, cap), 1 Keyboard Pro (keys), 2 radial menu, 3 radial menu 2 (on the right button).</summary>
+        Friend Shared Function DeviceGlyph(device As Integer, col As Color) As Bitmap
+            Dim bmp As New Bitmap(16, 16)
+            Using g = Graphics.FromImage(bmp), pen As New Pen(col, 1.2F), br As New SolidBrush(col)
+                g.SmoothingMode = SmoothingMode.AntiAlias
+                Select Case device
+                    Case 0
+                        g.DrawRectangle(pen, 1, 1, 14, 14)                 ' body
+                        g.FillRectangle(br, 3, 3, 10, 3)                   ' display
+                        g.DrawEllipse(pen, 5, 8, 6, 6)                     ' cap
+                    Case 1
+                        g.DrawRectangle(pen, 0.5F, 3.5F, 15, 9)            ' keyboard
+                        For x = 0 To 3
+                            g.FillRectangle(br, 2 + x * 3.3F, 5.5F, 2, 2)    ' a row of keys
+                        Next
+                        g.FillRectangle(br, 4, 9.5F, 8, 1.5F)              ' space bar
+                    Case Else
+                        g.DrawEllipse(pen, 1, 1, 14, 14)
+                        g.DrawEllipse(pen, 5.5F, 5.5F, 5, 5)
+                        g.DrawLine(pen, 3, 3, 6.3F, 6.3F) : g.DrawLine(pen, 13, 3, 9.7F, 6.3F)
+                        g.DrawLine(pen, 3, 13, 6.3F, 9.7F) : g.DrawLine(pen, 13, 13, 9.7F, 9.7F)
+                        If device = 3 Then g.FillEllipse(br, 11, 0, 5, 5)  ' a dot: the second menu
+                End Select
+            End Using
+            Return bmp
+        End Function
+
         Private Sub StyleSelectors()
             For Each t In _tabs
                 t.Selected = (CStr(t.Tag) = _context)
@@ -601,9 +649,13 @@ Namespace Koch3DconnexionKeys
             Next
             For Each b In _devices
                 Dim sel = (CInt(b.Tag) = _device)
-                b.BackColor = If(sel, Color.FromArgb(&H19, &H19, &H19), Color.White)
-                b.ForeColor = If(sel, Color.White, Color.FromArgb(&H33, &H33, &H33))
-                b.FlatAppearance.MouseOverBackColor = If(sel, Color.FromArgb(&H19, &H19, &H19), AccentBg)
+                ' chosen device: light blue like the chosen tab and "8 slots"; Save to devices is the same blue, solid - the one
+                ' action that saves (Henrik 2026-12-15)
+                b.BackColor = If(sel, AccentBg, Color.White)
+                b.ForeColor = If(sel, Accent, Color.FromArgb(&H33, &H33, &H33))
+                b.FlatAppearance.BorderColor = If(sel, Accent, Color.Silver)
+                b.FlatAppearance.MouseOverBackColor = AccentBg
+                b.Invalidate()
             Next
         End Sub
 

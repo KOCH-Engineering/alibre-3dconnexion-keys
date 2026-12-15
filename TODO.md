@@ -5,7 +5,6 @@ The rule for everything: **the add-on does what the user would do with the mouse
 - **Larger Windows text scaling (125 % / 150 % / "Make text bigger")** – 0.11.2 fixed what bolsover saw; ask him for a new screenshot to confirm.
 
 
-- **Device icons** in the Device row: own simple line icons (not 3Dconnexion's product images): Enterprise, Keyboard Pro, Compact/Wireless, radial menu. Maybe only show devices found on the PC.
 - **Units toggle** (HaroldL): not possible the right way - AlibreX can read ModelUnits/MassUnits but not set them, and there is no ribbon command; *Document Properties* (DESIGN_PROPERTIES) can go on a key. Answer Harold so.
 
 ## Done
