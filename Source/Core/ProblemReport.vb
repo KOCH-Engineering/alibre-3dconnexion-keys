@@ -43,47 +43,47 @@ Namespace Koch3DconnexionKeys
             _version = version
             _files = files
             Text = "Report a problem - " & product
-            Font = New Font("Segoe UI", 9.0F)
+            Font = Ui.F(9.0F)
             FormBorderStyle = FormBorderStyle.FixedDialog
             MaximizeBox = False : MinimizeBox = False
             ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
             BackColor = Color.White
-            ClientSize = New Size(480, 380)
+            ClientSize = New Size(Ui.Px(480), Ui.Px(380))
 
-            Dim y = 16
-            Controls.Add(New Label With {.Text = "Report a problem", .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
-                                         .Location = New Point(18, y), .AutoSize = True})
-            y += 32
+            Dim y = Ui.Px(16)
+            Controls.Add(New Label With {.Text = "Report a problem", .Font = Ui.F(12.0F, FontStyle.Bold),
+                                         .Location = New Point(Ui.Px(18), y), .AutoSize = True})
+            y += Ui.Px(32)
             Controls.Add(New Label With {.Text = "What did you do, what did you expect, and what happened?",
-                                         .Location = New Point(18, y), .AutoSize = True})
-            y += 22
+                                         .Location = New Point(Ui.Px(18), y), .AutoSize = True})
+            y += Ui.Px(22)
             _note = New TextBox With {.Multiline = True, .ScrollBars = ScrollBars.Vertical, .AcceptsReturn = True,
-                                      .Location = New Point(20, y), .Size = New Size(440, 110)}
+                                      .Location = New Point(Ui.Px(20), y), .Size = New Size(Ui.Px(440), Ui.Px(110))}
             Controls.Add(_note)
             y = _note.Bottom + 10
             _hide = New CheckBox With {.Text = "Hide file names and my Windows user name (recommended)", .Checked = True,
-                                       .Location = New Point(20, y), .AutoSize = True}
+                                       .Location = New Point(Ui.Px(20), y), .AutoSize = True}
             Controls.Add(_hide)
             y = _hide.Bottom + 10
             Dim info As New Label With {
                 .Text = "A zip file with the add-on's log and settings is saved in Documents\KOCH Engineering reports - open it first if you " &
                         "want to see what is in it. Nothing is sent automatically: your e-mail program opens with a " &
                         "message to KOCH Engineering; attach the zip file and send it. It is read only to find the problem.",
-                .ForeColor = Color.DimGray, .Location = New Point(20, y), .Size = New Size(440, 66)}
+                .ForeColor = Color.DimGray, .Location = New Point(Ui.Px(20), y), .Size = New Size(Ui.Px(440), Ui.Px(66))}
             Controls.Add(info)
             y = info.Bottom + 12
 
-            Dim create As New Button With {.Text = "Create report", .Size = New Size(130, 30), .Location = New Point(220, y),
+            Dim create As New Button With {.Text = "Create report", .Size = New Size(Ui.Px(130), Ui.Px(30)), .Location = New Point(Ui.Px(220), y),
                                            .FlatStyle = FlatStyle.Flat, .BackColor = Color.FromArgb(&H18, &H5F, &HA5),
                                            .ForeColor = Color.White}
             create.FlatAppearance.BorderSize = 0
             AddHandler create.Click, AddressOf OnCreate
-            Dim cancel As New Button With {.Text = "Cancel", .Size = New Size(100, 30), .Location = New Point(360, y),
+            Dim cancel As New Button With {.Text = "Cancel", .Size = New Size(Ui.Px(100), Ui.Px(30)), .Location = New Point(Ui.Px(360), y),
                                            .DialogResult = DialogResult.Cancel}
             Controls.Add(create) : Controls.Add(cancel)
             CancelButton = cancel
-            ClientSize = New Size(ClientSize.Width, create.Bottom + 16)
+            ClientSize = New Size(ClientSize.Width, create.Bottom + Ui.Px(16))
             ActiveControl = _note
         End Sub
 
@@ -125,32 +125,32 @@ Namespace Koch3DconnexionKeys
             Using f As New Form With {.Text = "Report a problem - " & _product, .FormBorderStyle = FormBorderStyle.FixedDialog,
                                       .MaximizeBox = False, .MinimizeBox = False, .ShowInTaskbar = False, .TopMost = True,
                                       .StartPosition = FormStartPosition.CenterScreen, .BackColor = Color.White,
-                                      .Font = New Font("Segoe UI", 9.0F), .ClientSize = New Size(520, 216)}
-                f.Controls.Add(New Label With {.Text = "Your report is ready", .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
-                                               .Location = New Point(18, 14), .AutoSize = True})
+                                      .Font = Ui.F(9.0F), .ClientSize = New Size(Ui.Px(520), Ui.Px(216))}
+                f.Controls.Add(New Label With {.Text = "Your report is ready", .Font = Ui.F(12.0F, FontStyle.Bold),
+                                               .Location = New Point(Ui.Px(18), Ui.Px(14)), .AutoSize = True})
                 ' whether an e-mail really opened can't be known (mailto may go to a browser that does nothing) - so
                 ' always show the address too
                 f.Controls.Add(New Label With {
                     .Text = "Please send this file to " & MailTo & "." & vbCrLf &
                             If(mailOpened, "Your e-mail program should have opened a message for it – if not, write to the address yourself.",
                                            "No e-mail program opened – write to the address yourself (it is copied to the clipboard)."),
-                    .Location = New Point(20, 48), .Size = New Size(480, 36)})
-                f.Controls.Add(New TextBox With {.Text = zipPath, .ReadOnly = True, .Location = New Point(20, 88), .Width = 480, .BackColor = Color.White})
+                    .Location = New Point(Ui.Px(20), Ui.Px(48)), .Size = New Size(Ui.Px(480), Ui.Px(36))})
+                f.Controls.Add(New TextBox With {.Text = zipPath, .ReadOnly = True, .Location = New Point(Ui.Px(20), Ui.Px(88)), .Width = Ui.Px(480), .BackColor = Color.White})
                 f.Controls.Add(New Label With {.Text = "Tip: drag the file from the folder window into the e-mail, or use Copy path in the e-mail's Attach dialog.",
-                                               .ForeColor = Color.DimGray, .Location = New Point(20, 118), .AutoSize = True})
-                Dim showIt As New Button With {.Text = "Show in folder", .Size = New Size(120, 30), .Location = New Point(20, 166)}
+                                               .ForeColor = Color.DimGray, .Location = New Point(Ui.Px(20), Ui.Px(118)), .AutoSize = True})
+                Dim showIt As New Button With {.Text = "Show in folder", .Size = New Size(Ui.Px(120), Ui.Px(30)), .Location = New Point(Ui.Px(20), Ui.Px(166))}
                 AddHandler showIt.Click, Sub()
                                              f.TopMost = False           ' let the folder window come in front
                                              ShowInFolder(zipPath)
                                          End Sub
-                Dim copyIt As New Button With {.Text = "Copy path", .Size = New Size(100, 30), .Location = New Point(148, 166)}
+                Dim copyIt As New Button With {.Text = "Copy path", .Size = New Size(Ui.Px(100), Ui.Px(30)), .Location = New Point(Ui.Px(148), Ui.Px(166))}
                 AddHandler copyIt.Click, Sub()
                                              Try
                                                  Clipboard.SetText(zipPath)
                                              Catch
                                              End Try
                                          End Sub
-                Dim copyMail As New Button With {.Text = "Copy address", .Size = New Size(110, 30), .Location = New Point(256, 166)}
+                Dim copyMail As New Button With {.Text = "Copy address", .Size = New Size(Ui.Px(110), Ui.Px(30)), .Location = New Point(Ui.Px(256), Ui.Px(166))}
                 AddHandler copyMail.Click, Sub()
                                                Try
                                                    Clipboard.SetText(MailTo)
@@ -158,7 +158,7 @@ Namespace Koch3DconnexionKeys
                                                End Try
                                            End Sub
                 f.Controls.Add(copyMail)
-                Dim ok As New Button With {.Text = "Done", .Size = New Size(100, 30), .Location = New Point(400, 166), .DialogResult = DialogResult.OK}
+                Dim ok As New Button With {.Text = "Done", .Size = New Size(Ui.Px(100), Ui.Px(30)), .Location = New Point(Ui.Px(400), Ui.Px(166)), .DialogResult = DialogResult.OK}
                 f.Controls.Add(showIt) : f.Controls.Add(copyIt) : f.Controls.Add(ok)
                 f.AcceptButton = ok : f.CancelButton = ok
                 f.ShowDialog()

@@ -417,34 +417,34 @@ Namespace Koch3DconnexionKeys
             FormBorderStyle = FormBorderStyle.FixedDialog
             MaximizeBox = False : MinimizeBox = False : ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
-            Font = New Font("Segoe UI", 9.0F)
+            Font = Ui.F(9.0F)
             BackColor = Color.White
-            ClientSize = New Size(500, 380)
+            ClientSize = New Size(Ui.Px(500), Ui.Px(380))
 
             ' the add-on's icon, name and who it is from
-            Dim tx = 18
+            Dim tx = Ui.Px(18)
             Try
                 If Updater.IconFile <> "" AndAlso File.Exists(Updater.IconFile) Then
                     Using i As New Icon(Updater.IconFile, 48, 48)
                         Controls.Add(New PictureBox With {.Image = i.ToBitmap(), .SizeMode = PictureBoxSizeMode.Zoom,
-                                                          .Size = New Size(48, 48), .Location = New Point(18, 14)})
+                                                          .Size = New Size(Ui.Px(48), Ui.Px(48)), .Location = New Point(Ui.Px(18), Ui.Px(14))})
                     End Using
-                    tx = 76
+                    tx = Ui.Px(76)
                 End If
             Catch
             End Try
             Controls.Add(New Label With {.Text = Updater.Product & " " & rel.Version.ToString(3) & " is available",
-                                         .Font = New Font("Segoe UI", 13.0F, FontStyle.Bold), .AutoSize = True, .Location = New Point(tx, 12)})
+                                         .Font = Ui.F(13.0F, FontStyle.Bold), .AutoSize = True, .Location = New Point(tx, Ui.Px(12))})
             Controls.Add(New Label With {.Text = "KOCH Engineering · add-on for Alibre Design", .ForeColor = Color.FromArgb(&H18, &H5F, &HA5),
-                                         .AutoSize = True, .Location = New Point(tx + 2, 40)})
+                                         .AutoSize = True, .Location = New Point(tx + Ui.Px(2), Ui.Px(40))})
             Controls.Add(New Label With {.Text = "You have version " & Updater.Current & ". What's new:", .ForeColor = Color.DimGray,
-                                         .AutoSize = True, .Location = New Point(20, 72)})
+                                         .AutoSize = True, .Location = New Point(Ui.Px(20), Ui.Px(72))})
             Dim notes As New TextBox With {.Multiline = True, .ReadOnly = True, .ScrollBars = ScrollBars.Vertical,
                                            .BackColor = Color.FromArgb(&HF6, &HF7, &HF9), .BorderStyle = BorderStyle.FixedSingle,
-                                           .Location = New Point(20, 94), .Size = New Size(460, 168), .TabStop = False,
+                                           .Location = New Point(Ui.Px(20), Ui.Px(94)), .Size = New Size(Ui.Px(460), Ui.Px(168)), .TabStop = False,
                                            .Text = Updater.PlainNotes(rel.Notes)}
             Controls.Add(notes)
-            Dim page As New LinkLabel With {.Text = "Release page on GitHub", .AutoSize = True, .Location = New Point(18, 268),
+            Dim page As New LinkLabel With {.Text = "Release page on GitHub", .AutoSize = True, .Location = New Point(Ui.Px(18), Ui.Px(268)),
                                             .LinkBehavior = LinkBehavior.HoverUnderline}
             AddHandler page.LinkClicked, Sub()
                                              Try
@@ -453,24 +453,24 @@ Namespace Koch3DconnexionKeys
                                              End Try
                                          End Sub
             Controls.Add(page)
-            _auto = New CheckBox With {.Text = "Check for updates automatically", .AutoSize = True, .Location = New Point(300, 267),
+            _auto = New CheckBox With {.Text = "Check for updates automatically", .AutoSize = True, .Location = New Point(Ui.Px(300), Ui.Px(267)),
                                        .Checked = Updater.AutoCheck}
             AddHandler _auto.CheckedChanged, Sub() Updater.AutoCheck = _auto.Checked
             Controls.Add(_auto)
-            _status = New Label With {.AutoSize = False, .Location = New Point(20, 294), .Size = New Size(460, 34), .ForeColor = Color.FromArgb(&H18, &H5F, &HA5),
+            _status = New Label With {.AutoSize = False, .Location = New Point(Ui.Px(20), Ui.Px(294)), .Size = New Size(Ui.Px(460), Ui.Px(34)), .ForeColor = Color.FromArgb(&H18, &H5F, &HA5),
                                       .Text = If(Updater.ReloadCore IsNot Nothing,
                                                 "The update is installed right away, without closing Alibre Design. Windows asks for permission once.",
                                                 "The update is installed when you close Alibre Design. Windows asks for permission once.")}
             Controls.Add(_status)
 
-            _update = New Button With {.Text = "Update", .Size = New Size(150, 32), .Location = New Point(20, 334),
+            _update = New Button With {.Text = "Update", .Size = New Size(Ui.Px(150), Ui.Px(32)), .Location = New Point(Ui.Px(20), Ui.Px(334)),
                                        .FlatStyle = FlatStyle.Flat, .BackColor = Color.FromArgb(&H19, &H19, &H19), .ForeColor = Color.White}
             _update.FlatAppearance.BorderSize = 0
             AddHandler _update.Click, AddressOf OnUpdate
-            _later = New Button With {.Text = "Later", .Size = New Size(100, 32), .Location = New Point(260, 334), .FlatStyle = FlatStyle.Flat}
+            _later = New Button With {.Text = "Later", .Size = New Size(Ui.Px(100), Ui.Px(32)), .Location = New Point(Ui.Px(260), Ui.Px(334)), .FlatStyle = FlatStyle.Flat}
             _later.FlatAppearance.BorderColor = Color.Silver
             AddHandler _later.Click, Sub() Close()
-            _skip = New Button With {.Text = "Skip this version", .Size = New Size(120, 32), .Location = New Point(366, 334), .FlatStyle = FlatStyle.Flat}
+            _skip = New Button With {.Text = "Skip this version", .Size = New Size(Ui.Px(120), Ui.Px(32)), .Location = New Point(Ui.Px(366), Ui.Px(334)), .FlatStyle = FlatStyle.Flat}
             _skip.FlatAppearance.BorderColor = Color.Silver
             AddHandler _skip.Click, Sub()
                                         Updater.Skip(_rel.Version)

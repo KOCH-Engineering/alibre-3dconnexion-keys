@@ -1,4 +1,4 @@
-' KOCH 3Dconnexion Keys - the "3Dconnexion keys" dialog
+' KOCH 3Dconnexion Keys - the "3Dconnexion Keys" dialog
 ' (c) 2026 KOCH Engineering - MIT License
 
 Imports System.Collections.Generic
@@ -19,9 +19,9 @@ Namespace Koch3DconnexionKeys
         Private _device As Integer            ' 0 = SpaceMouse Enterprise LCD keys, 1 = Keyboard Pro, 2 = radial menu
         Private _rowsLabel As Label
         Private _modeHint As Label
-        Private ReadOnly _hintTip As New ToolTip()
+        Private ReadOnly _hintTip As New ToolTip() With {.ShowAlways = True}
         Private ReadOnly _previewLabel As Label
-        Private ReadOnly _previewTip As New ToolTip()
+        Private ReadOnly _previewTip As New ToolTip() With {.ShowAlways = True}
 
         Private ReadOnly _tabs As New List(Of ContextTab)
         Private ReadOnly _groupTabs As New List(Of ContextTab)
@@ -33,6 +33,7 @@ Namespace Koch3DconnexionKeys
         Private ReadOnly _auto As CheckBox
         Private ReadOnly _radial2 As CheckBox
         Private _radial2Button As Button
+        Private _now As NowLink          ' only while another mode than Alibre's is shown
         Private ReadOnly _showAll As CheckBox
         Private _loading As Boolean
         ' Alibre commands found in its ribbons that are not (yet) in the catalog
@@ -69,30 +70,31 @@ Namespace Koch3DconnexionKeys
                                        _previewTimer.Dispose()
                                    End Sub
             _previewTimer.Start()
+            Ui.Refresh(714)       ' Windows' scale now; the window's height at 100 %
             _settings = settings
             _context = If(Contexts.All.Contains(startContext), startContext, "Part")
             _alibreMode = If(Contexts.All.Contains(startContext), startContext, "")
 
-            Text = "3Dconnexion keys"
-            Font = New Font("Segoe UI", 9.0F)
+            Text = "3Dconnexion Keys"
+            Font = Ui.F(9.0F)
             FormBorderStyle = FormBorderStyle.FixedDialog
             MaximizeBox = False
             MinimizeBox = False
             ' not modal: Alibre can be used (and screenshots taken) while this window is open; it has its own taskbar button
             StartPosition = FormStartPosition.CenterScreen
             ShowInTaskbar = True
-            AutoScaleMode = AutoScaleMode.Dpi
-            ClientSize = New Size(760, 714)
+            AutoScaleMode = AutoScaleMode.None
+            ClientSize = New Size(Ui.Px(760), Ui.Px(714))
             BackColor = Color.White
 
             ' header
-            Dim title As New Label With {.Text = "3Dconnexion keys", .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
-                                         .Location = New Point(20, 14), .AutoSize = True}
-            ' credits block, always visible (top right, centred)
-            Const bw = 220
-            Dim bx = ClientSize.Width - 20 - bw
-            Dim by = 8
-            Dim brandTip As New ToolTip()
+            Dim title As New Label With {.Text = "3Dconnexion Keys", .Font = Ui.F(12.0F, FontStyle.Bold),
+                                         .Location = New Point(Ui.Px(20), Ui.Px(14)), .AutoSize = True}
+            ' credits block, always visible (top right, against the same right edge as "4 slots" and "Save to devices")
+            Dim edge = Ui.Px(740)
+            Dim textPad = Ui.Px(3)      ' the empty space a label keeps after its text
+            Dim by = Ui.Px(4)
+            Dim brandTip As New ToolTip() With {.ShowAlways = True}
             Dim openLinkedIn As LinkLabelLinkClickedEventHandler =
                 Sub(snd, ev)
                     Try
@@ -100,62 +102,74 @@ Namespace Koch3DconnexionKeys
                     Catch
                     End Try
                 End Sub
-            For Each ln In {"KOCH Engineering", "Henrik J. Koch", "Denmark © 2026"}
-                Dim bold = (ln = "KOCH Engineering")
-                Dim f = If(bold, New Font("Segoe UI", 9.0F, FontStyle.Bold), New Font("Segoe UI", 8.25F))
-                Dim h = TextRenderer.MeasureText(ln, f).Height
-                Dim lk As New LinkLabel With {.Text = ln, .Font = f, .AutoSize = False, .TextAlign = ContentAlignment.MiddleCenter,
-                                              .Location = New Point(bx, by), .Size = New Size(bw, h), .LinkBehavior = LinkBehavior.HoverUnderline,
-                                              .LinkColor = If(bold, Color.FromArgb(&H33, &H33, &H33), Accent), .ActiveLinkColor = Accent,
+            Dim logo As New LogoBox()
+            logo.Location = New Point(edge - logo.Width, by)
+            AddHandler logo.Click, Sub()
+                                       Using ab As New AboutForm()
+                                           ab.ShowDialog(Me)
+                                       End Using
+                                   End Sub
+            brandTip.SetToolTip(logo, "About KOCH 3Dconnexion Keys")
+            Controls.Add(logo)
+            by = logo.Bottom + Ui.Px(1)
+            For Each ln In {"Henrik J. Koch", "Denmark © " & Ui.Years(Date.Now)}
+                Dim f = Ui.F(8.25F)
+                Dim lk As New LinkLabel With {.Text = ln, .Font = f, .AutoSize = True,
+                                              .LinkBehavior = LinkBehavior.HoverUnderline,
+                                              .LinkColor = Accent, .ActiveLinkColor = Accent,
                                               .ForeColor = Color.Gray}
+                Dim right = edge
                 Select Case ln
-                    Case "KOCH Engineering"
-                        AddHandler lk.LinkClicked, Sub()
-                                                       Using ab As New AboutForm()
-                                                           ab.ShowDialog(Me)
-                                                       End Using
-                                                   End Sub
-                        brandTip.SetToolTip(lk, "About KOCH 3Dconnexion Keys")
                     Case "Henrik J. Koch"
                         AddHandler lk.LinkClicked, openLinkedIn
                         brandTip.SetToolTip(lk, "Open LinkedIn")
                         ' small icon right of the name: linkedin.png in the add-on folder if present, else a generic "open link" glyph
-                        Dim tw = TextRenderer.MeasureText(ln, f).Width
-                        Dim pic As New PictureBox With {.Size = New Size(17, 14), .Cursor = Cursors.Hand,
-                                                        .Location = New Point(bx + (bw + tw) \ 2 + 2, by + (h - 14) \ 2 - 2),
-                                                        .Image = LinkIcon(14), .SizeMode = PictureBoxSizeMode.Zoom}
+                        Dim isz = Ui.Px(14)
+                        right = edge - isz - Ui.Px(4)
+                        Dim pic As New PictureBox With {.Size = New Size(isz, isz), .Cursor = Cursors.Hand,
+                                                        .Location = New Point(edge - isz, by + (lk.GetPreferredSize(Size.Empty).Height - isz) \ 2),
+                                                        .Image = LinkIcon(Ui.Px(14)), .SizeMode = PictureBoxSizeMode.Zoom}
                         AddHandler pic.Click, Sub() openLinkedIn(pic, Nothing)
                         brandTip.SetToolTip(pic, "Open LinkedIn")
                         Controls.Add(pic)
                     Case Else
                         lk.LinkArea = New LinkArea(0, 0)
                 End Select
+                lk.Location = New Point(right + textPad - lk.PreferredWidth, by)
                 Controls.Add(lk)
-                by += h + 4
+                ' under the label's real height: Windows makes it higher than the text, and it covered the top of the next line
+                by = Math.Max(lk.Bottom, by + lk.GetPreferredSize(Size.Empty).Height)
             Next
             Controls.Add(title)
 
             ' 0.13: top-level tabs for Alibre's document kinds (Part & Assembly = the window as before, Sheet Metal, Weldment)
-            Dim gx = 20
+            Dim gx = Ui.Px(20)
             For Each grp In Contexts.Groups
-                Dim gt As New ContextTab With {.Text = grp, .Size = New Size(If(grp = "Part & Assembly", 190, 160), 34),
-                                               .Location = New Point(gx, 45), .Tag = grp, .Icon = If(grp = "Part & Assembly", "Part", Contexts.All.First(Function(c) Contexts.GroupOf(c) = grp))}
+                Dim gt As New ContextTab With {.Text = grp, .Size = New Size(If(grp = "Part & Assembly", Ui.Px(190), Ui.Px(160)), Ui.Px(34)),
+                                               .Location = New Point(gx, Ui.Px(45)), .Tag = grp, .Icon = If(grp = "Part & Assembly", "Part", Contexts.All.First(Function(c) Contexts.GroupOf(c) = grp))}
                 AddHandler gt.Click, AddressOf OnGroup
                 _groupTabs.Add(gt)
                 Controls.Add(gt)
-                gx += gt.Width + 2
+                gx += gt.Width + Ui.Px(2)
             Next
-            Controls.Add(New Label With {.BackColor = Color.Gainsboro, .Location = New Point(20, 79), .Size = New Size(720, 1)})
+            Controls.Add(New Label With {.BackColor = Color.Gainsboro, .Location = New Point(Ui.Px(20), Ui.Px(45) + Ui.Px(34)), .Size = New Size(Ui.Px(720), 1)})
             ' context: tabs with a blue bar under the chosen one (what Alibre window the layout is for)
             For Each c In Contexts.All
                 Dim tab As New ContextTab With {.Text = Contexts.ModeTab(c), .Icon = If(c.EndsWith("Sketch"), "Sketch", c),
-                                                .Size = New Size(128, 34), .Location = New Point(20, 83), .Tag = c,
+                                                .Size = New Size(Ui.Px(128), Ui.Px(34)), .Location = New Point(Ui.Px(20), Ui.Px(83)), .Tag = c,
                                                 .IsAlibreMode = (c = _alibreMode)}
                 AddHandler tab.Click, AddressOf OnTab
                 _tabs.Add(tab)
                 Controls.Add(tab)
             Next
-            Controls.Add(New Label With {.BackColor = Color.Gainsboro, .Location = New Point(20, 117), .Size = New Size(720, 1)})
+            Controls.Add(New Label With {.BackColor = Color.Gainsboro, .Location = New Point(Ui.Px(20), Ui.Px(83) + Ui.Px(34)), .Size = New Size(Ui.Px(720), 1)})
+            _now = New NowLink With {.Visible = False}
+            AddHandler _now.Click, Sub()
+                                       Dim m = _alibreMode
+                                       Dim target = _tabs.FirstOrDefault(Function(t) CStr(t.Tag) = m)
+                                       If target IsNot Nothing Then OnTab(target, EventArgs.Empty)
+                                   End Sub
+            Controls.Add(_now)
             ShowGroup()
             SetAlibreMode(_alibreMode)
 
@@ -165,18 +179,18 @@ Namespace Koch3DconnexionKeys
             Dim unknown = Not hasMouse AndAlso Not hasKeyboard
             If unknown Then hasMouse = True : hasKeyboard = True
             _device = If(unknown, 2, If(hasMouse, 0, 1))
-            Dim devTip As New ToolTip()
-            Controls.Add(New Label With {.Text = "Device", .ForeColor = Color.DimGray, .AutoSize = True, .Location = New Point(20, 135)})
-            Dim dx = 74
+            Dim devTip As New ToolTip() With {.ShowAlways = True}
+            Controls.Add(New Label With {.Text = "Device", .ForeColor = Color.DimGray, .AutoSize = True, .Location = New Point(Ui.Px(20), Ui.Px(133))})
+            Dim dx = Ui.Px(68)
             For d = 0 To 3
                 If (d = 0 AndAlso Not hasMouse) OrElse (d = 1 AndAlso Not hasKeyboard) Then Continue For
-                Dim devFont As New Font("Segoe UI", 8.5F)
+                Dim devFont As Font = Ui.F(8.5F)
                 Dim devText = {"SpaceMouse Enterprise", "Keyboard Pro", "Radial menu", "Radial menu 2"}(d)
                 ' sized from the text: with larger text scaling a fixed width cut it off ("SpaceMouse Enterpr")
                 Dim devSize = TextRenderer.MeasureText(devText, devFont)
                 Dim b As New Button With {.Text = devText,
-                                          .FlatStyle = FlatStyle.Flat, .Size = New Size(Math.Max(If(d = 0, 150, 112), devSize.Width + 44), Math.Max(24, devSize.Height + 8)),
-                                          .Location = New Point(dx, 131),
+                                          .FlatStyle = FlatStyle.Flat, .Size = New Size(DeviceIconSize(d).Width + Ui.Px(6) + devSize.Width + Ui.Px(12), Ui.Px(32)),
+                                          .Location = New Point(dx, Ui.Px(125)),
                                           .Tag = d, .Font = devFont, .Cursor = Cursors.Hand, .TabStop = False}
                 b.FlatAppearance.BorderColor = Color.Silver
                 AddHandler b.Click, AddressOf OnDevice
@@ -188,12 +202,10 @@ Namespace Koch3DconnexionKeys
                 AddHandler b.Paint, Sub(sender, pe)
                                         Dim btn = CType(sender, Button)
                                         Dim tw = TextRenderer.MeasureText(pe.Graphics, label, btn.Font, Size.Empty, TextFormatFlags.NoPadding).Width
-                                        Const isz = 16, gap = 6
-                                        Dim x0 = (btn.Width - (isz + gap + tw)) \ 2
-                                        Using ic = DeviceGlyph(CInt(btn.Tag), btn.ForeColor)
-                                            pe.Graphics.DrawImage(ic, x0, (btn.Height - isz) \ 2)
-                                        End Using
-                                        TextRenderer.DrawText(pe.Graphics, label, btn.Font, New Rectangle(x0 + isz + gap, 0, tw + 2, btn.Height), btn.ForeColor,
+                                        Dim isz = DeviceIconSize(CInt(btn.Tag)), gap = Ui.Px(6)
+                                        Dim x0 = (btn.Width - (isz.Width + gap + tw)) \ 2
+                                        DrawDevice(pe.Graphics, CInt(btn.Tag), New Rectangle(x0, (btn.Height - isz.Height) \ 2, isz.Width, isz.Height))
+                                        TextRenderer.DrawText(pe.Graphics, label, btn.Font, New Rectangle(x0 + isz.Width + gap, 0, tw + 2, btn.Height), btn.ForeColor,
                                                               TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.NoPadding Or TextFormatFlags.SingleLine)
                                     End Sub
                 If d = 2 Then devTip.SetToolTip(b, "8 functions around the cursor, opened with the MENU button of any SpaceMouse" & vbCrLf &
@@ -209,63 +221,67 @@ Namespace Koch3DconnexionKeys
                 dx += b.Width - 1     ' borders overlap: one segmented control
             Next
             ' radial menu only: 8 slots or 4 bigger ones
-            Dim sx = Math.Max(600, dx + 16)
-            For Each n In {8, 4}
-                Dim szFont As New Font("Segoe UI", 8.5F)
+            ' placed from the right edge, so they are always inside the window (they used to follow the device buttons, also the
+            ' hidden "Radial menu 2", and left the window with larger text - seen in the forum, 0.13.0)
+            Dim sx = Ui.Px(740)
+            For Each n In {4, 8}
+                Dim szFont As Font = Ui.F(8.5F)
                 Dim szSize = TextRenderer.MeasureText(n & " slots", szFont)
                 Dim b As New Button With {.Text = n & " slots", .FlatStyle = FlatStyle.Flat,
-                                          .Size = New Size(Math.Max(64, szSize.Width + 16), Math.Max(24, szSize.Height + 8)),
-                                          .Location = New Point(sx, 131), .Tag = n, .Font = szFont,
+                                          .Size = New Size(szSize.Width + Ui.Px(10), Ui.Px(32)),
+                                          .Location = New Point(sx, Ui.Px(125)), .Tag = n, .Font = szFont,
                                           .Cursor = Cursors.Hand, .TabStop = False, .Visible = False}
-                sx += b.Width - 1
+                sx -= b.Width
+                b.Left = sx
+                sx += 1               ' borders overlap
                 b.FlatAppearance.BorderColor = Color.Silver
                 AddHandler b.Click, AddressOf OnRadialSize
                 devTip.SetToolTip(b, If(n = 8, "8 slots in this mode: more functions", "4 slots in this mode: bigger targets, easier to choose by tilting the cap"))
-                _sizes.Add(b)
+                _sizes.Insert(0, b)
                 Controls.Add(b)
             Next
             StyleSelectors()
 
             ' key preview
-            _previewLabel = New Label With {.ForeColor = Color.DimGray, .Location = New Point(20, 164), .AutoSize = True,
-                                            .MaximumSize = New Size(720, 0), .AutoEllipsis = True}
+            _previewLabel = New Label With {.ForeColor = Color.DimGray, .Location = New Point(Ui.Px(20), Ui.Px(164)), .AutoSize = True,
+                                            .MaximumSize = New Size(Ui.Px(720), 0), .AutoEllipsis = True}
             Controls.Add(_previewLabel)
-            _lcd = New LcdPreview(Me) With {.Location = New Point(20, 184), .Size = New Size(720, 150)}
+            _lcd = New LcdPreview(Me) With {.Location = New Point(Ui.Px(20), Ui.Px(184)), .Size = New Size(Ui.Px(720), Ui.Px(150))}
             Controls.Add(_lcd)
 
             ' 12 rows in two columns: keys 1-6 left, 7-12 right
             _rowsLabel = New Label With {.Text = "Function per key", .ForeColor = Color.DimGray,
-                                         .Location = New Point(20, 346), .AutoSize = True}
+                                         .Location = New Point(Ui.Px(20), Ui.Px(346)), .AutoSize = True}
             Controls.Add(_rowsLabel)
             _modeHint = New Label With {.ForeColor = Color.FromArgb(&HB4, &H5F, &H6), .AutoSize = True, .Visible = False}
             Controls.Add(_modeHint)
             ' the lists show only functions for this mode (and general ones); tick to see the other modes' too
             _showAll = New CheckBox With {.Text = "Show all functions", .ForeColor = Color.DimGray, .AutoSize = True,
-                                          .Location = New Point(540, 344), .TabStop = False}
+                                          .Location = New Point(Ui.Px(540), Ui.Px(344)), .TabStop = False}
             AddHandler _showAll.CheckedChanged, Sub(s, e) LoadContext()
-            Dim allTip As New ToolTip()
+            Dim allTip As New ToolTip() With {.ShowAlways = True}
             allTip.SetToolTip(_showAll, "Off: only functions that work in this mode, plus your own and general ones." & vbCrLf &
                                         "On: all functions; those that don't work in this mode are marked (they give a warning if used here).")
             Controls.Add(_showAll)
             For i = 0 To Contexts.KeyCount - 1
-                Dim row As New Panel With {.Size = New Size(356, 36)}
-                Dim lbl As New Label With {.Text = "Key", .Location = New Point(4, 10), .AutoSize = True, .ForeColor = Color.DimGray}
-                Dim num As New Label With {.Text = CStr(i + 1), .Location = New Point(30, 10), .AutoSize = True,
+                Dim row As New Panel With {.Size = New Size(Ui.Px(356), Ui.Px(36))}
+                Dim lbl As New Label With {.Text = "Key", .Location = New Point(Ui.Px(4), Ui.Px(10)), .AutoSize = True, .ForeColor = Color.DimGray}
+                Dim num As New Label With {.Text = CStr(i + 1), .Location = New Point(Ui.Px(30), Ui.Px(10)), .AutoSize = True,
                                            .ForeColor = Red, .Font = New Font(Font, FontStyle.Bold)}
                 Dim keyIx = i
-                Dim cb As New FunctionPicker With {.Location = New Point(54, 6), .Size = New Size(230, 24), .Tag = i}
+                Dim cb As New FunctionPicker With {.Location = New Point(Ui.Px(54), Ui.Px(6)), .Size = New Size(Ui.Px(230), Ui.Px(24)), .Tag = i}
                 cb.Drawer = Sub(g, r, item, sel, inList, fnt) DrawChoice(g, r, item, sel, inList, fnt, keyIx)
                 AddHandler cb.SelectionChanged, AddressOf OnCombo
                 AddHandler cb.Enter, Sub(s, e) SelectKey(CInt(CType(s, Control).Tag), False)
-                Dim icon As New Button With {.Text = "", .Size = New Size(32, 26), .Location = New Point(318, 5), .Tag = i,
+                Dim icon As New Button With {.Text = "", .Size = New Size(Ui.Px(32), Ui.Px(26)), .Location = New Point(Ui.Px(318), Ui.Px(5)), .Tag = i,
                                              .FlatStyle = FlatStyle.Flat}
                 icon.FlatAppearance.BorderColor = Color.Silver
                 AddHandler icon.Click, AddressOf OnPickIcon
-                Dim tip As New ToolTip()
+                Dim tip As New ToolTip() With {.ShowAlways = True}
                 tip.SetToolTip(icon, "Pick an icon for this function")
                 ' clear this key/slot (back to 3DxWare's default, or an empty radial slot)
-                Dim clr As New Button With {.Text = "✕", .Size = New Size(26, 26), .Location = New Point(288, 5), .Tag = i,
-                                            .FlatStyle = FlatStyle.Flat, .ForeColor = Color.Gray, .Font = New Font("Segoe UI", 8.0F),
+                Dim clr As New Button With {.Text = "✕", .Size = New Size(Ui.Px(26), Ui.Px(26)), .Location = New Point(Ui.Px(288), Ui.Px(5)), .Tag = i,
+                                            .FlatStyle = FlatStyle.Flat, .ForeColor = Color.Gray, .Font = Ui.F(8.0F),
                                             .TabStop = False, .Cursor = Cursors.Hand}
                 clr.FlatAppearance.BorderSize = 0
                 clr.FlatAppearance.MouseOverBackColor = Color.FromArgb(&HFB, &HE4, &HE4)
@@ -278,28 +294,28 @@ Namespace Koch3DconnexionKeys
             Next
 
             _auto = New CheckBox With {.Text = "Switch layout automatically with the active Alibre window",
-                                       .Location = New Point(22, 600), .AutoSize = True, .Checked = _settings.AutoSwitch}
+                                       .Location = New Point(Ui.Px(22), Ui.Px(600)), .AutoSize = True, .Checked = _settings.AutoSwitch}
             Controls.Add(_auto)
-            _radial2 = New CheckBox With {.Text = "Radial menu 2 on the right button", .Location = New Point(440, 600),
+            _radial2 = New CheckBox With {.Text = "Radial menu 2 on the right button", .Location = New Point(Ui.Px(440), Ui.Px(600)),
                                           .AutoSize = True, .Checked = _settings.Radial2}
-            Dim r2Tip As New ToolTip()
+            Dim r2Tip As New ToolTip() With {.ShowAlways = True}
             r2Tip.SetToolTip(_radial2, "SpaceMouse Compact and Wireless: the right button opens a second radial menu" & vbCrLf &
                                        "(one per mode) instead of Fit. Off: the right button is Fit as before.")
             AddHandler _radial2.CheckedChanged, AddressOf OnRadial2
             Controls.Add(_radial2)
 
             Dim profile As New Label With {.Text = "3DxWare profile: " & DxWareProfile.FindProfile(), .ForeColor = Color.Gray,
-                                           .Location = New Point(22, 626), .Size = New Size(720, 18), .AutoEllipsis = True}
+                                           .Location = New Point(Ui.Px(22), Ui.Px(626)), .Size = New Size(Ui.Px(720), Ui.Px(18)), .AutoEllipsis = True}
             Controls.Add(profile)
 
             ' bottom buttons
-            Dim sep As New Label With {.BorderStyle = BorderStyle.Fixed3D, .Location = New Point(20, 652), .Size = New Size(720, 2)}
+            Dim sep As New Label With {.BorderStyle = BorderStyle.Fixed3D, .Location = New Point(Ui.Px(20), Ui.Px(652)), .Size = New Size(Ui.Px(720), Ui.Px(2))}
             Controls.Add(sep)
-            Dim edit = MakeButton("Edit functions…", 20, 666, 120)
-            Dim imp = MakeButton("Import layout…", 146, 666, 112)
-            Dim exp = MakeButton("Export layout…", 264, 666, 112)
-            Dim cancel = MakeButton("Cancel", 500, 666, 90)
-            Dim save = MakeButton("Save to devices", 596, 666, 144)
+            Dim edit = MakeButton("Edit functions…", Ui.Px(20), Ui.Px(666), Ui.Px(120))
+            Dim imp = MakeButton("Import layout…", Ui.Px(146), Ui.Px(666), Ui.Px(112))
+            Dim exp = MakeButton("Export layout…", Ui.Px(264), Ui.Px(666), Ui.Px(112))
+            Dim cancel = MakeButton("Cancel", Ui.Px(500), Ui.Px(666), Ui.Px(90))
+            Dim save = MakeButton("Save to devices", Ui.Px(596), Ui.Px(666), Ui.Px(144))
             ' the one action that saves: solid blue - the same blue as the chosen tab and device, at full strength
             ' (Henrik 2026-12-15: the chosen device and Save to devices belong together)
             save.BackColor = Accent
@@ -433,7 +449,7 @@ Namespace Koch3DconnexionKeys
                     g.FillRectangle(bg, r)
                 End Using
                 Using hf As New Font(fnt, FontStyle.Bold)
-                    TextRenderer.DrawText(g, item.ToString(), hf, New Rectangle(r.X + 6, r.Y, r.Width - 8, r.Height), Accent,
+                    TextRenderer.DrawText(g, item.ToString(), hf, New Rectangle(r.X + Ui.Px(6), r.Y, r.Width - Ui.Px(8), r.Height), Accent,
                                           TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.EndEllipsis)
                 End Using
                 Return
@@ -461,12 +477,12 @@ Namespace Koch3DconnexionKeys
                 ' in the open list the first line says what picking it does; in the closed box it shows the state
                 Dim txt = If(inList, If(RadialMode, "✕  Clear this slot (empty)", "✕  Clear this key (3DxWare default)"),
                              If(RadialMode, "(empty)", item.ToString()))
-                TextRenderer.DrawText(g, txt, fnt, New Rectangle(r.X + 26, r.Y, r.Width - 26, r.Height), dim_,
+                TextRenderer.DrawText(g, txt, fnt, New Rectangle(r.X + Ui.Px(26), r.Y, r.Width - Ui.Px(26), r.Height), dim_,
                                       TextFormatFlags.VerticalCenter Or TextFormatFlags.Left)
                 Return
             End If
-            Using icon = IconFor(f, 18)
-                g.DrawImage(icon, r.X + 3, r.Y + (r.Height - 18) \ 2)
+            Using icon = IconFor(f, Ui.Px(18))
+                g.DrawImage(icon, New Rectangle(r.X + Ui.Px(3), r.Y + (r.Height - icon.Height) \ 2, icon.Width, icon.Height))
             End Using
             Dim noKey = String.IsNullOrWhiteSpace(f.Shortcut)
             Dim right = If(noKey, If(Runnable(f), "run by add-on", "(not found)"), f.Shortcut)
@@ -475,11 +491,13 @@ Namespace Koch3DconnexionKeys
             Dim tabName = PlaceOf(f)(0)
             If inList AndAlso tabName <> "" Then right = tabName & "  ·  " & right
             If usedOn >= 0 Then right = If(RadialMode, "slot ", "key ") & (usedOn + 1) & "  ·  " & right
-            Dim rw = TextRenderer.MeasureText(right, fnt).Width + 6
-            TextRenderer.DrawText(g, f.Name, fnt, New Rectangle(r.X + 26, r.Y, r.Width - 26 - rw, r.Height),
+            Dim rw = TextRenderer.MeasureText(right, fnt).Width + Ui.Px(6)
+            ' in the closed box a long note ("(not in Part)") must not cover the icon: at least the icon and a little of the name stay
+            rw = Math.Min(rw, r.Width - Ui.Px(26 + 24))
+            TextRenderer.DrawText(g, f.Name, fnt, New Rectangle(r.X + Ui.Px(26), r.Y, r.Width - Ui.Px(26) - rw, r.Height),
                                   If(noKey AndAlso Not Runnable(f), dim_, fore), TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.EndEllipsis)
             TextRenderer.DrawText(g, right, fnt, New Rectangle(r.Right - rw, r.Y, rw - 2, r.Height), dim_,
-                                  TextFormatFlags.VerticalCenter Or TextFormatFlags.Right)
+                                  TextFormatFlags.VerticalCenter Or TextFormatFlags.Right Or TextFormatFlags.EndEllipsis)
         End Sub
 
         ' A Part command in the Assembly list etc. - still allowed (e.g. editing a part inside an assembly), only marked
@@ -513,7 +531,7 @@ Namespace Koch3DconnexionKeys
         End Function
 
         Private Function MakeButton(text As String, x As Integer, y As Integer, w As Integer) As Button
-            Dim b As New Button With {.Text = text, .Location = New Point(x, y), .Size = New Size(w, 30)}
+            Dim b As New Button With {.Text = text, .Location = New Point(x, y), .Size = New Size(w, Ui.Px(30))}
             Controls.Add(b)
             Return b
         End Function
@@ -608,33 +626,61 @@ Namespace Koch3DconnexionKeys
         End Sub
 
         ' chosen tab: bold, blue, bar underneath - chosen device and slot count: light blue with blue text
-        ''' <summary>Small line icons for the Device row, drawn here (not 3Dconnexion's product pictures): 0 SpaceMouse
-        ''' Enterprise (display, keys, cap), 1 Keyboard Pro (keys), 2 radial menu, 3 radial menu 2 (on the right button).</summary>
-        Friend Shared Function DeviceGlyph(device As Integer, col As Color) As Bitmap
-            Dim bmp As New Bitmap(16, 16)
-            Using g = Graphics.FromImage(bmp), pen As New Pen(col, 1.2F), br As New SolidBrush(col)
-                g.SmoothingMode = SmoothingMode.AntiAlias
-                Select Case device
-                    Case 0
-                        g.DrawRectangle(pen, 1, 1, 14, 14)                 ' body
-                        g.FillRectangle(br, 3, 3, 10, 3)                   ' display
-                        g.DrawEllipse(pen, 5, 8, 6, 6)                     ' cap
-                    Case 1
-                        g.DrawRectangle(pen, 0.5F, 3.5F, 15, 9)            ' keyboard
-                        For x = 0 To 3
-                            g.FillRectangle(br, 2 + x * 3.3F, 5.5F, 2, 2)    ' a row of keys
-                        Next
-                        g.FillRectangle(br, 4, 9.5F, 8, 1.5F)              ' space bar
-                    Case Else
-                        g.DrawEllipse(pen, 1, 1, 14, 14)
-                        g.DrawEllipse(pen, 5.5F, 5.5F, 5, 5)
-                        g.DrawLine(pen, 3, 3, 6.3F, 6.3F) : g.DrawLine(pen, 13, 3, 9.7F, 6.3F)
-                        g.DrawLine(pen, 3, 13, 6.3F, 9.7F) : g.DrawLine(pen, 13, 13, 9.7F, 9.7F)
-                        If device = 3 Then g.FillEllipse(br, 11, 0, 5, 5)  ' a dot: the second menu
-                End Select
-            End Using
-            Return bmp
+        Private Shared ReadOnly _deviceImages As New Dictionary(Of String, Image)
+
+        ' the device pictures are in the DLL (KOCH Engineering's own drawings, not 3Dconnexion's product pictures)
+        Private Shared Function DeviceImage(name As String) As Image
+            Dim img As Image = Nothing
+            If Not _deviceImages.TryGetValue(name, img) Then
+                Using st = GetType(ConfigForm).Assembly.GetManifestResourceStream(name), src = Image.FromStream(st)
+                    img = New Bitmap(src)
+                End Using
+                _deviceImages(name) = img
+            End If
+            Return img
         End Function
+
+        Private Shared Function DeviceIconSize(device As Integer) As Size
+            Select Case device
+                Case 0 : Return New Size(Ui.Px(19), Ui.Px(26))
+                Case 1 : Return New Size(Ui.Px(41), Ui.Px(16))
+                Case Else : Return New Size(Ui.Px(22), Ui.Px(22))
+            End Select
+        End Function
+
+        ''' <summary>Device row: 0 SpaceMouse Enterprise and 1 Keyboard Pro as small pictures; 2 and 3 the radial menus, drawn
+        ''' here in the same style (a wheel with a blue ring; 3 has a dot: the second menu, on the right button).</summary>
+        Private Shared Sub DrawDevice(g As Graphics, device As Integer, r As Rectangle)
+            Dim st = g.Save()
+            g.SmoothingMode = SmoothingMode.AntiAlias
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality
+            If device <= 1 Then
+                g.DrawImage(DeviceImage(If(device = 0, "device-enterprise.png", "device-keyboardpro.png")), r)
+            Else
+                Dim u = r.Width / 22.0F, cx = r.X + r.Width / 2.0F, cy = r.Y + r.Height / 2.0F
+                Dim ink = Color.FromArgb(&H1F, &H29, &H37)
+                Using line As New Pen(ink, 1.2F * u), ring As New Pen(Color.FromArgb(&H1F, &H6F, &HE0), 2.0F * u),
+                      face As New SolidBrush(Color.FromArgb(&HE9, &HEC, &HF1))
+                    g.FillEllipse(face, cx - 10 * u, cy - 10 * u, 20 * u, 20 * u)
+                    For i = 0 To 7
+                        Dim a = (22.5 + i * 45) * Math.PI / 180
+                        g.DrawLine(line, cx + CSng(5 * u * Math.Cos(a)), cy + CSng(5 * u * Math.Sin(a)),
+                                         cx + CSng(10 * u * Math.Cos(a)), cy + CSng(10 * u * Math.Sin(a)))
+                    Next
+                    g.DrawEllipse(line, cx - 10 * u, cy - 10 * u, 20 * u, 20 * u)
+                    g.FillEllipse(Brushes.White, cx - 4.5F * u, cy - 4.5F * u, 9 * u, 9 * u)
+                    g.DrawEllipse(ring, cx - 4.5F * u, cy - 4.5F * u, 9 * u, 9 * u)
+                    If device = 3 Then
+                        Using dot As New SolidBrush(Color.FromArgb(&H1F, &H6F, &HE0))
+                            g.FillEllipse(Brushes.White, r.Right - 9 * u, r.Y - 0.5F * u, 9 * u, 9 * u)
+                            g.FillEllipse(dot, r.Right - 8 * u, r.Y + 0.5F * u, 7 * u, 7 * u)
+                        End Using
+                    End If
+                End Using
+            End If
+            g.Restore(st)
+        End Sub
 
         Private Sub StyleSelectors()
             For Each t In _tabs
@@ -662,24 +708,24 @@ Namespace Koch3DconnexionKeys
         ' the radial menu has 8 rows (4 + 4) and a taller preview; the keys have 12 rows (6 + 6)
         Private Sub ArrangeRows()
             Dim perCol = SlotCount \ 2
-            Dim extra = If(RadialMode, 76, 0)
-            _lcd.Height = 150 + extra
-            _rowsLabel.Top = 346 + extra
-            _showAll.Top = 344 + extra
+            Dim extra = If(RadialMode, Ui.Px(76), 0)
+            _lcd.Height = Ui.Px(150) + extra
+            _rowsLabel.Top = Ui.Px(346) + extra
+            _showAll.Top = Ui.Px(344) + extra
+            _rowsLabel.Text = If(RadialMode, "Function per slot (1 = top, then clockwise)", "Function per key")
             ' until the add-on has seen Alibre in this mode, the list is a guess - say so
             Dim unknown = Not ModeMemory.Knows(_context)
             _modeHint.Visible = unknown
             If unknown Then
                 _modeHint.Text = "⚠ " & Contexts.Title(_context) & " mode not seen yet - list is a guess"
-                _modeHint.Location = New Point(_rowsLabel.Right + 14, _rowsLabel.Top)
+                _modeHint.Location = New Point(_rowsLabel.Right + Ui.Px(14), _rowsLabel.Top)
                 _hintTip.SetToolTip(_modeHint, "The add-on learns which functions work in each mode by watching Alibre's ribbon." & vbCrLf &
                                                "Use Alibre in " & Contexts.Title(_context) & " mode for a few seconds and open this window again:" & vbCrLf &
                                                "then the list shows exactly what can be run there.")
             End If
-            _rowsLabel.Text = If(RadialMode, "Function per slot (1 = top, then clockwise)", "Function per key")
             For i = 0 To Contexts.KeyCount - 1
                 Dim col = i \ perCol
-                _rows(i).Location = New Point(20 + col * 364, 366 + extra + (i Mod perCol) * 38)
+                _rows(i).Location = New Point(Ui.Px(20) + col * Ui.Px(364), Ui.Px(366) + extra + (i Mod perCol) * Ui.Px(38))
                 _rows(i).Visible = i < SlotCount
                 _rows(i).Controls(0).Text = If(RadialMode, "Slot", "Key")
                 PlaceRowLabels(_rows(i))
@@ -694,10 +740,10 @@ Namespace Koch3DconnexionKeys
             ' (the order of the row's controls is used elsewhere - don't change it)
             Dim lw = CType(lbl, Label).PreferredWidth
             Dim nw = TextRenderer.MeasureText("12", num.Font).Width
-            lbl.Left = 4
+            lbl.Left = Ui.Px(4)
             num.Left = lbl.Left + lw
-            Dim cbLeft = Math.Max(54, num.Left + nw + 2)
-            cb.SetBounds(cbLeft, cb.Top, Math.Max(120, clr.Left - 4 - cbLeft), cb.Height)
+            Dim cbLeft = Math.Max(Ui.Px(54), num.Left + nw + Ui.Px(2))
+            cb.SetBounds(cbLeft, cb.Top, Math.Max(Ui.Px(120), clr.Left - Ui.Px(4) - cbLeft), cb.Height)
         End Sub
 
         Friend ReadOnly Property Settings As Settings
@@ -811,6 +857,21 @@ Namespace Koch3DconnexionKeys
                 _hintTip.SetToolTip(g, If(g.IsAlibreMode, "Alibre is in a " & CStr(g.Tag) & " window now", "Layouts for " & CStr(g.Tag) & " windows"))
                 g.Invalidate()
             Next
+            UpdateNow()
+        End Sub
+
+        ' says what the green dot means, and goes to Alibre's mode with one click; gone when that mode is already shown
+        Private Sub UpdateNow()
+            If _now Is Nothing Then Return
+            Dim show = _alibreMode <> "" AndAlso _alibreMode <> _context
+            If show Then
+                _now.Text = "Alibre is in " & Contexts.Title(_alibreMode)
+                Dim left = _tabs.Where(Function(t) Contexts.GroupOf(CStr(t.Tag)) = Contexts.GroupOf(_context)).Max(Function(t) t.Right) + Ui.Px(4)
+                Dim w = Math.Min(_now.WantedWidth, Ui.Px(740) - left)
+                _now.SetBounds(Ui.Px(740) - w, Ui.Px(88), w, Ui.Px(24))
+                _now.Invalidate()
+            End If
+            _now.Visible = show
         End Sub
 
         Private Sub UpdateIconButton(i As Integer)
@@ -818,7 +879,7 @@ Namespace Koch3DconnexionKeys
             Dim f = _settings.Find(CurrentLayout(i))
             _rows(i).Controls(3).Visible = f IsNot Nothing    ' ✕ only where there is something to clear
             Dim old = btn.Image
-            btn.Image = If(f Is Nothing, Nothing, Icons.Render(f, 20))
+            btn.Image = If(f Is Nothing, Nothing, Icons.Render(f, Ui.Px(20)))
             btn.Enabled = f IsNot Nothing
             If old IsNot Nothing Then old.Dispose()
         End Sub
@@ -848,13 +909,13 @@ Namespace Koch3DconnexionKeys
         ' only the mode tabs of the chosen top-level tab, side by side
         Private Sub ShowGroup()
             Dim grp = Contexts.GroupOf(_context)
-            Dim x = 20
+            Dim x = Ui.Px(20)
             For Each t In _tabs
                 Dim mine = Contexts.GroupOf(CStr(t.Tag)) = grp
                 t.Visible = mine
                 If mine Then
                     t.Left = x
-                    x += t.Width + 2
+                    x += t.Width + Ui.Px(2)
                 End If
             Next
             For Each g In _groupTabs
@@ -862,6 +923,7 @@ Namespace Koch3DconnexionKeys
                 g.IsAlibreMode = _alibreMode <> "" AndAlso Contexts.GroupOf(_alibreMode) = CStr(g.Tag)
                 g.Invalidate()
             Next
+            UpdateNow()
         End Sub
 
         Private Sub OnTab(sender As Object, e As EventArgs)
@@ -923,7 +985,7 @@ Namespace Koch3DconnexionKeys
                     f.Icon = Icons.ImportIcon(dlg.FileName, f)
                     Return True
                 Catch ex As Exception
-                    MessageBox.Show(owner, "Could not use that image: " & ex.Message, "3Dconnexion keys")
+                    MessageBox.Show(owner, "Could not use that image: " & ex.Message, "3Dconnexion Keys")
                     Return False
                 End Try
             End Using
@@ -943,7 +1005,7 @@ Namespace Koch3DconnexionKeys
                     _settings.ImportLayout(dlg.FileName)
                     LoadContext()
                 Catch ex As Exception
-                    MessageBox.Show(Me, "Could not import: " & ex.Message, "3Dconnexion keys")
+                    MessageBox.Show(Me, "Could not import: " & ex.Message, "3Dconnexion Keys")
                 End Try
             End Using
         End Sub
@@ -955,7 +1017,7 @@ Namespace Koch3DconnexionKeys
                 Try
                     _settings.ExportLayout(dlg.FileName)
                 Catch ex As Exception
-                    MessageBox.Show(Me, "Could not export: " & ex.Message, "3Dconnexion keys")
+                    MessageBox.Show(Me, "Could not export: " & ex.Message, "3Dconnexion Keys")
                 End Try
             End Using
         End Sub
@@ -974,7 +1036,7 @@ Namespace Koch3DconnexionKeys
                 Dim r = MessageBox.Show(Me, "These functions have no keyboard shortcut and are not in Alibre's ribbon, so their keys will show the name and icon but do nothing:" &
                                         vbCrLf & vbCrLf & String.Join(vbCrLf, missing) & vbCrLf & vbCrLf &
                                         "Give them a shortcut in 'Edit functions…' (the same as in Alibre). Save anyway?",
-                                        "3Dconnexion keys", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
+                                        "3Dconnexion Keys", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
                 If r <> DialogResult.Yes Then Return
             End If
             DialogResult = DialogResult.OK
@@ -1025,30 +1087,35 @@ Namespace Koch3DconnexionKeys
                 g.SmoothingMode = SmoothingMode.AntiAlias
                 g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit
                 Dim face = If(_selected, AccentBg, If(_hover, Color.FromArgb(&HF3, &HF5, &HF8), Color.White))
-                Using b As New SolidBrush(face), path = TopRounded(New Rectangle(0, 0, Width - 1, Height), 6)
+                Using b As New SolidBrush(face), path = TopRounded(New Rectangle(0, 0, Width - 1, Height), Ui.Px(6))
                     g.FillPath(b, path)
                 End Using
                 Dim col = If(_selected, Accent, Color.FromArgb(&H6B, &H6B, &H6B))
-                Using fnt As New Font("Segoe UI", 10.0F, If(_selected, FontStyle.Bold, FontStyle.Regular))
+                Using fnt As Font = Ui.F(10.0F, If(_selected, FontStyle.Bold, FontStyle.Regular))
                     Dim tw = TextRenderer.MeasureText(Text, fnt, Size.Empty, TextFormatFlags.NoPrefix).Width   ' "Part & Assembly": no mnemonic
-                    Const isz = 16
-                    Dim total = isz + 6 + tw
+                    Dim isz = Ui.Px(16), gap = Ui.Px(6), barH = Ui.Px(3)
+                    Dim total = isz + gap + tw
                     Dim x0 = (Width - total) \ 2
-                    Dim iy = (Height - 3 - isz) \ 2
-                    DrawIcon(g, If(Icon <> "", Icon, Text), New RectangleF(x0, iy, isz, isz), col)
-                    TextRenderer.DrawText(g, Text, fnt, New Rectangle(x0 + isz + 6, 0, tw + 4, Height - 3), col,
+                    Dim iy = (Height - barH - isz) \ 2
+                    ' the icons are drawn on a 16 x 16 grid
+                    Dim st = g.Save()
+                    g.TranslateTransform(x0, iy)
+                    g.ScaleTransform(isz / 16.0F, isz / 16.0F)
+                    DrawIcon(g, If(Icon <> "", Icon, Text), New RectangleF(0, 0, 16, 16), col)
+                    g.Restore(st)
+                    TextRenderer.DrawText(g, Text, fnt, New Rectangle(x0 + isz + gap, 0, tw + Ui.Px(4), Height - barH), col,
                                           TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
                     If IsAlibreMode Then
                         ' a clear green dot after the name: Alibre is in this mode now
-                        Const d = 10
+                        Dim d = Ui.Px(10)
                         Using dot As New SolidBrush(NowGreen)
-                            g.FillEllipse(dot, x0 + isz + 6 + tw + 4, (Height - 3 - d) \ 2, d, d)
+                            g.FillEllipse(dot, x0 + isz + gap + tw + Ui.Px(2), (Height - barH - d) \ 2, d, d)
                         End Using
                     End If
                 End Using
                 If _selected Then
                     Using bar As New SolidBrush(Accent)
-                        g.FillRectangle(bar, 0, Height - 3, Width, 3)
+                        g.FillRectangle(bar, 0, Height - Ui.Px(3), Width, Ui.Px(3))
                     End Using
                 End If
             End Sub
@@ -1110,11 +1177,12 @@ Namespace Koch3DconnexionKeys
             ' lines that fit whole, the last one ending in "…"
             Private Shared Sub DrawFittedName(g As Graphics, name As String, baseFont As Font, tr As Rectangle)
                 Const flags = TextFormatFlags.HorizontalCenter Or TextFormatFlags.Top Or TextFormatFlags.WordBreak
-                Dim size = baseFont.Size
+                Dim size = baseFont.Size           ' pixels, like all fonts from Ui.F
+                Dim minSize = size * 7.0F / 8.0F
                 Do
-                    Using f As New Font(baseFont.FontFamily, size, baseFont.Style)
+                    Using f As New Font(baseFont.FontFamily, size, baseFont.Style, GraphicsUnit.Pixel)
                         Dim need = TextRenderer.MeasureText(g, name, f, New Size(tr.Width, Integer.MaxValue), flags)
-                        If need.Height <= tr.Height OrElse size <= 7.0F Then
+                        If need.Height <= tr.Height OrElse size <= minSize Then
                             Dim lineH = TextRenderer.MeasureText(g, "Ag", f).Height
                             Dim lines = Math.Max(1, tr.Height \ Math.Max(1, lineH))
                             Dim fit As New Rectangle(tr.X, tr.Y, tr.Width, Math.Min(tr.Height, lines * lineH))
@@ -1136,11 +1204,11 @@ Namespace Koch3DconnexionKeys
             End Sub
 
             Private Function KeyRect(i As Integer) As Rectangle
-                Const pad = 10, gap = 6, groupGap = 18
+                Dim pad = Ui.Px(10), gap = Ui.Px(6), groupGap = Ui.Px(18)
                 If _owner.KeyboardMode Then
                     ' Keyboard Pro: one row of 12 keys in three groups of 4
                     Dim kw = (Width - 2 * pad - 9 * gap - 2 * groupGap) \ 12
-                    Dim kh = Math.Min(Height - 2 * pad, kw + 18)
+                    Dim kh = Math.Min(Height - 2 * pad, kw + Ui.Px(18))
                     Dim grp = i \ 4
                     Dim kx = pad + i * (kw + gap) + grp * (groupGap - gap)
                     Return New Rectangle(kx, (Height - kh) \ 2, kw, kh)
@@ -1165,25 +1233,25 @@ Namespace Koch3DconnexionKeys
                     Return
                 End If
                 Dim layout = _owner.CurrentLayout
-                Using numFont As New Font("Segoe UI", 8.0F, FontStyle.Bold),
-                      nameFont As New Font("Segoe UI", 8.0F),
+                Using numFont As Font = Ui.F(8.0F, FontStyle.Bold),
+                      nameFont As Font = Ui.F(8.0F),
                       redBrush As New SolidBrush(Red),
                       selPen As New Pen(Accent, 2)
                     For i = 0 To Contexts.KeyCount - 1
                         Dim r = KeyRect(i)
                         g.FillRectangle(Brushes.White, r)
                         If i = _owner.SelectedKey Then g.DrawRectangle(selPen, r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2)
-                        g.DrawString(CStr(i + 1), numFont, redBrush, r.X + 3, r.Y + 2)
+                        g.DrawString(CStr(i + 1), numFont, redBrush, r.X + Ui.Px(3), r.Y + Ui.Px(2))
                         Dim f = _owner.Settings.Find(layout(i))
                         If f Is Nothing Then
                             TextRenderer.DrawText(g, "default", nameFont, r, Color.Gray,
                                                   TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
                         Else
-                            Dim isz = If(_owner.KeyboardMode, 22, 28)
+                            Dim isz = Ui.Px(If(_owner.KeyboardMode, 22, 28))
                             Using icon = _owner.IconFor(f, isz)
-                                g.DrawImage(icon, r.X + (r.Width - isz) \ 2, r.Y + 12)
+                                g.DrawImage(icon, New Rectangle(r.X + (r.Width - isz) \ 2, r.Y + Ui.Px(12), isz, isz))
                             End Using
-                            Dim tr As New Rectangle(r.X + 2, r.Y + 14 + isz, r.Width - 4, r.Height - 16 - isz)
+                            Dim tr As New Rectangle(r.X + 2, r.Y + Ui.Px(14) + isz, r.Width - 4, r.Height - Ui.Px(16) - isz)
                             DrawFittedName(g, f.Name, nameFont, tr)
                         End If
                     Next
@@ -1199,7 +1267,7 @@ Namespace Koch3DconnexionKeys
 
             Private ReadOnly Property Outer As Single
                 Get
-                    Return Height / 2.0F - 24
+                    Return Height / 2.0F - Ui.Px(24)
                 End Get
             End Property
 
@@ -1223,7 +1291,7 @@ Namespace Koch3DconnexionKeys
                 Dim c = Center
                 Dim dx = p.X - c.X, dy = p.Y - c.Y
                 Dim r = Math.Sqrt(dx * dx + dy * dy)
-                If r < Outer * 0.3 OrElse r > Outer + 22 Then Return -1
+                If r < Outer * 0.3 OrElse r > Outer + Ui.Px(22) Then Return -1
                 Dim a = Math.Atan2(dy, dx) * 180 / Math.PI + 90 + SlotStep / 2   ' 0 at the top, clockwise
                 If a < 0 Then a += 360
                 If a >= 360 Then a -= 360
@@ -1234,8 +1302,8 @@ Namespace Koch3DconnexionKeys
                 Dim layout = _owner.CurrentLayout
                 Dim c = Center
                 Dim ro = Outer, ri = Outer * 0.3F
-                Using numFont As New Font("Segoe UI", 8.0F, FontStyle.Bold),
-                      nameFont As New Font("Segoe UI", 8.25F),
+                Using numFont As Font = Ui.F(8.0F, FontStyle.Bold),
+                      nameFont As Font = Ui.F(8.25F),
                       redBrush As New SolidBrush(Red),
                       linePen As New Pen(Color.FromArgb(&HD0, &HDC, &HE8), 1.5F),
                       selBrush As New SolidBrush(Color.FromArgb(&HC8, &HDF, &HF5)),
@@ -1259,29 +1327,29 @@ Namespace Koch3DconnexionKeys
                     g.DrawEllipse(linePen, c.X - ro, c.Y - ro, 2 * ro, 2 * ro)
                     g.FillEllipse(New SolidBrush(AccentBg), c.X - ri, c.Y - ri, 2 * ri, 2 * ri)
                     g.DrawEllipse(linePen, c.X - ri, c.Y - ri, 2 * ri, 2 * ri)
-                    TextRenderer.DrawText(g, "MENU", numFont, New Rectangle(CInt(c.X - ri), CInt(c.Y - 8), CInt(2 * ri), 16), Color.Gray,
+                    TextRenderer.DrawText(g, "MENU", numFont, New Rectangle(CInt(c.X - ri), CInt(c.Y) - Ui.Px(8), CInt(2 * ri), Ui.Px(16)), Color.Gray,
                                           TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
 
                     For i = 0 To Slots - 1
                         Dim rad = SlotAngle(i) * Math.PI / 180
                         Dim cos = CSng(Math.Cos(rad)), sin = CSng(Math.Sin(rad))
                         Dim f = _owner.Settings.Find(layout(i))
-                        Const isz = 26
+                        Dim isz = Ui.Px(26)
                         ' slot number near the MENU circle, icon further out - both on the slot's centre line
-                        Dim rn = ri + 11
+                        Dim rn = ri + Ui.Px(11)
                         Dim nx = c.X + rn * cos, ny = c.Y + rn * sin
-                        TextRenderer.DrawText(g, CStr(i + 1), numFont, New Rectangle(CInt(nx - 12), CInt(ny - 9), 24, 18), Red,
+                        TextRenderer.DrawText(g, CStr(i + 1), numFont, New Rectangle(CInt(nx) - Ui.Px(12), CInt(ny) - Ui.Px(9), Ui.Px(24), Ui.Px(18)), Red,
                                               TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
                         If f IsNot Nothing Then
-                            Dim ri2 = ro - isz / 2.0F - 6
+                            Dim ri2 = ro - isz / 2.0F - Ui.Px(6)
                             Dim ix = c.X + ri2 * cos, iy = c.Y + ri2 * sin
                             Using icon = _owner.IconFor(f, isz)
-                                g.DrawImage(icon, CInt(ix - isz / 2), CInt(iy - isz / 2))
+                                g.DrawImage(icon, New Rectangle(CInt(ix - isz / 2), CInt(iy - isz / 2), isz, isz))
                             End Using
                         End If
                         ' name outside the circle, pointing away from the centre
                         Dim name = If(f Is Nothing, "empty", f.Name)
-                        Dim lx = c.X + (ro + 8) * cos, ly = c.Y + (ro + 8) * sin
+                        Dim lx = c.X + (ro + Ui.Px(8)) * cos, ly = c.Y + (ro + Ui.Px(8)) * sin
                         Dim sz = TextRenderer.MeasureText(name, nameFont)
                         Dim tx As Single
                         If Math.Abs(cos) < 0.2 Then
@@ -1291,7 +1359,7 @@ Namespace Koch3DconnexionKeys
                         Else
                             tx = lx - sz.Width
                         End If
-                        Dim ty = If(Math.Abs(sin) < 0.2, ly - sz.Height / 2.0F, If(sin > 0, ly - 2, ly - sz.Height + 2))
+                        Dim ty = If(Math.Abs(sin) < 0.2, ly - sz.Height / 2.0F, If(sin > 0, ly - Ui.Px(2), ly - sz.Height + Ui.Px(2)))
                         TextRenderer.DrawText(g, name, nameFont, New Point(CInt(tx), CInt(ty)), If(f Is Nothing, Color.Gray, Color.Black))
                     Next
                 End Using

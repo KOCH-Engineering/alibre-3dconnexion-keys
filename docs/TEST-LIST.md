@@ -37,6 +37,9 @@ add-on's log (`%LOCALAPPDATA%\Alibre AddOns\Koch3DconnexionKeys\addon.log`) wher
 ## Display
 - [ ] LCD preview: no half-cut names (key 12 "Deactivate Sketch").
 - [ ] With larger Windows text scaling (125 %/150 %): slot numbers 5–8 and "SpaceMouse Enterprise" are not clipped (bolsover).
+- [ ] Settings at 100 %, 125 % and 150 % display scaling, radial menu shown, with and without *Radial menu 2*: *8 slots / 4 slots*, "Boss Extrude" at the top of the wheel, the profile line and all buttons are whole (0.13.1).
+- [ ] Alibre in Part, click the Sketch tab: "● Alibre is in Part" at the right of the tabs; a click goes to Part and the line disappears. Also from Sheet Metal (0.13.1).
+- [ ] Hold the mouse still on a mode tab: the help text appears (0.13.1).
 - [ ] The green dot on the tab marks Alibre's current mode; the tooltip says so.
 
 ## Files

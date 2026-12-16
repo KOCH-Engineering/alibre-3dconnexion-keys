@@ -8,7 +8,7 @@
     <OptionStrict>On</OptionStrict>
     <OptionInfer>On</OptionInfer>
     <OptionExplicit>On</OptionExplicit>
-    <Version>0.13.0</Version>
+    <Version>0.13.1</Version>
     <Product>KOCH 3Dconnexion Keys (KOCH Engineering)</Product>
     <AssemblyTitle>KOCH 3Dconnexion Keys core</AssemblyTitle>
     <Company>KOCH Engineering</Company>
@@ -34,6 +34,10 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="images\*.png" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

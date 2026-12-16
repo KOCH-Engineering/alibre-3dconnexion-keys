@@ -24,7 +24,7 @@ Namespace Koch3DconnexionKeys
         Private ReadOnly _list As ListView
         Private ReadOnly _filter As TextBox
         Private ReadOnly _onlyShortcut As CheckBox
-        Private ReadOnly _images As New ImageList With {.ImageSize = New Size(24, 24), .ColorDepth = ColorDepth.Depth32Bit}
+        Private ReadOnly _images As New ImageList With {.ImageSize = New Size(Ui.Px(24), Ui.Px(24)), .ColorDepth = ColorDepth.Depth32Bit}
         Private ReadOnly _checked As New HashSet(Of FoundCommand)
         Private _filling As Boolean
 
@@ -33,14 +33,14 @@ Namespace Koch3DconnexionKeys
         Public Sub New(settings As Settings)
             _settings = settings
             Text = "Import functions from Alibre"
-            Font = New Font("Segoe UI", 9.0F)
+            Font = Ui.F(9.0F)
             FormBorderStyle = FormBorderStyle.Sizable
             MinimizeBox = False
             StartPosition = FormStartPosition.CenterParent
             ShowInTaskbar = False
-            AutoScaleMode = AutoScaleMode.Dpi
-            ClientSize = New Size(720, 560)
-            MinimumSize = New Size(560, 400)
+            AutoScaleMode = AutoScaleMode.None
+            ClientSize = New Size(Ui.Px(720), Ui.Px(560))
+            MinimumSize = New Size(Ui.Px(560), Ui.Px(400))
             BackColor = Color.White
 
             Cursor = Cursors.WaitCursor
@@ -50,34 +50,34 @@ Namespace Koch3DconnexionKeys
                 Diag.Log("Import: " & line)
             Next
 
-            Dim info As New Label With {.Location = New Point(12, 12), .Size = New Size(696, 34), .Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right,
+            Dim info As New Label With {.Location = New Point(Ui.Px(12), Ui.Px(12)), .Size = New Size(Ui.Px(696), Ui.Px(34)), .Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right,
                                         .Text = "These are the commands in Alibre's open windows. Tick the ones you want on your 3Dconnexion keys. " &
                                                 "Open a part, an assembly, a sketch and a drawing first to see all of them."}
             Controls.Add(info)
-            Controls.Add(New Label With {.Text = "Search", .Location = New Point(12, 56), .AutoSize = True})
-            _filter = New TextBox With {.Location = New Point(64, 52), .Size = New Size(240, 24)}
+            Controls.Add(New Label With {.Text = "Search", .Location = New Point(Ui.Px(12), Ui.Px(56)), .AutoSize = True})
+            _filter = New TextBox With {.Location = New Point(Ui.Px(64), Ui.Px(52)), .Size = New Size(Ui.Px(240), Ui.Px(24))}
             AddHandler _filter.TextChanged, Sub() Fill()
             Controls.Add(_filter)
-            _onlyShortcut = New CheckBox With {.Text = "Only commands with a keyboard shortcut", .Location = New Point(320, 54), .AutoSize = True, .Checked = True}
+            _onlyShortcut = New CheckBox With {.Text = "Only commands with a keyboard shortcut", .Location = New Point(Ui.Px(320), Ui.Px(54)), .AutoSize = True, .Checked = True}
             AddHandler _onlyShortcut.CheckedChanged, Sub() Fill()
             Controls.Add(_onlyShortcut)
 
-            _list = New ListView With {.Location = New Point(12, 84), .Size = New Size(696, 420), .View = View.Details, .CheckBoxes = True,
+            _list = New ListView With {.Location = New Point(Ui.Px(12), Ui.Px(84)), .Size = New Size(Ui.Px(696), Ui.Px(420)), .View = View.Details, .CheckBoxes = True,
                                        .FullRowSelect = True, .SmallImageList = _images, .HideSelection = False,
                                        .Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right}
-            _list.Columns.Add("Command", 260)
-            _list.Columns.Add("Shortcut", 130)
-            _list.Columns.Add("Ribbon", 280)
+            _list.Columns.Add("Command", Ui.Px(260))
+            _list.Columns.Add("Shortcut", Ui.Px(130))
+            _list.Columns.Add("Ribbon", Ui.Px(280))
             AddHandler _list.ItemChecked, AddressOf OnChecked
             Controls.Add(_list)
 
-            Dim note As New Label With {.Location = New Point(12, 516), .Size = New Size(440, 34), .ForeColor = Color.DimGray,
+            Dim note As New Label With {.Location = New Point(Ui.Px(12), Ui.Px(516)), .Size = New Size(Ui.Px(440), Ui.Px(34)), .ForeColor = Color.DimGray,
                                         .Anchor = AnchorStyles.Bottom Or AnchorStyles.Left,
                                         .Text = "Icons are copied from Alibre into your own settings folder only."}
             Controls.Add(note)
-            Dim ok As New Button With {.Text = "Import ticked", .Size = New Size(120, 30), .Location = New Point(492, 518),
+            Dim ok As New Button With {.Text = "Import ticked", .Size = New Size(Ui.Px(120), Ui.Px(30)), .Location = New Point(Ui.Px(492), Ui.Px(518)),
                                        .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right}
-            Dim cancel As New Button With {.Text = "Cancel", .Size = New Size(84, 30), .Location = New Point(624, 518),
+            Dim cancel As New Button With {.Text = "Cancel", .Size = New Size(Ui.Px(84), Ui.Px(30)), .Location = New Point(Ui.Px(624), Ui.Px(518)),
                                            .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right, .DialogResult = DialogResult.Cancel}
             AddHandler ok.Click, AddressOf OnImport
             Controls.Add(ok)

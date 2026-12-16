@@ -1,7 +1,12 @@
 # Changelog
 
-
-
+## 0.13.1 – 2026-12-16
+- **Windows display scaling (125 %, 150 % …):** all windows of the add-on now grow together with the text. Before, only the text grew, so *8 slots / 4 slots*, the top name of the radial menu and the profile line could be cut off (reported in the forum). On a small screen the window is kept small enough to fit.
+- **8 slots / 4 slots** are always inside the window, also with *Radial menu 2* turned on.
+- **"● Alibre is in Part"** beside the mode tabs says what the green dot means while you look at another mode; click it to go there.
+- **New device icons** in the Device row, and the KOCH Engineering logo in the settings and About windows.
+- The help texts on the mode tabs appear again.
+- A long note in a function box ("(not in Part)") no longer covers the icon, and the "mode not seen yet" note no longer lies under the text next to it.
 
 ## 0.13.0 – 2026-12-15
 - **Sheet Metal and Weldment get their own layouts** (asked for in the forum). The settings window has three tabs at the top: *Part & Assembly* (as before), *Sheet Metal* and *Weldment* – each with its own Sketch. The add-on recognises a sheet metal or weldment window by Alibre's own command names, so it works in every Alibre language. The green dot shows which one Alibre is in.

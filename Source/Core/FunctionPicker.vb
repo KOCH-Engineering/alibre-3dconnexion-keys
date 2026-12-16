@@ -54,13 +54,13 @@ Namespace Koch3DconnexionKeys
                 e.Graphics.DrawRectangle(p, 0, 0, r.Width - 1, r.Height - 1)
             End Using
             ' arrow
-            Dim ax = r.Right - 16
-            Dim ay = r.Height \ 2 - 2
+            Dim ax = r.Right - Ui.Px(16)
+            Dim ay = r.Height \ 2 - Ui.Px(2)
             Using b As New SolidBrush(Color.DimGray)
-                e.Graphics.FillPolygon(b, New Point() {New Point(ax, ay), New Point(ax + 8, ay), New Point(ax + 4, ay + 4)})
+                e.Graphics.FillPolygon(b, New Point() {New Point(ax, ay), New Point(ax + Ui.Px(8), ay), New Point(ax + Ui.Px(4), ay + Ui.Px(4))})
             End Using
             If Drawer IsNot Nothing AndAlso _selected IsNot Nothing Then
-                Drawer.Invoke(e.Graphics, New Rectangle(1, 1, r.Width - 22, r.Height - 2), _selected, False, False, Font)
+                Drawer.Invoke(e.Graphics, New Rectangle(1, 1, r.Width - Ui.Px(22), r.Height - 2), _selected, False, False, Font)
             End If
         End Sub
 
@@ -134,11 +134,11 @@ Namespace Koch3DconnexionKeys
                 Margin = Padding.Empty
                 DropShadowEnabled = True
 
-                _panel = New Panel With {.Size = New Size(Math.Max(owner.Width, 380), 380), .BackColor = Color.White, .Padding = New Padding(4)}
+                _panel = New Panel With {.Size = New Size(Math.Max(owner.Width, Ui.Px(380)), Ui.Px(380)), .BackColor = Color.White, .Padding = New Padding(4)}
                 _search = New TextBox With {.Dock = DockStyle.Top, .Font = owner.Font}
-                _list = New ListBox With {.Dock = DockStyle.Fill, .DrawMode = DrawMode.OwnerDrawFixed, .ItemHeight = 22,
+                _list = New ListBox With {.Dock = DockStyle.Fill, .DrawMode = DrawMode.OwnerDrawFixed, .ItemHeight = Ui.Px(22),
                                           .IntegralHeight = False, .BorderStyle = BorderStyle.None, .Font = owner.Font}
-                Dim hint As New Label With {.Dock = DockStyle.Top, .Height = 18, .ForeColor = Color.Gray, .Font = owner.Font,
+                Dim hint As New Label With {.Dock = DockStyle.Top, .Height = Ui.Px(18), .ForeColor = Color.Gray, .Font = owner.Font,
                                             .Text = "Type to search · Enter to choose · Esc to close"}
                 _panel.Controls.Add(_list)
                 _panel.Controls.Add(hint)
@@ -155,7 +155,7 @@ Namespace Koch3DconnexionKeys
 
                 Dim host As New ToolStripControlHost(_panel) With {.AutoSize = False, .Size = _panel.Size, .Margin = Padding.Empty, .Padding = Padding.Empty}
                 Items.Add(host)
-                Size = New Size(_panel.Width + 2, _panel.Height + 2)
+                Size = New Size(_panel.Width + Ui.Px(2), _panel.Height + Ui.Px(2))
 
                 _search.Text = initialText
                 _search.SelectionStart = _search.Text.Length

@@ -2,9 +2,11 @@
 
 The rule for everything: **the add-on does what the user would do with the mouse** – the button on Alibre's ribbon now, in the window the user works in. Run [docs/TEST-LIST.md](docs/TEST-LIST.md) before every release.
 
-- **Larger Windows text scaling (125 % / 150 % / "Make text bigger")** – 0.11.2 fixed what bolsover saw; ask him for a new screenshot to confirm.
+- **Larger Windows text scaling (125 % / 150 % / "Make text bigger")** – 0.11.2 fixed what bolsover saw; ask him for a new screenshot to confirm. 0.13.1 scales all windows with the text (Ui.vb); seen on Windows at 100 % only, 125/150 % only in a Linux test - waiting for his screenshot.
 
 
+
+- **Next time the loader changes anyway** (needs Alibre closed): rename the menu item "3Dconnexion keys…" to "Settings…", write "3Dconnexion Keys" (capital K) in the loader's message boxes and shorten its tooltip - it has the same name as the button above it and the tooltip covers the items below (Henrik 2026-12-16). Update README, USER-GUIDE, installer texts too.
 
 - **When Harold confirms radial menu 2 works:** ask him (reply or private message) whether he would make a YouTube video about the add-on - wait until he is happy with it (Henrik 2026-12-15). Draft: "Thanks for testing, Harold! I've seen your videos on YouTube – would you consider making one about the add-on some day? ... No pressure at all – only if you find it useful."
 

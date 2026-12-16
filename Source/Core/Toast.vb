@@ -42,12 +42,12 @@ Namespace Koch3DconnexionKeys
             TopMost = True
             BackColor = Color.FromArgb(&H33, &H33, &H33)
             Dim lbl As New Label With {.Text = text, .AutoSize = True, .ForeColor = Color.White,
-                                       .Font = New Font("Segoe UI", 9.5F), .Location = New Point(10, 7)}
+                                       .Font = Ui.F(9.5F), .Location = New Point(Ui.Px(10), Ui.Px(7))}
             Controls.Add(lbl)
             Dim sz = TextRenderer.MeasureText(text, lbl.Font)
-            Size = New Size(sz.Width + 22, sz.Height + 14)
+            Size = New Size(sz.Width + Ui.Px(22), sz.Height + Ui.Px(14))
             Dim p = Cursor.Position
-            Location = New Point(p.X + 16, p.Y + 18)
+            Location = New Point(p.X + Ui.Px(16), p.Y + Ui.Px(18))
             Dim t As New Timer With {.Interval = 2200}
             AddHandler t.Tick, Sub()
                                    t.Stop()

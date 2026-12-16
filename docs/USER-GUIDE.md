@@ -41,7 +41,7 @@ At the top right you'll find who made the add-on: **KOCH Engineering** (click it
 Each mode has its own layout. The tab you choose decides which layout you are editing.
 
 - The window **opens on the mode Alibre is in** – Sketch too.
-- A **green dot** on a tab and the line **● Alibre is in Sketch mode** (top right) show where you are in Alibre right now. They follow Alibre live while the window is open. You can still click another tab to edit that mode – the missing dot tells you it is not the one you are in.
+- A **green dot** on a tab shows where you are in Alibre right now. While you look at another mode, the line **● Alibre is in Sketch** at the right of the tabs says the same; click it to go to that mode. They follow Alibre live while the window is open. You can still click another tab to edit that mode – the missing dot tells you it is not the one you are in.
 
 | Mode | Active when… |
 |---|---|

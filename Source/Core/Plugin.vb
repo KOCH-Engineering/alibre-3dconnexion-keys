@@ -371,7 +371,7 @@ Namespace Koch3DconnexionKeys
             Apply(target)
             MessageBox.Show(owner, "Saved. The keys now show the " & target & " layout." &
                             If(_settings.AutoSwitch, vbCrLf & "They will follow the active Alibre window.", ""),
-                            "3Dconnexion keys", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                            "3Dconnexion Keys", MessageBoxButtons.OK, MessageBoxIcon.Information)
         End Sub
 
         Public Sub Dispose() Implements IDisposable.Dispose

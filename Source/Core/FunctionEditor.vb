@@ -23,23 +23,23 @@ Namespace Koch3DconnexionKeys
         Public Sub New(settings As Settings)
             _settings = settings
             Text = "Edit functions"
-            Font = New Font("Segoe UI", 9.0F)
+            Font = Ui.F(9.0F)
             FormBorderStyle = FormBorderStyle.FixedDialog
             MaximizeBox = False
             MinimizeBox = False
             StartPosition = FormStartPosition.CenterParent
             ShowInTaskbar = False
-            AutoScaleMode = AutoScaleMode.Dpi
-            ClientSize = New Size(620, 440)
+            AutoScaleMode = AutoScaleMode.None
+            ClientSize = New Size(Ui.Px(620), Ui.Px(440))
             BackColor = Color.White
 
-            _list = New ListBox With {.Location = New Point(16, 16), .Size = New Size(250, 340), .IntegralHeight = False}
+            _list = New ListBox With {.Location = New Point(Ui.Px(16), Ui.Px(16)), .Size = New Size(Ui.Px(250), Ui.Px(340)), .IntegralHeight = False}
             AddHandler _list.SelectedIndexChanged, AddressOf OnSelect
             Controls.Add(_list)
 
-            Dim add As New Button With {.Text = "Add", .Location = New Point(16, 366), .Size = New Size(80, 28)}
-            Dim del As New Button With {.Text = "Delete", .Location = New Point(102, 366), .Size = New Size(80, 28)}
-            Dim imp As New Button With {.Text = "Import from Alibre…", .Location = New Point(16, 398), .Size = New Size(166, 28)}
+            Dim add As New Button With {.Text = "Add", .Location = New Point(Ui.Px(16), Ui.Px(366)), .Size = New Size(Ui.Px(80), Ui.Px(28))}
+            Dim del As New Button With {.Text = "Delete", .Location = New Point(Ui.Px(102), Ui.Px(366)), .Size = New Size(Ui.Px(80), Ui.Px(28))}
+            Dim imp As New Button With {.Text = "Import from Alibre…", .Location = New Point(Ui.Px(16), Ui.Px(398)), .Size = New Size(Ui.Px(166), Ui.Px(28))}
             AddHandler add.Click, AddressOf OnAdd
             AddHandler del.Click, AddressOf OnDelete
             AddHandler imp.Click, AddressOf OnImportAlibre
@@ -47,9 +47,9 @@ Namespace Koch3DconnexionKeys
             Controls.Add(del)
             Controls.Add(imp)
 
-            Dim x = 290
-            Controls.Add(New Label With {.Text = "Name", .Location = New Point(x, 18), .AutoSize = True})
-            _name = New TextBox With {.Location = New Point(x, 38), .Size = New Size(310, 24)}
+            Dim x = Ui.Px(290)
+            Controls.Add(New Label With {.Text = "Name", .Location = New Point(x, Ui.Px(18)), .AutoSize = True})
+            _name = New TextBox With {.Location = New Point(x, Ui.Px(38)), .Size = New Size(Ui.Px(310), Ui.Px(24))}
             AddHandler _name.TextChanged, Sub()
                                               If _loading OrElse _current Is Nothing Then Return
                                               _current.Name = _name.Text
@@ -58,13 +58,13 @@ Namespace Koch3DconnexionKeys
             Controls.Add(_name)
 
             Controls.Add(New Label With {.Text = "Keyboard shortcut in Alibre (click the box and press the keys)",
-                                         .Location = New Point(x, 74), .AutoSize = True})
-            _shortcut = New TextBox With {.Location = New Point(x, 94), .Size = New Size(220, 24), .ReadOnly = True,
+                                         .Location = New Point(x, Ui.Px(74)), .AutoSize = True})
+            _shortcut = New TextBox With {.Location = New Point(x, Ui.Px(94)), .Size = New Size(Ui.Px(220), Ui.Px(24)), .ReadOnly = True,
                                           .BackColor = Color.White, .ShortcutsEnabled = False}
             AddHandler _shortcut.KeyDown, AddressOf OnShortcutKey
             AddHandler _shortcut.PreviewKeyDown, Sub(s, e) e.IsInputKey = True
             Controls.Add(_shortcut)
-            Dim clr As New Button With {.Text = "Clear", .Location = New Point(x + 226, 93), .Size = New Size(84, 26)}
+            Dim clr As New Button With {.Text = "Clear", .Location = New Point(x + Ui.Px(226), Ui.Px(93)), .Size = New Size(Ui.Px(84), Ui.Px(26))}
             AddHandler clr.Click, Sub()
                                       If _current Is Nothing Then Return
                                       _current.Shortcut = ""
@@ -72,8 +72,8 @@ Namespace Koch3DconnexionKeys
                                   End Sub
             Controls.Add(clr)
 
-            Controls.Add(New Label With {.Text = "Category (sets the colour of a generated icon)", .Location = New Point(x, 130), .AutoSize = True})
-            _category = New ComboBox With {.DropDownStyle = ComboBoxStyle.DropDownList, .Location = New Point(x, 150), .Size = New Size(160, 24)}
+            Controls.Add(New Label With {.Text = "Category (sets the colour of a generated icon)", .Location = New Point(x, Ui.Px(130)), .AutoSize = True})
+            _category = New ComboBox With {.DropDownStyle = ComboBoxStyle.DropDownList, .Location = New Point(x, Ui.Px(150)), .Size = New Size(Ui.Px(160), Ui.Px(24))}
             _category.Items.AddRange(New Object() {"Part", "Assembly", "Sketch", "Drawing", "General"})
             AddHandler _category.SelectedIndexChanged, Sub()
                                                            If _loading OrElse _current Is Nothing Then Return
@@ -82,12 +82,12 @@ Namespace Koch3DconnexionKeys
                                                        End Sub
             Controls.Add(_category)
 
-            Controls.Add(New Label With {.Text = "Icon", .Location = New Point(x, 186), .AutoSize = True})
-            _icon = New PictureBox With {.Location = New Point(x, 206), .Size = New Size(48, 48), .SizeMode = PictureBoxSizeMode.Zoom,
+            Controls.Add(New Label With {.Text = "Icon", .Location = New Point(x, Ui.Px(186)), .AutoSize = True})
+            _icon = New PictureBox With {.Location = New Point(x, Ui.Px(206)), .Size = New Size(Ui.Px(48), Ui.Px(48)), .SizeMode = PictureBoxSizeMode.Zoom,
                                          .BorderStyle = BorderStyle.FixedSingle}
             Controls.Add(_icon)
-            Dim pick As New Button With {.Text = "Pick icon…", .Location = New Point(x + 60, 206), .Size = New Size(110, 26)}
-            Dim gen As New Button With {.Text = "Use generated", .Location = New Point(x + 60, 236), .Size = New Size(110, 26)}
+            Dim pick As New Button With {.Text = "Pick icon…", .Location = New Point(x + Ui.Px(60), Ui.Px(206)), .Size = New Size(Ui.Px(110), Ui.Px(26))}
+            Dim gen As New Button With {.Text = "Use generated", .Location = New Point(x + Ui.Px(60), Ui.Px(236)), .Size = New Size(Ui.Px(110), Ui.Px(26))}
             AddHandler pick.Click, Sub()
                                        If _current IsNot Nothing AndAlso ConfigForm.PickIcon(Me, _current) Then ShowCurrent()
                                    End Sub
@@ -99,13 +99,13 @@ Namespace Koch3DconnexionKeys
             Controls.Add(pick)
             Controls.Add(gen)
 
-            _hint = New Label With {.Location = New Point(x, 280), .Size = New Size(310, 70), .ForeColor = Color.DimGray,
+            _hint = New Label With {.Location = New Point(x, Ui.Px(280)), .Size = New Size(Ui.Px(310), Ui.Px(70)), .ForeColor = Color.DimGray,
                                     .Text = "The shortcut must be the same as the one the function has in Alibre " &
                                             "(shown in brackets in Alibre's screen tips). Leave it empty for Alibre ribbon commands: " &
                                             "the add-on then runs the command itself."}
             Controls.Add(_hint)
 
-            Dim ok As New Button With {.Text = "Close", .Location = New Point(520, 398), .Size = New Size(84, 28), .DialogResult = DialogResult.OK}
+            Dim ok As New Button With {.Text = "Close", .Location = New Point(Ui.Px(520), Ui.Px(398)), .Size = New Size(Ui.Px(84), Ui.Px(28)), .DialogResult = DialogResult.OK}
             Controls.Add(ok)
             AcceptButton = ok
 
