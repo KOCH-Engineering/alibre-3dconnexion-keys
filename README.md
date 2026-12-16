@@ -145,6 +145,11 @@ Source/
 - [x] Radial menu for every SpaceMouse (0.8).
 - [x] Automatic updates (0.9).
 - [x] Lists per mode learned from the ribbon, reliable sketch detection, Report a problem (0.10).
+- [x] Works in any Alibre language, also in a separate window and with Edit Here (0.11–0.12).
+- [x] Keyboard shortcuts pressed like a person, incl. right-click-menu commands like Show Reference Geometry (0.12.3).
+- [x] 4 or 8 radial slots for each mode (0.12.4).
+- [x] Live preview on the SpaceMouse while you edit (0.12.5).
+- [x] Sheet Metal and Weldment layouts, radial menu 2 on the right button of a SpaceMouse Compact / Wireless (0.13).
 - [ ] Code-signed installer.
 - [ ] More 3Dconnexion devices (SpaceMouse Pro, CadMouse Pro).
 
