@@ -9,6 +9,8 @@ The rule for everything: **the add-on does what the user would do with the mouse
 
 - **When Harold confirms radial menu 2 works:** ask him (reply or private message) whether he would make a YouTube video about the add-on - wait until he is happy with it (Henrik 2026-12-15). Draft: "Thanks for testing, Harold! I've seen your videos on YouTube – would you consider making one about the add-on some day? ... No pressure at all – only if you find it useful."
 
+- **More devices - wait until a user with one asks and can test** (Henrik 2026-12-17). Measured in 3DxWare's Base.xml: SpaceMouse Pro / Pro Wireless already get the radial menu (MENU = V3DK_MENU); their keys 1-4 are V3DK_1..V3DK_4 (not bound - idea: the first 4 keys of the SpaceMouse layout per mode; 3DxWare shows them on its Virtual LCD). CadMouse Pro / Wireless: radial button V2DK_RADIALMENU (not bound - idea: the same radial menu).
+
 ## Done
 - 2026-12-17: Windows display scaling confirmed fixed by bolsover in the forum with 0.13.1 ("Fixed - good work!", screenshot: nothing cut off).
 - 2026-12-15: units toggle answered in the forum (not possible: AlibreX reads units, cannot set them; use Document Properties). Waiting: the right button (radial menu 2) tested on a Compact. Reported to Alibre: add-ons missing from the Add-on ribbon tab in Weldment parts (V29.1).
