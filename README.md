@@ -150,7 +150,6 @@ Source/
 - [x] 4 or 8 radial slots for each mode (0.12.4).
 - [x] Live preview on the SpaceMouse while you edit (0.12.5).
 - [x] Sheet Metal and Weldment layouts, radial menu 2 on the right button of a SpaceMouse Compact / Wireless (0.13).
-- [ ] Code-signed installer.
 - [ ] More 3Dconnexion devices (SpaceMouse Pro, CadMouse Pro).
 
 ## Related
