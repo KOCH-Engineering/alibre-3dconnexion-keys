@@ -55,10 +55,8 @@ Namespace Koch3DconnexionKeys
 
             Dim info As New Label With {.Location = New Point(Ui.Px(12), Ui.Px(10)), .Size = New Size(Ui.Px(1016), Ui.Px(48)),
                                         .Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right,
-                                        .Text = "Left: Alibre commands without a keyboard shortcut. Commands on Alibre's ribbon don't need one - a key clicks the button. " &
-                                                "Move the ones you want to the right - each gets a free " &
-                                                "shortcut. Save puts them in Alibre (Tools > Options > Keyboard Shortcuts), where you can change them later. " &
-                                                "Nothing that already has a shortcut is changed."}
+                                        .Text = "These Alibre commands have no button on the ribbon and no keyboard shortcut, so a key can't run them yet." & vbCrLf &
+                                                "Move the ones you want to the right. Save gives each one a free shortcut in Alibre. Shortcuts you already have are not changed."}
             Controls.Add(info)
             Controls.Add(New Label With {.Text = "Search", .Location = New Point(Ui.Px(12), Ui.Px(66)), .AutoSize = True})
             _filter = New TextBox With {.Location = New Point(Ui.Px(64), Ui.Px(62)), .Size = New Size(Ui.Px(200), Ui.Px(24))}
