@@ -21,7 +21,6 @@ Namespace Koch3DconnexionKeys
             Public Where As String
             Public Id As String
             Public RightClick As Boolean
-            Public Later As Boolean     ' in no open window yet - shown by its internal name
             Public Keys As Keys
         End Class
 
@@ -33,6 +32,8 @@ Namespace Koch3DconnexionKeys
         Private ReadOnly _all As New List(Of Entry)
         Private ReadOnly _chosen As New List(Of Entry)
         Private ReadOnly _taken As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _hasKeys As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+        Private _shown As Integer
 
         Public Property AssignedCount As Integer
 
@@ -63,12 +64,12 @@ Namespace Koch3DconnexionKeys
             _filter = New TextBox With {.Location = New Point(Ui.Px(64), Ui.Px(62)), .Size = New Size(Ui.Px(200), Ui.Px(24))}
             AddHandler _filter.TextChanged, Sub() FillLeft()
             Controls.Add(_filter)
-            _onlyMenu = New CheckBox With {.Text = "Only right-click menu commands (the ones a key can't run without a shortcut)",
+            _onlyMenu = New CheckBox With {.Text = "Only commands without a ribbon button (the ones a key can't run without a shortcut)",
                                            .Location = New Point(Ui.Px(276), Ui.Px(64)), .AutoSize = True, .Checked = True}
             AddHandler _onlyMenu.CheckedChanged, Sub() FillLeft()
             Controls.Add(_onlyMenu)
 
-            _left = MakeList({"Command without a shortcut", "Where in Alibre"}, {Ui.Px(190), Ui.Px(150)})
+            _left = MakeList({"Command without a shortcut", "Ribbon / editors"}, {Ui.Px(190), Ui.Px(150)})
             _left.Location = New Point(Ui.Px(12), Ui.Px(94))
             _left.Size = New Size(Ui.Px(360), Ui.Px(398))
             _left.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left
@@ -133,35 +134,37 @@ Namespace Koch3DconnexionKeys
             Return b
         End Function
 
+        ' Alibre's own list of commands that can have a shortcut (the Keyboard Shortcuts page), with its names. A command
+        ' whose button is on a ribbon tab doesn't need one; the rest (right-click menus, no button) are the ones that do.
         Private Sub Collect()
-            Dim found = AlibreCommands.ScanCached()
+            Dim found = AlibreCommands.Scan()
+            Dim onRibbon As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)   ' id or name -> ribbon place
             For Each c In found
-                If c.Shortcut <> "" Then _taken.Add(c.Shortcut)
-            Next
-            Dim seen As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
-            For Each c In found
-                If c.Shortcut <> "" Then Continue For
-                Dim tid = AlibreShortcuts.TableId(c.Id)
-                If tid = "" Then
-                    For Each it In c.Items
-                        tid = AlibreShortcuts.TableId(AlibreCommands.TagOf(it))
-                        If tid <> "" Then Exit For
-                    Next
+                If c.Shortcut <> "" Then
+                    _taken.Add(c.Shortcut)
+                    _hasKeys.Add(c.Id)
+                    _hasKeys.Add(c.Caption)
                 End If
-                If tid = "" OrElse Not seen.Add(tid) Then Continue For
-                If AlibreShortcuts.Lookup(tid) <> "" Then Continue For
-                _all.Add(New Entry With {.Name = c.Caption, .Id = tid, .RightClick = (c.Page = ""),
-                                         .Where = If(c.Page <> "", c.Page, "right-click menu")})
+                If c.Page = "" Then Continue For
+                If Not onRibbon.ContainsKey(c.Id) Then onRibbon(c.Id) = c.Page
+                If Not onRibbon.ContainsKey(c.Caption) Then onRibbon(c.Caption) = c.Page
+                For Each it In c.Items
+                    Dim t = AlibreCommands.TagOf(it)
+                    If t <> "" AndAlso Not onRibbon.ContainsKey(t) Then onRibbon(t) = c.Page
+                Next
             Next
-            ' commands Alibre lets you give a shortcut but no open window shows yet: by their name, last in the list
             For Each id In AlibreShortcuts.AllCommandIds()
-                If seen.Contains(id) Then Continue For
-                seen.Add(id)
                 If AlibreShortcuts.Lookup(id) <> "" Then Continue For
-                _all.Add(New Entry With {.Name = Contexts.Readable(id), .Id = id, .Later = True,
-                                         .Where = String.Join(", ", AlibreShortcuts.EditorsFor(id).Select(Function(ed) EditorName(ed)))})
+                Dim name = AlibreShortcuts.CommandName(id)
+                If _hasKeys.Contains(id) OrElse _hasKeys.Contains(name) Then Continue For   ' e.g. Copy - Ctrl+C on the ribbon
+                Dim place As String = Nothing
+                If Not onRibbon.TryGetValue(id, place) Then onRibbon.TryGetValue(name, place)
+                Dim eds = String.Join(", ", AlibreShortcuts.EditorsFor(id).Select(Function(ed) EditorName(ed)))
+                _all.Add(New Entry With {.Name = name, .Id = id, .RightClick = (place Is Nothing),
+                                         .Where = If(place IsNot Nothing, place, "no button  ·  " & eds)})
             Next
-            AlibreShortcuts.Log("Alibre shortcuts window: " & _all.Count & " commands without a shortcut (" & _all.Where(Function(x) x.RightClick).Count() & " from right-click menus)")
+            AlibreShortcuts.Log("Alibre shortcuts window: " & _all.Count & " commands without a shortcut, " &
+                                _all.Where(Function(x) x.RightClick).Count() & " of them without a ribbon button")
         End Sub
 
         ' "Design Assembly Browser" -> "Assembly"
@@ -174,7 +177,7 @@ Namespace Koch3DconnexionKeys
             _left.BeginUpdate()
             _left.Items.Clear()
             For Each e In _all.Where(Function(x) Not _chosen.Contains(x)) _
-                              .OrderBy(Function(x) If(x.RightClick, 0, If(x.Later, 2, 1))).ThenBy(Function(x) x.Name, StringComparer.CurrentCultureIgnoreCase)
+                              .OrderBy(Function(x) If(x.RightClick, 0, 1)).ThenBy(Function(x) x.Name, StringComparer.CurrentCultureIgnoreCase)
                 If _onlyMenu.Checked AndAlso Not e.RightClick Then Continue For
                 If q <> "" AndAlso e.Name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) < 0 AndAlso
                    e.Where.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) < 0 Then Continue For
@@ -182,9 +185,9 @@ Namespace Koch3DconnexionKeys
                 li.SubItems.Add(e.Where)
                 ' right-click menu commands are the ones a key can't run without a shortcut - same teal as in the settings
                 If e.RightClick Then li.ForeColor = ConfigForm.MenuKeysColor
-                If e.Later Then li.ForeColor = Color.Gray
                 _left.Items.Add(li)
             Next
+            _shown = _left.Items.Count
             _left.EndUpdate()
             UpdateCount()
         End Sub
@@ -203,7 +206,7 @@ Namespace Koch3DconnexionKeys
 
         Private Sub UpdateCount()
             If _count Is Nothing Then Return
-            _count.Text = _chosen.Count & " will get a shortcut  ·  " & (_all.Count - _chosen.Count) & " without"
+            _count.Text = _shown & " in the list  ·  " & _chosen.Count & " will get a shortcut"
         End Sub
 
         ' the next free combination: not used in any Alibre editor, not on the ribbon, not given to another one here

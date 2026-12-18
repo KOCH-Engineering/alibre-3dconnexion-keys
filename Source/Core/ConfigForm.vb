@@ -393,7 +393,7 @@ Namespace Koch3DconnexionKeys
                     ' Alibre's hidden copies (never visible to the user) are not offered at all - a ribbon button does the same
                     ' ... unless Alibre can give it a keyboard shortcut (a right-click menu command such as Edit Part/Subassembly):
                     ' with a shortcut a key can run it. Shown normally once it has one, else under "Show all" (Henrik 2026-12-18)
-                    If AlibreCommands.HiddenOnly(c) AndAlso AlibreShortcuts.TableId(c.Id) = "" Then Continue For
+                    If AlibreCommands.HiddenOnly(c) AndAlso AlibreShortcuts.Resolve(c.Id, c.Caption) = "" Then Continue For
                     ' (no longer skipped by name: with the ribbon's names, different commands can share one - "Fillet")
                     Dim same As KeyFunction = Nothing
                     If c.Shortcut <> "" AndAlso byShortcut.TryGetValue(c.Shortcut.Trim(), same) Then
@@ -539,7 +539,7 @@ Namespace Koch3DconnexionKeys
             If Not _alibreKeys.TryGetValue(commandId, sc) Then
                 sc = ""
                 Try
-                    sc = AlibreShortcuts.Lookup(AlibreShortcuts.TableId(commandId))
+                    sc = AlibreShortcuts.Lookup(AlibreShortcuts.Resolve(commandId, commandId))
                 Catch
                 End Try
                 _alibreKeys(commandId) = sc
@@ -1062,7 +1062,7 @@ Namespace Koch3DconnexionKeys
                     If c Is Nothing Then c = found.FirstOrDefault(Function(x) String.Equals(x.Caption, nm, StringComparison.OrdinalIgnoreCase) OrElse
                                                                       String.Equals(x.Caption, f.Name.Trim(), StringComparison.OrdinalIgnoreCase))
                     If c Is Nothing OrElse c.Page <> "" OrElse c.Shortcut <> "" Then Continue For   ' on the ribbon / has keys: runs already
-                    Dim tid = AlibreShortcuts.TableId(c.Id)
+                    Dim tid = AlibreShortcuts.Resolve(c.Id, c.Caption)
                     If tid = "" Then
                         For Each it In c.Items
                             tid = AlibreShortcuts.TableId(AlibreCommands.TagOf(it))

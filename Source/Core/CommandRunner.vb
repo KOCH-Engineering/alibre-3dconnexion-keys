@@ -276,7 +276,7 @@ Namespace Koch3DconnexionKeys
                 Dim sc = f.Shortcut
                 If String.IsNullOrWhiteSpace(sc) AndAlso item IsNot Nothing AndAlso Not AlibreCommands.IsOnRibbon(item) Then
                     Try
-                        sc = AlibreShortcuts.Lookup(AlibreShortcuts.TableId(AlibreCommands.TagOf(item)))
+                        sc = AlibreShortcuts.Lookup(AlibreShortcuts.Resolve(AlibreCommands.TagOf(item), If(String.IsNullOrWhiteSpace(f.Command), f.Name, f.Command)))
                         If sc <> "" Then where &= " - shortcut from Alibre's Keyboard Shortcuts"
                     Catch
                     End Try

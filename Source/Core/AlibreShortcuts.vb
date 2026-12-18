@@ -197,6 +197,58 @@ Namespace Koch3DconnexionKeys
             Return ""
         End Function
 
+        Private ReadOnly _names As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+        Private _parse As Reflection.MethodInfo
+        Private _token As Object
+
+        ''' <summary>The name Alibre shows for a command id in its Keyboard Shortcuts page (EDIT_PARTS_SUBASSEM ->
+        ''' "Edit Part/Subassembly"): StringHelper.parseResourceString(id, LStringToken 2), as that page does.</summary>
+        Public Function CommandName(commandId As String) As String
+            Dim n As String = Nothing
+            If _names.TryGetValue(commandId, n) Then Return n
+            n = ""
+            Try
+                If _parse Is Nothing Then
+                    Dim t = FindType("com.alibre.utils.StringHelper")
+                    If t IsNot Nothing Then
+                        _parse = t.GetMethods().FirstOrDefault(Function(m) m.Name = "parseResourceString" AndAlso m.GetParameters().Length = 2)
+                        If _parse IsNot Nothing Then _token = [Enum].ToObject(_parse.GetParameters()(1).ParameterType, 2)
+                    End If
+                End If
+                If _parse IsNot Nothing Then n = CStr(_parse.Invoke(Nothing, New Object() {commandId, _token}))
+            Catch
+            End Try
+            n = If(n, "").Replace("&", "").Trim().TrimEnd("."c, "…"c).Trim()
+            If n = "" OrElse n = commandId Then n = Contexts.Readable(commandId)
+            _names(commandId) = n
+            Return n
+        End Function
+
+        Private _byName As Dictionary(Of String, String)
+
+        ''' <summary>The command id for a name as Alibre shows it ("Edit Part/Subassembly"), or "".</summary>
+        Public Function IdByName(name As String) As String
+            If String.IsNullOrWhiteSpace(name) Then Return ""
+            If _byName Is Nothing OrElse _byName.Count = 0 Then
+                _byName = New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+                For Each id In AllCommandIds().OrderBy(Function(x) x, StringComparer.Ordinal)
+                    Dim nm = CommandName(id)
+                    If Not _byName.ContainsKey(nm) Then _byName(nm) = id
+                Next
+            End If
+            Dim r As String = Nothing
+            Return If(_byName.TryGetValue(name.Replace("&", "").Trim().TrimEnd("."c, "…"c).Trim(), r), r, "")
+        End Function
+
+        ''' <summary>The shortcut-table id for a menu item: by its internal name (Tag), else by the name shown -
+        ''' a right-click menu item like "Edit Part/Subassembly" has no internal name.</summary>
+        Public Function Resolve(tag As String, name As String) As String
+            Dim id = TableId(tag)
+            If id = "" Then id = IdByName(name)
+            If id = "" Then id = IdByName(tag)
+            Return id
+        End Function
+
         ''' <summary>Give a command a shortcut in every editor that knows it - the same calls as Alibre's Keyboard
         ''' Shortcuts page on OK. Never overwrites: an editor where the command already has keys is left alone.</summary>
         Public Function Assign(commandId As String, k As Keys, Optional saveNow As Boolean = True) As Integer
