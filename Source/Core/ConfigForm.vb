@@ -391,7 +391,9 @@ Namespace Koch3DconnexionKeys
                         Continue For
                     End If
                     ' Alibre's hidden copies (never visible to the user) are not offered at all - a ribbon button does the same
-                    If AlibreCommands.HiddenOnly(c) Then Continue For
+                    ' ... unless Alibre can give it a keyboard shortcut (a right-click menu command such as Edit Part/Subassembly):
+                    ' with a shortcut a key can run it. Shown normally once it has one, else under "Show all" (Henrik 2026-12-18)
+                    If AlibreCommands.HiddenOnly(c) AndAlso AlibreShortcuts.TableId(c.Id) = "" Then Continue For
                     ' (no longer skipped by name: with the ribbon's names, different commands can share one - "Fillet")
                     Dim same As KeyFunction = Nothing
                     If c.Shortcut <> "" AndAlso byShortcut.TryGetValue(c.Shortcut.Trim(), same) Then
@@ -446,6 +448,9 @@ Namespace Koch3DconnexionKeys
             If _settings.Find(f.Id) Is Nothing Then _settings.Functions.Add(f)
         End Sub
 
+        ''' <summary>Right-click menu commands that run by their Alibre shortcut (teal: neither the blue nor the amber in use).</summary>
+        Friend Shared ReadOnly MenuKeysColor As Color = Color.FromArgb(&HF, &H7B, &H6C)
+
         Private Sub DrawChoice(g As Graphics, r As Rectangle, item As Object, selected As Boolean, inList As Boolean, fnt As Font, keyIx As Integer)
             If TypeOf item Is PickerHeader Then
                 Using bg As New SolidBrush(Color.FromArgb(&HF0, &HF3, &HF7))
@@ -489,6 +494,15 @@ Namespace Koch3DconnexionKeys
             End Using
             Dim noKey = String.IsNullOrWhiteSpace(f.Shortcut)
             Dim right = If(noKey, If(Runnable(f), "run by add-on", "(not found)"), f.Shortcut)
+            ' a right-click menu command run by its shortcut in Alibre's table: its own colour (Henrik 2026-12-18)
+            Dim viaAlibre = noKey AndAlso MenuWithKeys(f)
+            If viaAlibre Then
+                right = AlibreKeysOf(f.Command) & " in Alibre"
+                If Not selected Then
+                    fore = MenuKeysColor
+                    dim_ = MenuKeysColor
+                End If
+            End If
             If OtherContext(f) Then right = "(" & If(Contexts.All.Contains(f.Category) AndAlso f.Category <> Contexts.Base(_context), f.Category, "not in " & Contexts.Title(_context)) & ")  ·  " & right
             ' the ribbon tab it sits on: two commands can have the same name on the ribbon ("Fillet" on Model and on 2D Sketch)
             Dim tabName = PlaceOf(f)(0)
@@ -513,7 +527,29 @@ Namespace Koch3DconnexionKeys
 
         ''' <summary>One of Alibre's commands that is only in its hidden menus (not on a ribbon tab) - usually a duplicate.</summary>
         Private Function HiddenMenuOnly(f As KeyFunction) As Boolean
-            Return _alibre.Contains(f) AndAlso PlaceOf(f)(0) = ""
+            Return _alibre.Contains(f) AndAlso PlaceOf(f)(0) = "" AndAlso AlibreKeysOf(f.Command) = ""
+        End Function
+
+        Private ReadOnly _alibreKeys As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+
+        ''' <summary>The shortcut Alibre's Keyboard Shortcuts table has for one of its commands (item id), or "".</summary>
+        Friend Function AlibreKeysOf(commandId As String) As String
+            If String.IsNullOrWhiteSpace(commandId) Then Return ""
+            Dim sc As String = Nothing
+            If Not _alibreKeys.TryGetValue(commandId, sc) Then
+                sc = ""
+                Try
+                    sc = AlibreShortcuts.Lookup(AlibreShortcuts.TableId(commandId))
+                Catch
+                End Try
+                _alibreKeys(commandId) = sc
+            End If
+            Return sc
+        End Function
+
+        ''' <summary>A command from an Alibre right-click menu (on no ribbon tab) that has a shortcut in Alibre.</summary>
+        Private Function MenuWithKeys(f As KeyFunction) As Boolean
+            Return f.Id.StartsWith("alibre_") AndAlso PlaceOf(f)(0) = "" AndAlso AlibreKeysOf(f.Command) <> ""
         End Function
 
         Private _captions As HashSet(Of String)
@@ -831,6 +867,8 @@ Namespace Koch3DconnexionKeys
             ' Part's "Add Fillet" in Sketch): those only under "Show all functions", unless one is on a key of this layout
             Dim layout = CurrentLayout
             ' a function of yours that sits on another tab (the Part's "Fillet" on Model, in the Sketch list) neither
+            ' right-click menu commands that have a shortcut in Alibre - a key can run them now (Henrik 2026-12-18)
+            addGroup("Right-click menu – run by its Alibre shortcut", fits.Where(Function(f) MenuWithKeys(f)))
             addGroup("Your functions", fits.Where(Function(f) _settings.Functions.Contains(f) AndAlso
                          (layout.Contains(f.Id) OrElse (Not f.Id.StartsWith("alibre_") AndAlso PlaceOf(f)(0) = ""))))
             If _showAll.Checked Then
@@ -998,8 +1036,14 @@ Namespace Koch3DconnexionKeys
         ''' keyboard shortcut get a free one (Ctrl+Alt+Shift+letter) in Alibre's own Keyboard Shortcuts table. Empty ones
         ''' only - nobody has a preference for a shortcut that isn't there (Henrik 2026-12-18).</summary>
         Private Sub OnAlibreShortcuts(sender As Object, e As EventArgs)
+            AssignAlibreShortcuts(False)
+        End Sub
+
+        ''' <summary>onSave: asked only when something is missing, and nothing is said otherwise.</summary>
+        Private Sub AssignAlibreShortcuts(onSave As Boolean)
             Const title = "3Dconnexion Keys - Alibre shortcuts"
             If Not AlibreShortcuts.Available() Then
+                If onSave Then Return
                 MessageBox.Show(Me, "Alibre's keyboard shortcut table could not be read.", title, MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
             End If
@@ -1014,8 +1058,9 @@ Namespace Koch3DconnexionKeys
                     Dim f = _settings.Find(id)
                     If f Is Nothing OrElse Not String.IsNullOrWhiteSpace(f.Shortcut) Then Continue For
                     Dim nm = If(String.IsNullOrWhiteSpace(f.Command), f.Name, f.Command).Trim()
-                    Dim c = found.FirstOrDefault(Function(x) String.Equals(x.Caption, nm, StringComparison.OrdinalIgnoreCase) OrElse
-                                                             String.Equals(x.Caption, f.Name.Trim(), StringComparison.OrdinalIgnoreCase))
+                    Dim c = found.FirstOrDefault(Function(x) Not String.IsNullOrWhiteSpace(f.Command) AndAlso String.Equals(x.Id, f.Command, StringComparison.OrdinalIgnoreCase))
+                    If c Is Nothing Then c = found.FirstOrDefault(Function(x) String.Equals(x.Caption, nm, StringComparison.OrdinalIgnoreCase) OrElse
+                                                                      String.Equals(x.Caption, f.Name.Trim(), StringComparison.OrdinalIgnoreCase))
                     If c Is Nothing OrElse c.Page <> "" OrElse c.Shortcut <> "" Then Continue For   ' on the ribbon / has keys: runs already
                     Dim tid = AlibreShortcuts.TableId(c.Id)
                     If tid = "" Then
@@ -1044,6 +1089,7 @@ Namespace Koch3DconnexionKeys
             Next
             Dim alreadyText = If(already.Count = 0, "", vbCrLf & vbCrLf & "Already have a shortcut in Alibre (used as it is):" & vbCrLf & "   " & String.Join(vbCrLf & "   ", already))
             If plan.Count = 0 Then
+                If onSave Then Return
                 MessageBox.Show(Me, "All commands on your keys can be run - nothing to assign." & alreadyText, title, MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
             End If
@@ -1064,6 +1110,7 @@ Namespace Koch3DconnexionKeys
                     AlibreShortcuts.Log("Alibre shortcuts: " & p.Item2 & " failed: " & ex.Message)
                 End Try
             Next
+            _alibreKeys.Clear()
             MessageBox.Show(Me, If(done.Count = 0, "Nothing could be assigned - see the add-on log.",
                                    "Assigned in Alibre:" & vbCrLf & vbCrLf & "   " & String.Join(vbCrLf & "   ", done)),
                             title, MessageBoxButtons.OK, If(done.Count = 0, MessageBoxIcon.Warning, MessageBoxIcon.Information))
@@ -1117,6 +1164,12 @@ Namespace Koch3DconnexionKeys
                                         "3Dconnexion Keys", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
                 If r <> DialogResult.Yes Then Return
             End If
+            ' keys with a right-click menu command that has no shortcut yet: offer to give them one now
+            Try
+                AssignAlibreShortcuts(True)
+            Catch ex As Exception
+                Diag.Log("Alibre shortcuts on save failed: " & ex.Message)
+            End Try
             DialogResult = DialogResult.OK
             Close()
         End Sub

@@ -128,23 +128,41 @@ Namespace Koch3DconnexionKeys
             Return False
         End Function
 
+        ' editor -> Alibre's list of commands that can have a shortcut there (fixed while Alibre runs)
+        Private _maps As Dictionary(Of String, Object)
+
+        Private Function Maps() As Dictionary(Of String, Object)
+            If _maps IsNot Nothing AndAlso _maps.Count > 0 Then Return _maps
+            Dim result As New Dictionary(Of String, Object)
+            Try
+                Dim mgr = Singleton("com.alibre.design.app.ProfilePrototypeManager")
+                If mgr IsNot Nothing Then
+                    For Each ed In Editors
+                        Try
+                            Dim proto = CallByName(mgr, _prototypeOf(ed), CallType.Get)
+                            If proto Is Nothing Then Continue For
+                            Dim map = proto.CustomShortcutCommands
+                            If map IsNot Nothing Then result(ed) = map
+                        Catch
+                        End Try
+                    Next
+                End If
+            Catch
+            End Try
+            _maps = result
+            Return result
+        End Function
+
         ''' <summary>The editors in which this command can have a shortcut (Alibre's own list for each editor).</summary>
         Public Function EditorsFor(commandId As String) As List(Of String)
             Dim result As New List(Of String)
-            Try
-                Dim mgr = Singleton("com.alibre.design.app.ProfilePrototypeManager")
-                If mgr Is Nothing Then Return result
-                For Each ed In Editors
-                    Try
-                        Dim proto = CallByName(mgr, _prototypeOf(ed), CallType.Get)
-                        If proto Is Nothing Then Continue For
-                        Dim map = proto.CustomShortcutCommands
-                        If map IsNot Nothing AndAlso map.get(CObj(commandId)) IsNot Nothing Then result.Add(ed)
-                    Catch
-                    End Try
-                Next
-            Catch
-            End Try
+            If String.IsNullOrEmpty(commandId) Then Return result
+            For Each kv In Maps()
+                Try
+                    If kv.Value.get(CObj(commandId)) IsNot Nothing Then result.Add(kv.Key)
+                Catch
+                End Try
+            Next
             Return result
         End Function
 
