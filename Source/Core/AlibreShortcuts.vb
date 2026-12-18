@@ -1,0 +1,203 @@
+' KOCH 3Dconnexion Keys - Alibre's own keyboard shortcut table (Tools > Options > Keyboard Shortcuts)
+' (c) 2026 KOCH Engineering - MIT License
+'
+' Alibre keeps one shortcut table per editor (Part, Assembly, Sheet Metal, Weldment, Drawing ...) in its user
+' profile, under "<editor>\SHORTCUTS": command id (e.g. EDIT_PARTS_SUBASSEM) -> System.Windows.Forms.Keys.
+' The Keyboard Shortcuts page of System Options edits exactly that table. Open windows watch the profile and
+' pick up a change at once (StandardBrowser.ShortcutsProfileObserver).
+'
+' The add-on does what that page does - the same calls, inside Alibre - so commands that are only in a
+' right-click menu (Edit Part/Subassembly) can be run from a key by pressing their shortcut, like a person would.
+' Only commands with an EMPTY shortcut are ever given one: what the user or Alibre has set is never changed
+' (Henrik 2026-12-18). Measured on Alibre 29.1.1: Ctrl+Alt+P set by hand, stored as EDIT_PARTS_SUBASSEM.
+
+Option Strict Off
+
+Imports System.Collections
+Imports System.Collections.Generic
+Imports System.Linq
+Imports System.Windows.Forms
+
+Namespace Koch3DconnexionKeys
+
+    Public Module AlibreShortcuts
+
+        Public Log As Action(Of String) = Sub(s)
+                                          End Sub
+
+        ''' <summary>Alibre's editors, as named in the profile (KeyboardShortcutsMediator.ALL_WORKSPACE_PREFIXES).</summary>
+        Public ReadOnly Editors As String() = {"Design Part Browser", "Design Assembly Browser", "Design Sheet Metal Browser",
+                                               "Weldments Browser", "Drawing Browser", "Design Assembly Exploded View Browser",
+                                               "Design Boolean Browser", "Command Center Browser", "BOM Editor", "GlobalParam Editor"}
+
+        ' editor -> property of ProfilePrototypeManager.Singleton that lists the commands that can have a shortcut there
+        Private ReadOnly _prototypeOf As New Dictionary(Of String, String) From {
+            {"Design Part Browser", "partProfilePrototype"}, {"Design Assembly Browser", "assemblyProfilePrototype"},
+            {"Design Sheet Metal Browser", "sheetMetalProfilePrototype"}, {"Weldments Browser", "weldmentsProfilePrototype"},
+            {"Drawing Browser", "drawingProfilePrototype"}, {"Design Assembly Exploded View Browser", "assemblyExplodedViewProfilePrototype"},
+            {"Design Boolean Browser", "designBooleanProfilePrototype"}, {"Command Center Browser", "commandCenterProfilePrototype"},
+            {"BOM Editor", "bomProfilePrototype"}, {"GlobalParam Editor", "globalParamProfilePrototype"}}
+
+        Private Function FindType(fullName As String) As Type
+            For Each a In AppDomain.CurrentDomain.GetAssemblies()
+                Try
+                    Dim t = a.GetType(fullName, False)
+                    If t IsNot Nothing Then Return t
+                Catch
+                End Try
+            Next
+            Return Nothing
+        End Function
+
+        Private Function Singleton(typeName As String) As Object
+            Dim t = FindType(typeName)
+            If t Is Nothing Then Return Nothing
+            Dim p = t.GetProperty("Singleton", Reflection.BindingFlags.Public Or Reflection.BindingFlags.Static)
+            Return If(p Is Nothing, Nothing, p.GetValue(Nothing, Nothing))
+        End Function
+
+        Private Function ClientContext() As Object
+            Return Singleton("com.alibre.client.ClientContext")
+        End Function
+
+        Private Function UserProfile() As Object
+            Dim cc = ClientContext()
+            Return If(cc Is Nothing, Nothing, cc.UserProfile)
+        End Function
+
+        ''' <summary>True when Alibre's shortcut table can be read (Alibre is running, the add-on is inside it).</summary>
+        Public Function Available() As Boolean
+            Try
+                Return Table(UserProfile(), Editors(0)) IsNot Nothing
+            Catch
+                Return False
+            End Try
+        End Function
+
+        Private Function Table(profile As Object, editor As String) As Object
+            If profile Is Nothing Then Return Nothing
+            Try
+                Return profile.getValue(editor & "\SHORTCUTS")
+            Catch
+                Return Nothing
+            End Try
+        End Function
+
+        Private Function KeysIn(tbl As Object, commandId As String) As Keys
+            If tbl Is Nothing Then Return Keys.None
+            Try
+                Dim v = tbl.getValue(commandId)
+                If v Is Nothing Then Return Keys.None
+                Return CType(CInt(v), Keys)
+            Catch
+                Return Keys.None
+            End Try
+        End Function
+
+        ''' <summary>The shortcut Alibre has for a command ("CTRL+ALT+P"), or "". The given editor is asked first.</summary>
+        Public Function Lookup(commandId As String, Optional preferEditor As String = "") As String
+            If String.IsNullOrEmpty(commandId) Then Return ""
+            Try
+                Dim profile = UserProfile()
+                If profile Is Nothing Then Return ""
+                For Each ed In {preferEditor}.Concat(Editors)
+                    If String.IsNullOrEmpty(ed) Then Continue For
+                    Dim k = KeysIn(Table(profile, ed), commandId)
+                    If k <> Keys.None Then
+                        Dim s = KeyStroke.FromKeys(k)
+                        If s <> "" Then Return s
+                    End If
+                Next
+            Catch
+            End Try
+            Return ""
+        End Function
+
+        ''' <summary>Is this key combination used by any command in any editor?</summary>
+        Public Function InUse(k As Keys) As Boolean
+            Dim profile = UserProfile()
+            For Each ed In Editors
+                Dim tbl = Table(profile, ed)
+                If tbl Is Nothing Then Continue For
+                Try
+                    Dim e = TryCast(tbl.getKeys(CObj(CInt(k))), IEnumerator)
+                    If e IsNot Nothing AndAlso e.MoveNext() Then Return True
+                Catch
+                End Try
+            Next
+            Return False
+        End Function
+
+        ''' <summary>The editors in which this command can have a shortcut (Alibre's own list for each editor).</summary>
+        Public Function EditorsFor(commandId As String) As List(Of String)
+            Dim result As New List(Of String)
+            Try
+                Dim mgr = Singleton("com.alibre.design.app.ProfilePrototypeManager")
+                If mgr Is Nothing Then Return result
+                For Each ed In Editors
+                    Try
+                        Dim proto = CallByName(mgr, _prototypeOf(ed), CallType.Get)
+                        If proto Is Nothing Then Continue For
+                        Dim map = proto.CustomShortcutCommands
+                        If map IsNot Nothing AndAlso map.get(CObj(commandId)) IsNot Nothing Then result.Add(ed)
+                    Catch
+                    End Try
+                Next
+            Catch
+            End Try
+            Return result
+        End Function
+
+        ''' <summary>The command id the shortcut table uses for a menu item's id: EDIT_PARTS_SUBASSEM_CONTEXT
+        ''' (right-click menu) -> EDIT_PARTS_SUBASSEM. "" when no editor knows it.</summary>
+        Public Function TableId(itemId As String) As String
+            If String.IsNullOrEmpty(itemId) Then Return ""
+            Dim id = itemId
+            For i = 0 To 3
+                If EditorsFor(id).Count > 0 Then Return id
+                Dim cut = id.LastIndexOf("_"c)
+                If cut <= 0 Then Exit For
+                Dim tail = id.Substring(cut + 1)
+                If Not {"CONTEXT", "CANVAS", "WINDOW", "NEW", "POPUP", "MENU"}.Contains(tail) Then Exit For
+                id = id.Substring(0, cut)
+            Next
+            Return ""
+        End Function
+
+        ''' <summary>Give a command a shortcut in every editor that knows it - the same calls as Alibre's Keyboard
+        ''' Shortcuts page on OK. Never overwrites: an editor where the command already has keys is left alone.</summary>
+        Public Function Assign(commandId As String, k As Keys) As Integer
+            Dim profile = UserProfile()
+            If profile Is Nothing Then Return 0
+            Dim n = 0
+            For Each ed In EditorsFor(commandId)
+                Dim tbl = Table(profile, ed)
+                If tbl Is Nothing OrElse KeysIn(tbl, commandId) <> Keys.None Then Continue For
+                Dim copy = tbl.Clone()
+                copy.setValue(commandId, CInt(k))
+                profile.setValue(ed & "\SHORTCUTS", CObj(copy))
+                n += 1
+            Next
+            If n > 0 Then
+                Try
+                    ClientContext().saveUserProfile()
+                Catch ex As Exception
+                    Log("Alibre shortcuts: could not save Alibre's profile now (" & ex.Message & ") - Alibre saves it when it closes")
+                End Try
+            End If
+            Return n
+        End Function
+
+        ''' <summary>Free combinations the add-on hands out: Ctrl+Alt+Shift + a letter, then a digit.</summary>
+        Public Iterator Function Pool() As IEnumerable(Of Keys)
+            For c = AscW("A"c) To AscW("Z"c)
+                Yield Keys.Control Or Keys.Alt Or Keys.Shift Or CType(c, Keys)
+            Next
+            For c = AscW("0"c) To AscW("9"c)
+                Yield Keys.Control Or Keys.Alt Or Keys.Shift Or CType(c, Keys)
+            Next
+        End Function
+
+    End Module
+
+End Namespace

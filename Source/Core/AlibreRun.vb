@@ -99,6 +99,15 @@ Namespace Koch3DconnexionKeys
         End Function
 
         ''' <summary>Is this item a button on one of the ribbon's tabs (not only in Alibre's hidden menus)?</summary>
+        ''' <summary>Alibre's internal command name of a menu/ribbon item (its Tag), or "".</summary>
+        Public Function TagOf(item As Object) As String
+            Try
+                Return If(TryCast(item.Tag, String), "")
+            Catch
+                Return ""
+            End Try
+        End Function
+
         Public Function IsOnRibbon(item As Object) As Boolean
             Return item IsNot Nothing AndAlso _places.ContainsKey(item)
         End Function

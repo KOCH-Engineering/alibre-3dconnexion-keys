@@ -41,6 +41,7 @@ Namespace Koch3DconnexionKeys
             AddOnFolder = installFolder
             _getContext = getContext
             _log = log
+            AlibreShortcuts.Log = log
             Diag.Log = log
             _reloadIt = reloadIt
             ' before 0.11 the settings were in ...\Koch Engineering\SpaceMouse and the log in ...\KochSpaceMouse

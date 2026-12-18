@@ -247,8 +247,8 @@ Namespace Koch3DconnexionKeys
         '''  3. Alibre's hidden menu item, with a hint to pick the ribbon version;
         '''  4. otherwise: not available here.
         ''' </summary>
-        Private Function Decide(f As KeyFunction, item As Object, why As String, available As Boolean) As RunAction
-            Dim hasKeys = Not String.IsNullOrWhiteSpace(f.Shortcut) AndAlso ToSendKeys(f.Shortcut) <> ""
+        Private Function Decide(f As KeyFunction, sc As String, item As Object, why As String, available As Boolean) As RunAction
+            Dim hasKeys = Not String.IsNullOrWhiteSpace(sc) AndAlso ToSendKeys(sc) <> ""
             If item IsNot Nothing AndAlso available AndAlso AlibreCommands.IsOnRibbon(item) Then Return RunAction.ClickRibbon
             ' your own function (Edit functions…) with a shortcut is always typed - just as you would press it yourself,
             ' e.g. Alt+0 "Show reference geometry" from Alibre's right-click menu, which is on no ribbon (a user in Germany)
@@ -271,18 +271,28 @@ Namespace Koch3DconnexionKeys
                 Dim why As String = If(item Is Nothing, "not in this window's ribbon", "")
                 Dim available = item IsNot Nothing AndAlso AlibreCommands.Available(item, why)
                 Dim where = " in '" & form.Text & "' (" & why & ")"
-                Select Case Decide(f, item, why, available)
+                ' no shortcut of its own: the one in Alibre's Keyboard Shortcuts table, if it has one there (set by the
+                ' user, or by "Alibre shortcuts…" in the settings) - e.g. Edit Part/Subassembly, only in a right-click menu
+                Dim sc = f.Shortcut
+                If String.IsNullOrWhiteSpace(sc) AndAlso item IsNot Nothing AndAlso Not AlibreCommands.IsOnRibbon(item) Then
+                    Try
+                        sc = AlibreShortcuts.Lookup(AlibreShortcuts.TableId(AlibreCommands.TagOf(item)))
+                        If sc <> "" Then where &= " - shortcut from Alibre's Keyboard Shortcuts"
+                    Catch
+                    End Try
+                End If
+                Select Case Decide(f, sc, item, why, available)
                     Case RunAction.ClickRibbon
                         AlibreCommands.Click(item)
                         Dim via = AlibreCommands.CaptionOf(item)
                         _log("Ran '" & f.Name & "'" & If(via <> "" AndAlso Not String.Equals(via, f.Name, StringComparison.OrdinalIgnoreCase), " via ribbon '" & via & "'", "") & where)
                     Case RunAction.TypeShortcut
-                        TypeLater(form, f.Shortcut)
-                        _log("Typed " & f.Shortcut & " for '" & f.Name & "'" & where)
+                        TypeLater(form, sc)
+                        _log("Typed " & sc & " for '" & f.Name & "'" & where)
                     Case RunAction.ClickHidden
                         AlibreCommands.Click(item)
                         _log("Ran hidden menu item '" & f.Name & "'" & where)
-                        Toast.Show(f.Name & " is only in Alibre's right-click menu – it can't be run from a key")
+                        Toast.Show(f.Name & " is only in Alibre's right-click menu – give it a shortcut with 'Alibre shortcuts…' in the settings")
                     Case Else
                         _log("'" & f.Name & "' is not available" & where)
                         Toast.Show(f.Name & " is not available here")

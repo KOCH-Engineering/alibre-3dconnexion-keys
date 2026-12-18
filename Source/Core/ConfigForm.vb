@@ -314,6 +314,9 @@ Namespace Koch3DconnexionKeys
             Dim edit = MakeButton("Edit functions…", Ui.Px(20), Ui.Px(666), Ui.Px(120))
             Dim imp = MakeButton("Import layout…", Ui.Px(146), Ui.Px(666), Ui.Px(112))
             Dim exp = MakeButton("Export layout…", Ui.Px(264), Ui.Px(666), Ui.Px(112))
+            ' commands only in a right-click menu get a free shortcut in Alibre, so a key can press it (Henrik 2026-12-18)
+            Dim asc = MakeButton("Alibre shortcuts…", Ui.Px(382), Ui.Px(666), Ui.Px(112))
+            AddHandler asc.Click, AddressOf OnAlibreShortcuts
             Dim cancel = MakeButton("Cancel", Ui.Px(500), Ui.Px(666), Ui.Px(90))
             Dim save = MakeButton("Save to devices", Ui.Px(596), Ui.Px(666), Ui.Px(144))
             ' the one action that saves: solid blue - the same blue as the chosen tab and device, at full strength
@@ -774,10 +777,10 @@ Namespace Koch3DconnexionKeys
             Else
                 items.AddRange(GroupedItems(all, own))
             End If
-            _previewLabel.Text = {"LCD preview - click a key to edit it",
-                                  "Keyboard Pro - click a key to edit it (no display on the keyboard)",
-                                  "Radial menu (MENU button) - click a slot to edit it",
-                                  "Radial menu 2 (right button of a SpaceMouse Compact / Wireless) - click a slot to edit it"}(_device)
+            _previewLabel.Text = {"LCD preview - click a key to edit it, right-click for more",
+                                  "Keyboard Pro - click a key to edit it, right-click for more (no display on the keyboard)",
+                                  "Radial menu (MENU button) - click a slot to edit it, right-click for more",
+                                  "Radial menu 2 (right button of a SpaceMouse Compact / Wireless) - click a slot to edit it, right-click for more"}(_device)
             _previewTip.SetToolTip(_previewLabel, {"The 12 LCD keys of the SpaceMouse Enterprise. Click a key to edit it.",
                                                    "The Keyboard Pro has no display - the icons are for your overview. Click a key to edit it.",
                                                    "Opens with the MENU button on any SpaceMouse (left button on the Compact)." & vbCrLf &
@@ -990,6 +993,81 @@ Namespace Koch3DconnexionKeys
                 End Try
             End Using
         End Function
+
+        ''' <summary>"Alibre shortcuts…": commands on your keys that are only in an Alibre right-click menu and have no
+        ''' keyboard shortcut get a free one (Ctrl+Alt+Shift+letter) in Alibre's own Keyboard Shortcuts table. Empty ones
+        ''' only - nobody has a preference for a shortcut that isn't there (Henrik 2026-12-18).</summary>
+        Private Sub OnAlibreShortcuts(sender As Object, e As EventArgs)
+            Const title = "3Dconnexion Keys - Alibre shortcuts"
+            If Not AlibreShortcuts.Available() Then
+                MessageBox.Show(Me, "Alibre's keyboard shortcut table could not be read.", title, MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
+            Dim found = AlibreCommands.ScanCached()
+            Dim taken As New HashSet(Of String)(found.Where(Function(c) c.Shortcut <> "").Select(Function(c) c.Shortcut), StringComparer.OrdinalIgnoreCase)
+            Dim plan As New List(Of Tuple(Of String, String, Keys))   ' name, table id, keys
+            Dim already As New List(Of String)
+            Dim seenIds As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+            Dim pool = AlibreShortcuts.Pool().GetEnumerator()
+            For Each ctx In Contexts.AllLayoutKeys()
+                For Each id In _settings.Layout(ctx)
+                    Dim f = _settings.Find(id)
+                    If f Is Nothing OrElse Not String.IsNullOrWhiteSpace(f.Shortcut) Then Continue For
+                    Dim nm = If(String.IsNullOrWhiteSpace(f.Command), f.Name, f.Command).Trim()
+                    Dim c = found.FirstOrDefault(Function(x) String.Equals(x.Caption, nm, StringComparison.OrdinalIgnoreCase) OrElse
+                                                             String.Equals(x.Caption, f.Name.Trim(), StringComparison.OrdinalIgnoreCase))
+                    If c Is Nothing OrElse c.Page <> "" OrElse c.Shortcut <> "" Then Continue For   ' on the ribbon / has keys: runs already
+                    Dim tid = AlibreShortcuts.TableId(c.Id)
+                    If tid = "" Then
+                        For Each it In c.Items
+                            tid = AlibreShortcuts.TableId(AlibreCommands.TagOf(it))
+                            If tid <> "" Then Exit For
+                        Next
+                    End If
+                    If tid = "" OrElse Not seenIds.Add(tid) Then Continue For
+                    Dim have = AlibreShortcuts.Lookup(tid)
+                    If have <> "" Then
+                        already.Add(f.Name & "  –  " & have)
+                        Continue For
+                    End If
+                    Dim k As Keys = Keys.None
+                    While pool.MoveNext()
+                        Dim cand = pool.Current
+                        If Not AlibreShortcuts.InUse(cand) AndAlso Not taken.Contains(KeyStroke.FromKeys(cand)) Then
+                            k = cand
+                            Exit While
+                        End If
+                    End While
+                    If k = Keys.None Then Exit For
+                    plan.Add(Tuple.Create(f.Name, tid, k))
+                Next
+            Next
+            Dim alreadyText = If(already.Count = 0, "", vbCrLf & vbCrLf & "Already have a shortcut in Alibre (used as it is):" & vbCrLf & "   " & String.Join(vbCrLf & "   ", already))
+            If plan.Count = 0 Then
+                MessageBox.Show(Me, "All commands on your keys can be run - nothing to assign." & alreadyText, title, MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
+            Dim r = MessageBox.Show(Me, "These commands on your keys are only in Alibre's right-click menu and have no keyboard shortcut. " &
+                                    "3Dconnexion Keys can give them a free one in Alibre (Tools > Options > Keyboard Shortcuts), so a key can run them:" &
+                                    vbCrLf & vbCrLf & "   " & String.Join(vbCrLf & "   ", plan.Select(Function(p) p.Item1 & "  –  " & KeyStroke.FromKeys(p.Item3))) &
+                                    alreadyText & vbCrLf & vbCrLf &
+                                    "Only empty shortcuts are filled; nothing you or Alibre have set is changed. You can change them in Alibre later. Assign them now?",
+                                    title, MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+            If r <> DialogResult.Yes Then Return
+            Dim done As New List(Of String)
+            For Each p In plan
+                Try
+                    Dim n = AlibreShortcuts.Assign(p.Item2, p.Item3)
+                    AlibreShortcuts.Log("Alibre shortcuts: " & p.Item2 & " ('" & p.Item1 & "') -> " & KeyStroke.FromKeys(p.Item3) & " in " & n & " editor(s)")
+                    If n > 0 Then done.Add(p.Item1 & "  –  " & KeyStroke.FromKeys(p.Item3))
+                Catch ex As Exception
+                    AlibreShortcuts.Log("Alibre shortcuts: " & p.Item2 & " failed: " & ex.Message)
+                End Try
+            Next
+            MessageBox.Show(Me, If(done.Count = 0, "Nothing could be assigned - see the add-on log.",
+                                   "Assigned in Alibre:" & vbCrLf & vbCrLf & "   " & String.Join(vbCrLf & "   ", done)),
+                            title, MessageBoxButtons.OK, If(done.Count = 0, MessageBoxIcon.Warning, MessageBoxIcon.Information))
+        End Sub
 
         Private Sub OnEditFunctions(sender As Object, e As EventArgs)
             Using ed As New FunctionEditor(_settings)
@@ -1367,27 +1445,38 @@ Namespace Koch3DconnexionKeys
 
             Protected Overrides Sub OnMouseClick(e As MouseEventArgs)
                 MyBase.OnMouseClick(e)
+                Dim hit = -1
                 If _owner.RadialMode Then
-                    Dim s = SlotAt(e.Location)
-                    If s >= 0 Then
-                        _owner.SelectKey(s, e.Button = MouseButtons.Left)
-                        If e.Button = MouseButtons.Right Then
-                            Dim f = _owner.Settings.Find(_owner.CurrentLayout(s))
-                            If f IsNot Nothing AndAlso PickIcon(_owner, f) Then _owner.LoadContextPublic()
-                        End If
-                    End If
-                    Return
+                    hit = SlotAt(e.Location)
+                Else
+                    For i = 0 To Contexts.KeyCount - 1
+                        If KeyRect(i).Contains(e.Location) Then hit = i : Exit For
+                    Next
                 End If
-                For i = 0 To Contexts.KeyCount - 1
-                    If KeyRect(i).Contains(e.Location) Then
-                        _owner.SelectKey(i, e.Button = MouseButtons.Left)
-                        If e.Button = MouseButtons.Right Then
-                            Dim f = _owner.Settings.Find(_owner.CurrentLayout(i))
-                            If f IsNot Nothing AndAlso PickIcon(_owner, f) Then _owner.LoadContextPublic()
-                        End If
-                        Exit For
-                    End If
-                Next
+                If hit < 0 Then Return
+                If e.Button = MouseButtons.Right Then
+                    _owner.SelectKey(hit, False)
+                    ShowKeyMenu(hit, e.Location)
+                Else
+                    _owner.SelectKey(hit, True)
+                End If
+            End Sub
+
+            ' right-click on a key or slot: choose, icon, clear - right where you see it (Henrik 2026-12-18)
+            Private Sub ShowKeyMenu(i As Integer, at As Point)
+                Dim f = _owner.Settings.Find(_owner.CurrentLayout(i))
+                Dim menu As New ContextMenuStrip()
+                menu.Items.Add("Choose function…", Nothing, Sub() _owner.SelectKey(i, True))
+                Dim icon = menu.Items.Add("Choose icon…", Nothing, Sub()
+                                                                      If f IsNot Nothing AndAlso PickIcon(_owner, f) Then _owner.LoadContextPublic()
+                                                                  End Sub)
+                icon.Enabled = f IsNot Nothing
+                menu.Items.Add(New ToolStripSeparator())
+                Dim clr = menu.Items.Add("Clear", Nothing, Sub() _owner.ClearKey(i))
+                clr.Enabled = f IsNot Nothing
+                clr.ToolTipText = "Takes the function off this " & If(_owner.RadialMode, "slot", "key") & " - it stays in the list"
+                AddHandler menu.Closed, Sub() BeginInvoke(New MethodInvoker(AddressOf menu.Dispose))
+                menu.Show(Me, at)
             End Sub
         End Class
 
