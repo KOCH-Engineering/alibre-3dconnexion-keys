@@ -21,6 +21,7 @@ Namespace Koch3DconnexionKeys
             Public Where As String
             Public Id As String
             Public RightClick As Boolean
+            Public Later As Boolean     ' in no open window yet - shown by its internal name
             Public Keys As Keys
         End Class
 
@@ -65,25 +66,25 @@ Namespace Koch3DconnexionKeys
             AddHandler _onlyMenu.CheckedChanged, Sub() FillLeft()
             Controls.Add(_onlyMenu)
 
-            _left = MakeList({"Command without a shortcut", "Where in Alibre"}, {Ui.Px(200), Ui.Px(150)})
+            _left = MakeList({"Command without a shortcut", "Where in Alibre"}, {Ui.Px(190), Ui.Px(150)})
             _left.Location = New Point(Ui.Px(12), Ui.Px(84))
-            _left.Size = New Size(Ui.Px(380), Ui.Px(408))
+            _left.Size = New Size(Ui.Px(360), Ui.Px(408))
             _left.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left
             AddHandler _left.DoubleClick, Sub() AssignSelected()
             Controls.Add(_left)
 
-            _right = MakeList({"Gets a shortcut", "Keys"}, {Ui.Px(220), Ui.Px(140)})
-            _right.Location = New Point(Ui.Px(468), Ui.Px(84))
-            _right.Size = New Size(Ui.Px(380), Ui.Px(408))
+            _right = MakeList({"Gets a shortcut", "Keys"}, {Ui.Px(200), Ui.Px(140)})
+            _right.Location = New Point(Ui.Px(488), Ui.Px(84))
+            _right.Size = New Size(Ui.Px(360), Ui.Px(408))
             _right.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
             AddHandler _right.DoubleClick, Sub() RemoveSelected()
             Controls.Add(_right)
 
-            Dim bx = Ui.Px(400)
-            Dim btnAdd = SmallButton("Assign  →", bx, Ui.Px(200))
-            Dim btnAddAll = SmallButton("All  ⇒", bx, Ui.Px(240))
-            Dim btnRemove = SmallButton("←  Remove", bx, Ui.Px(300))
-            Dim btnRemoveAll = SmallButton("⇐  All", bx, Ui.Px(340))
+            Dim bx = Ui.Px(380)
+            Dim btnAdd = SmallButton("Assign →", bx, Ui.Px(200))
+            Dim btnAddAll = SmallButton("All ⇒", bx, Ui.Px(240))
+            Dim btnRemove = SmallButton("← Remove", bx, Ui.Px(300))
+            Dim btnRemoveAll = SmallButton("⇐ All", bx, Ui.Px(340))
             AddHandler btnAdd.Click, Sub() AssignSelected()
             AddHandler btnAddAll.Click, Sub() AssignAll()
             AddHandler btnRemove.Click, Sub() RemoveSelected()
@@ -125,7 +126,7 @@ Namespace Koch3DconnexionKeys
         End Function
 
         Private Function SmallButton(text As String, x As Integer, y As Integer) As Button
-            Dim b As New Button With {.Text = text, .Location = New Point(x, y), .Size = New Size(Ui.Px(60), Ui.Px(30))}
+            Dim b As New Button With {.Text = text, .Location = New Point(x, y), .Size = New Size(Ui.Px(100), Ui.Px(30))}
             Controls.Add(b)
             Return b
         End Function
@@ -150,14 +151,28 @@ Namespace Koch3DconnexionKeys
                 _all.Add(New Entry With {.Name = c.Caption, .Id = tid, .RightClick = (c.Page = ""),
                                          .Where = If(c.Page <> "", c.Page, "right-click menu")})
             Next
+            ' commands Alibre lets you give a shortcut but no open window shows yet: by their name, last in the list
+            For Each id In AlibreShortcuts.AllCommandIds()
+                If seen.Contains(id) Then Continue For
+                seen.Add(id)
+                If AlibreShortcuts.Lookup(id) <> "" Then Continue For
+                _all.Add(New Entry With {.Name = Contexts.Readable(id), .Id = id, .Later = True,
+                                         .Where = String.Join(", ", AlibreShortcuts.EditorsFor(id).Select(Function(ed) EditorName(ed)))})
+            Next
+            AlibreShortcuts.Log("Alibre shortcuts window: " & _all.Count & " commands without a shortcut (" & _all.Where(Function(x) x.RightClick).Count() & " from right-click menus)")
         End Sub
+
+        ' "Design Assembly Browser" -> "Assembly"
+        Private Shared Function EditorName(ed As String) As String
+            Return ed.Replace("Design ", "").Replace(" Browser", "").Replace(" Editor", "").Replace("Weldments", "Weldment")
+        End Function
 
         Private Sub FillLeft()
             Dim q = _filter.Text.Trim()
             _left.BeginUpdate()
             _left.Items.Clear()
             For Each e In _all.Where(Function(x) Not _chosen.Contains(x)) _
-                              .OrderBy(Function(x) If(x.RightClick, 0, 1)).ThenBy(Function(x) x.Name, StringComparer.CurrentCultureIgnoreCase)
+                              .OrderBy(Function(x) If(x.RightClick, 0, If(x.Later, 2, 1))).ThenBy(Function(x) x.Name, StringComparer.CurrentCultureIgnoreCase)
                 If _onlyMenu.Checked AndAlso Not e.RightClick Then Continue For
                 If q <> "" AndAlso e.Name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) < 0 AndAlso
                    e.Where.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) < 0 Then Continue For
@@ -165,6 +180,7 @@ Namespace Koch3DconnexionKeys
                 li.SubItems.Add(e.Where)
                 ' right-click menu commands are the ones a key can't run without a shortcut - same teal as in the settings
                 If e.RightClick Then li.ForeColor = ConfigForm.MenuKeysColor
+                If e.Later Then li.ForeColor = Color.Gray
                 _left.Items.Add(li)
             Next
             _left.EndUpdate()
