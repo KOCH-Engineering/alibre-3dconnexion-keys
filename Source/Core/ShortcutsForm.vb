@@ -196,8 +196,13 @@ Namespace Koch3DconnexionKeys
                 _left.Items.Add(li)
             Next
             _shown = _left.Items.Count
-            If _left.Items.Count > 0 Then _left.Columns(1).Width = Math.Max(Ui.Px(255), TextRenderer.MeasureText(
-                _left.Items.Cast(Of ListViewItem)().Select(Function(li) li.SubItems(1).Text).OrderByDescending(Function(t) t.Length).First(), _left.Font).Width + Ui.Px(12))
+            ' both columns as wide as their longest text, so nothing is cut off (Henrik 2026-12-18)
+            If _left.Items.Count > 0 Then
+                _left.AutoResizeColumns(ColumnHeaderAutoResizeStyle.ColumnContent)
+                For Each col As ColumnHeader In _left.Columns
+                    col.Width = Math.Max(col.Width + Ui.Px(12), Ui.Px(120))
+                Next
+            End If
             _left.EndUpdate()
             UpdateCount()
         End Sub
@@ -210,6 +215,12 @@ Namespace Koch3DconnexionKeys
                 li.SubItems.Add(KeyStroke.FromKeys(e.Keys))
                 _right.Items.Add(li)
             Next
+            If _right.Items.Count > 0 Then
+                _right.AutoResizeColumns(ColumnHeaderAutoResizeStyle.ColumnContent)
+                For Each col As ColumnHeader In _right.Columns
+                    col.Width = Math.Max(col.Width + Ui.Px(12), Ui.Px(120))
+                Next
+            End If
             _right.EndUpdate()
             UpdateCount()
         End Sub
