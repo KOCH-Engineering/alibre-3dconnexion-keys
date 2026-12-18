@@ -52,30 +52,32 @@ Namespace Koch3DconnexionKeys
             Collect()
             Cursor = Cursors.Default
 
-            Dim info As New Label With {.Location = New Point(Ui.Px(12), Ui.Px(10)), .Size = New Size(Ui.Px(836), Ui.Px(36)),
+            Dim info As New Label With {.Location = New Point(Ui.Px(12), Ui.Px(10)), .Size = New Size(Ui.Px(836), Ui.Px(48)),
                                         .Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right,
-                                        .Text = "Left: Alibre commands without a keyboard shortcut. Move the ones you want to the right - each gets a free " &
+                                        .Text = "Left: Alibre commands without a keyboard shortcut. Commands on Alibre's ribbon don't need one - a key clicks the button. " &
+                                                "Move the ones you want to the right - each gets a free " &
                                                 "shortcut. Save puts them in Alibre (Tools > Options > Keyboard Shortcuts), where you can change them later. " &
                                                 "Nothing that already has a shortcut is changed."}
             Controls.Add(info)
-            Controls.Add(New Label With {.Text = "Search", .Location = New Point(Ui.Px(12), Ui.Px(56)), .AutoSize = True})
-            _filter = New TextBox With {.Location = New Point(Ui.Px(64), Ui.Px(52)), .Size = New Size(Ui.Px(200), Ui.Px(24))}
+            Controls.Add(New Label With {.Text = "Search", .Location = New Point(Ui.Px(12), Ui.Px(66)), .AutoSize = True})
+            _filter = New TextBox With {.Location = New Point(Ui.Px(64), Ui.Px(62)), .Size = New Size(Ui.Px(200), Ui.Px(24))}
             AddHandler _filter.TextChanged, Sub() FillLeft()
             Controls.Add(_filter)
-            _onlyMenu = New CheckBox With {.Text = "Only right-click menu commands", .Location = New Point(Ui.Px(276), Ui.Px(54)), .AutoSize = True}
+            _onlyMenu = New CheckBox With {.Text = "Only right-click menu commands (the ones a key can't run without a shortcut)",
+                                           .Location = New Point(Ui.Px(276), Ui.Px(64)), .AutoSize = True, .Checked = True}
             AddHandler _onlyMenu.CheckedChanged, Sub() FillLeft()
             Controls.Add(_onlyMenu)
 
             _left = MakeList({"Command without a shortcut", "Where in Alibre"}, {Ui.Px(190), Ui.Px(150)})
-            _left.Location = New Point(Ui.Px(12), Ui.Px(84))
-            _left.Size = New Size(Ui.Px(360), Ui.Px(408))
+            _left.Location = New Point(Ui.Px(12), Ui.Px(94))
+            _left.Size = New Size(Ui.Px(360), Ui.Px(398))
             _left.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left
             AddHandler _left.DoubleClick, Sub() AssignSelected()
             Controls.Add(_left)
 
             _right = MakeList({"Gets a shortcut", "Keys"}, {Ui.Px(200), Ui.Px(140)})
-            _right.Location = New Point(Ui.Px(488), Ui.Px(84))
-            _right.Size = New Size(Ui.Px(360), Ui.Px(408))
+            _right.Location = New Point(Ui.Px(488), Ui.Px(94))
+            _right.Size = New Size(Ui.Px(360), Ui.Px(398))
             _right.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
             AddHandler _right.DoubleClick, Sub() RemoveSelected()
             Controls.Add(_right)
