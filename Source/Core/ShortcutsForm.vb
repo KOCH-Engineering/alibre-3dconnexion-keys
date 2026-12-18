@@ -81,6 +81,10 @@ Namespace Koch3DconnexionKeys
             _right.Size = New Size(Ui.Px(400), Ui.Px(438))
             _right.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
             AddHandler _right.DoubleClick, Sub() RemoveSelected()
+            AddHandler Resize, Sub()
+                                   FitColumns(_left, 0.45)
+                                   FitColumns(_right, 0.6)
+                               End Sub
             Controls.Add(_right)
 
             Dim bx = Ui.Px(520)
@@ -207,13 +211,7 @@ Namespace Koch3DconnexionKeys
                 _left.Items.Add(li)
             Next
             _shown = _left.Items.Count
-            ' both columns as wide as their longest text, so nothing is cut off (Henrik 2026-12-18)
-            If _left.Items.Count > 0 Then
-                _left.AutoResizeColumns(ColumnHeaderAutoResizeStyle.ColumnContent)
-                For Each col As ColumnHeader In _left.Columns
-                    col.Width = Math.Max(col.Width + Ui.Px(12), Ui.Px(120))
-                Next
-            End If
+            FitColumns(_left, 0.45)
             _left.EndUpdate()
             UpdateCount()
         End Sub
@@ -226,19 +224,22 @@ Namespace Koch3DconnexionKeys
                 li.SubItems.Add(KeyStroke.FromKeys(e.Keys))
                 _right.Items.Add(li)
             Next
-            If _right.Items.Count > 0 Then
-                _right.AutoResizeColumns(ColumnHeaderAutoResizeStyle.ColumnContent)
-                For Each col As ColumnHeader In _right.Columns
-                    col.Width = Math.Max(col.Width + Ui.Px(12), Ui.Px(120))
-                Next
-            End If
+            FitColumns(_right, 0.6)
             _right.EndUpdate()
             UpdateCount()
         End Sub
 
+        ' two columns that fill the list exactly - no sideways scrolling (Henrik 2026-12-18)
+        Private Shared Sub FitColumns(lv As ListView, first As Double)
+            Dim w = lv.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 2
+            If w < 100 Then Return
+            lv.Columns(0).Width = CInt(w * first)
+            lv.Columns(1).Width = w - lv.Columns(0).Width
+        End Sub
+
         Private Sub UpdateCount()
             If _count Is Nothing Then Return
-            _count.Text = _shown & " in the list  ·  " & _chosen.Count & " will get a shortcut"
+            _count.Text = _shown & " can get a shortcut (left)  ·  " & _chosen.Count & " moved to the right - these get one when you save"
         End Sub
 
         ' the next free combination: not used in any Alibre editor, not on the ribbon, not given to another one here
