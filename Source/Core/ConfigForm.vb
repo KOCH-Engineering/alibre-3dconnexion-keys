@@ -1087,6 +1087,15 @@ Namespace Koch3DconnexionKeys
                     plan.Add(Tuple.Create(f.Name, tid, k))
                 Next
             Next
+            If Not onSave Then
+                ' the full window: every command without a shortcut, those on your keys already proposed (Henrik 2026-12-18)
+                Using dlg As New ShortcutsForm(plan.Select(Function(p) p.Item2))
+                    dlg.ShowDialog(Me)
+                End Using
+                _alibreKeys.Clear()
+                Invalidate(True)
+                Return
+            End If
             Dim alreadyText = If(already.Count = 0, "", vbCrLf & vbCrLf & "Already have a shortcut in Alibre (used as it is):" & vbCrLf & "   " & String.Join(vbCrLf & "   ", already))
             If plan.Count = 0 Then
                 If onSave Then Return

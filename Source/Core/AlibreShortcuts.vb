@@ -184,7 +184,7 @@ Namespace Koch3DconnexionKeys
 
         ''' <summary>Give a command a shortcut in every editor that knows it - the same calls as Alibre's Keyboard
         ''' Shortcuts page on OK. Never overwrites: an editor where the command already has keys is left alone.</summary>
-        Public Function Assign(commandId As String, k As Keys) As Integer
+        Public Function Assign(commandId As String, k As Keys, Optional saveNow As Boolean = True) As Integer
             Dim profile = UserProfile()
             If profile Is Nothing Then Return 0
             Dim n = 0
@@ -196,23 +196,50 @@ Namespace Koch3DconnexionKeys
                 profile.setValue(ed & "\SHORTCUTS", CObj(copy))
                 n += 1
             Next
-            If n > 0 Then
-                Try
-                    ClientContext().saveUserProfile()
-                Catch ex As Exception
-                    Log("Alibre shortcuts: could not save Alibre's profile now (" & ex.Message & ") - Alibre saves it when it closes")
-                End Try
-            End If
+            If n > 0 AndAlso saveNow Then Save()
             Return n
         End Function
 
-        ''' <summary>Free combinations the add-on hands out: Ctrl+Alt+Shift + a letter, then a digit.</summary>
-        Public Iterator Function Pool() As IEnumerable(Of Keys)
-            For c = AscW("A"c) To AscW("Z"c)
-                Yield Keys.Control Or Keys.Alt Or Keys.Shift Or CType(c, Keys)
+        ''' <summary>Write Alibre's profile now, as its Options window does on OK.</summary>
+        Public Sub Save()
+            Try
+                ClientContext().saveUserProfile()
+            Catch ex As Exception
+                Log("Alibre shortcuts: could not save Alibre's profile now (" & ex.Message & ") - Alibre saves it when it closes")
+            End Try
+        End Sub
+
+        ''' <summary>Every command Alibre lets you give a shortcut, in any editor (its own lists).</summary>
+        Public Function AllCommandIds() As HashSet(Of String)
+            Dim result As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+            For Each kv In Maps()
+                Try
+                    Dim e = TryCast(kv.Value.keys(), IEnumerator)
+                    While e IsNot Nothing AndAlso e.MoveNext()
+                        Dim id = TryCast(e.Current, String)
+                        If Not String.IsNullOrEmpty(id) Then result.Add(id)
+                    End While
+                Catch
+                End Try
             Next
-            For c = AscW("0"c) To AscW("9"c)
-                Yield Keys.Control Or Keys.Alt Or Keys.Shift Or CType(c, Keys)
+            Return result
+        End Function
+
+        ''' <summary>Combinations the add-on hands out, in this order (each only when free): Ctrl+Alt+Shift + letter, digit,
+        ''' F1-F12; then Alt+Shift + letter, digit. Rarely used by Windows or other programs.</summary>
+        Public Iterator Function Pool() As IEnumerable(Of Keys)
+            For Each mods In {Keys.Control Or Keys.Alt Or Keys.Shift, Keys.Alt Or Keys.Shift}
+                For c = AscW("A"c) To AscW("Z"c)
+                    Yield mods Or CType(c, Keys)
+                Next
+                For c = AscW("0"c) To AscW("9"c)
+                    Yield mods Or CType(c, Keys)
+                Next
+                If mods = (Keys.Control Or Keys.Alt Or Keys.Shift) Then
+                    For n = 0 To 11
+                        Yield mods Or CType(CInt(Keys.F1) + n, Keys)
+                    Next
+                End If
             Next
         End Function
 
