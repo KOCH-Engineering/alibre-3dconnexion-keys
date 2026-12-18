@@ -166,11 +166,22 @@ Namespace Koch3DconnexionKeys
                 ' a right-click item can also be clickable in a hidden form under its internal id
                 If place Is Nothing AndAlso ModeMemory.SeenAnywhere(name) Then place = "ribbon"
                 _all.Add(New Entry With {.Name = name, .Id = id, .RightClick = (place Is Nothing),
-                                         .Where = If(place IsNot Nothing, place, "no button  ·  ") & String.Join(", ", eds.Select(Function(ed) EditorName(ed)))})
+                                         .Where = If(place IsNot Nothing, place, "no button  ·  ") & Editors(eds)})
             Next
             AlibreShortcuts.Log("Alibre shortcuts window: " & _all.Count & " commands without a shortcut, " &
                                 _all.Where(Function(x) x.RightClick).Count() & " of them without a ribbon button")
         End Sub
+
+        ' "Part, Assembly, Sheet Metal, Weldment" is long: all the model editors -> "Part & Assembly windows"
+        Private Shared Function Editors(eds As List(Of String)) As String
+            Dim names = eds.Select(Function(ed) EditorName(ed)).ToList()
+            Dim models = {"Part", "Assembly", "Sheet Metal", "Weldment"}
+            If models.Where(Function(m) names.Contains(m)).Count() >= 3 Then
+                Dim rest = names.Where(Function(n) Not models.Contains(n)).ToList()
+                Return "all models" & If(rest.Count > 0, ", " & String.Join(", ", rest), "")
+            End If
+            Return String.Join(", ", names)
+        End Function
 
         Private Shared ReadOnly KeyEditors As String() = {"Design Part Browser", "Design Assembly Browser", "Design Sheet Metal Browser",
                                                           "Weldments Browser", "Drawing Browser"}
