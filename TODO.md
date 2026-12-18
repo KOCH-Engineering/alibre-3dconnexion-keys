@@ -11,7 +11,10 @@ The rule for everything: **the add-on does what the user would do with the mouse
 
 - **More devices - wait until a user with one asks and can test** (Henrik 2026-12-17). Measured in 3DxWare's Base.xml: SpaceMouse Pro / Pro Wireless already get the radial menu (MENU = V3DK_MENU); their keys 1-4 are V3DK_1..V3DK_4 (not bound - idea: the first 4 keys of the SpaceMouse layout per mode; 3DxWare shows them on its Virtual LCD). CadMouse Pro / Wireless: radial button V2DK_RADIALMENU (not bound - idea: the same radial menu).
 
+- **Next release:** the message for a command that is only in Alibre's right-click menu now says so ("… is only in Alibre's right-click menu – it can't be run from a key") instead of "pick the ribbon version" (there is none). Code changed, not released.
+
 ## Done
+- 2026-12-18: "Edit in Separate Window" from a key (asked for in the forum) - not implemented (Henrik): right-click menu only, no keyboard shortcut; its hidden menu item does nothing from code, also after a right-click (Visibility stays OnlyInRuntime); Shift+F10 does not open the menu in the Design Explorer; Alibre's API (OpenFileWithUI) needs a file path, and designs in Alibre Safe (PDM) have none ("Reference is not a file", measured). Use the right-click menu.
 - 2026-12-17: Windows display scaling confirmed fixed by bolsover in the forum with 0.13.1 ("Fixed - good work!", screenshot: nothing cut off).
 - 2026-12-15: units toggle answered in the forum (not possible: AlibreX reads units, cannot set them; use Document Properties). Waiting: the right button (radial menu 2) tested on a Compact. Reported to Alibre: add-ons missing from the Add-on ribbon tab in Weldment parts (V29.1).
 - 0.13.0 (2026-12-15): Sheet Metal / Weldment modes with top-level tabs (detected by CMD_ tags on a shown tab, measured); first layout from Alibre's own tab (own groups first, then the groups after; one of each name); radial menu 2 on V3DK_MENU_2 (Compact right button, from 3DxWare Base.xml) - right button itself to be tested by Harold; log rotation (0.12.6 folded in).

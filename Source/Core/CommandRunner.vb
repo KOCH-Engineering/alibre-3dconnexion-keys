@@ -282,7 +282,7 @@ Namespace Koch3DconnexionKeys
                     Case RunAction.ClickHidden
                         AlibreCommands.Click(item)
                         _log("Ran hidden menu item '" & f.Name & "'" & where)
-                        Toast.Show(f.Name & " is only in a hidden Alibre menu and may do nothing – pick the ribbon version")
+                        Toast.Show(f.Name & " is only in Alibre's right-click menu – it can't be run from a key")
                     Case Else
                         _log("'" & f.Name & "' is not available" & where)
                         Toast.Show(f.Name & " is not available here")
