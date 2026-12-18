@@ -45,7 +45,7 @@ Namespace Koch3DconnexionKeys
             StartPosition = FormStartPosition.CenterParent
             ShowInTaskbar = False
             AutoScaleMode = AutoScaleMode.None
-            ClientSize = New Size(Ui.Px(860), Ui.Px(560))
+            ClientSize = New Size(Ui.Px(1040), Ui.Px(600))
             MinimumSize = New Size(Ui.Px(700), Ui.Px(420))
             BackColor = Color.White
 
@@ -53,7 +53,7 @@ Namespace Koch3DconnexionKeys
             Collect()
             Cursor = Cursors.Default
 
-            Dim info As New Label With {.Location = New Point(Ui.Px(12), Ui.Px(10)), .Size = New Size(Ui.Px(836), Ui.Px(48)),
+            Dim info As New Label With {.Location = New Point(Ui.Px(12), Ui.Px(10)), .Size = New Size(Ui.Px(1016), Ui.Px(48)),
                                         .Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right,
                                         .Text = "Left: Alibre commands without a keyboard shortcut. Commands on Alibre's ribbon don't need one - a key clicks the button. " &
                                                 "Move the ones you want to the right - each gets a free " &
@@ -69,21 +69,21 @@ Namespace Koch3DconnexionKeys
             AddHandler _onlyMenu.CheckedChanged, Sub() FillLeft()
             Controls.Add(_onlyMenu)
 
-            _left = MakeList({"Command without a shortcut", "Ribbon / editors"}, {Ui.Px(190), Ui.Px(150)})
+            _left = MakeList({"Command without a shortcut", "Ribbon / editors"}, {Ui.Px(220), Ui.Px(255)})
             _left.Location = New Point(Ui.Px(12), Ui.Px(94))
-            _left.Size = New Size(Ui.Px(360), Ui.Px(398))
+            _left.Size = New Size(Ui.Px(500), Ui.Px(438))
             _left.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left
             AddHandler _left.DoubleClick, Sub() AssignSelected()
             Controls.Add(_left)
 
-            _right = MakeList({"Gets a shortcut", "Keys"}, {Ui.Px(200), Ui.Px(140)})
-            _right.Location = New Point(Ui.Px(488), Ui.Px(94))
-            _right.Size = New Size(Ui.Px(360), Ui.Px(398))
+            _right = MakeList({"Gets a shortcut", "Keys"}, {Ui.Px(220), Ui.Px(155)})
+            _right.Location = New Point(Ui.Px(628), Ui.Px(94))
+            _right.Size = New Size(Ui.Px(400), Ui.Px(438))
             _right.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
             AddHandler _right.DoubleClick, Sub() RemoveSelected()
             Controls.Add(_right)
 
-            Dim bx = Ui.Px(380)
+            Dim bx = Ui.Px(520)
             Dim btnAdd = SmallButton("Assign →", bx, Ui.Px(200))
             Dim btnAddAll = SmallButton("Assign all ⇒", bx, Ui.Px(240))
             Dim btnRemove = SmallButton("← Remove", bx, Ui.Px(300))
@@ -93,16 +93,16 @@ Namespace Koch3DconnexionKeys
             AddHandler btnRemove.Click, Sub() RemoveSelected()
             AddHandler btnRemoveAll.Click, Sub() RemoveAll()
 
-            _count = New Label With {.Location = New Point(Ui.Px(12), Ui.Px(512)), .AutoSize = True, .ForeColor = Color.DimGray,
+            _count = New Label With {.Location = New Point(Ui.Px(12), Ui.Px(552)), .AutoSize = True, .ForeColor = Color.DimGray,
                                      .Anchor = AnchorStyles.Bottom Or AnchorStyles.Left}
             Controls.Add(_count)
             Dim cancel As New Button With {.Text = "Cancel", .Size = New Size(Ui.Px(90), Ui.Px(30)),
-                                           .Location = New Point(Ui.Px(608), Ui.Px(516)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right}
+                                           .Location = New Point(Ui.Px(788), Ui.Px(556)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right}
             AddHandler cancel.Click, Sub() Close()
             Controls.Add(cancel)
             CancelButton = cancel
             Dim save As New Button With {.Text = "Save to Alibre", .Size = New Size(Ui.Px(144), Ui.Px(30)),
-                                         .Location = New Point(Ui.Px(704), Ui.Px(516)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right,
+                                         .Location = New Point(Ui.Px(884), Ui.Px(556)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right,
                                          .BackColor = Color.FromArgb(&H18, &H5F, &HA5), .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             save.FlatAppearance.BorderColor = save.BackColor
             AddHandler save.Click, AddressOf OnSave
@@ -112,7 +112,7 @@ Namespace Koch3DconnexionKeys
             If preselect IsNot Nothing Then
                 For Each id In preselect
                     Dim e = _all.FirstOrDefault(Function(x) String.Equals(x.Id, id, StringComparison.OrdinalIgnoreCase))
-                    If e IsNot Nothing Then Choose(e)
+                    If e IsNot Nothing AndAlso e.RightClick Then Choose(e)
                 Next
             End If
             FillLeft()
@@ -154,18 +154,26 @@ Namespace Koch3DconnexionKeys
                 Next
             Next
             For Each id In AlibreShortcuts.AllCommandIds()
+                ' only the editors a SpaceMouse key works in (not the BOM, home window or parameter editor)
+                Dim eds = AlibreShortcuts.EditorsFor(id).Where(Function(ed) KeyEditors.Contains(ed)).ToList()
+                If eds.Count = 0 Then Continue For
                 If AlibreShortcuts.Lookup(id) <> "" Then Continue For
                 Dim name = AlibreShortcuts.CommandName(id)
                 If _hasKeys.Contains(id) OrElse _hasKeys.Contains(name) Then Continue For   ' e.g. Copy - Ctrl+C on the ribbon
                 Dim place As String = Nothing
                 If Not onRibbon.TryGetValue(id, place) Then onRibbon.TryGetValue(name, place)
-                Dim eds = String.Join(", ", AlibreShortcuts.EditorsFor(id).Select(Function(ed) EditorName(ed)))
+                ' a ribbon button seen in another mode before (a sketch tool while in an assembly) - by its name only:
+                ' a right-click item can also be clickable in a hidden form under its internal id
+                If place Is Nothing AndAlso ModeMemory.SeenAnywhere(name) Then place = "ribbon"
                 _all.Add(New Entry With {.Name = name, .Id = id, .RightClick = (place Is Nothing),
-                                         .Where = If(place IsNot Nothing, place, "no button  ·  " & eds)})
+                                         .Where = If(place IsNot Nothing, place, "no button  ·  ") & String.Join(", ", eds.Select(Function(ed) EditorName(ed)))})
             Next
             AlibreShortcuts.Log("Alibre shortcuts window: " & _all.Count & " commands without a shortcut, " &
                                 _all.Where(Function(x) x.RightClick).Count() & " of them without a ribbon button")
         End Sub
+
+        Private Shared ReadOnly KeyEditors As String() = {"Design Part Browser", "Design Assembly Browser", "Design Sheet Metal Browser",
+                                                          "Weldments Browser", "Drawing Browser"}
 
         ' "Design Assembly Browser" -> "Assembly"
         Private Shared Function EditorName(ed As String) As String
@@ -188,6 +196,8 @@ Namespace Koch3DconnexionKeys
                 _left.Items.Add(li)
             Next
             _shown = _left.Items.Count
+            If _left.Items.Count > 0 Then _left.Columns(1).Width = Math.Max(Ui.Px(255), TextRenderer.MeasureText(
+                _left.Items.Cast(Of ListViewItem)().Select(Function(li) li.SubItems(1).Text).OrderByDescending(Function(t) t.Length).First(), _left.Font).Width + Ui.Px(12))
             _left.EndUpdate()
             UpdateCount()
         End Sub

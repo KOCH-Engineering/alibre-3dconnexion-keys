@@ -51,6 +51,12 @@ Namespace Koch3DconnexionKeys
             Return s.Add(name)
         End Function
 
+        ''' <summary>Was a ribbon command by this name clickable in any mode the add-on has seen (saved between sessions)?</summary>
+        Public Function SeenAnywhere(name As String) As Boolean
+            EnsureLoaded()
+            Return Not String.IsNullOrWhiteSpace(name) AndAlso _everywhere.Contains(name.Trim())
+        End Function
+
         ''' <summary>Has the add-on seen Alibre in this mode yet?</summary>
         Public Function Knows(mode As String) As Boolean
             EnsureLoaded()

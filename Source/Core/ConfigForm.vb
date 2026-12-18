@@ -1062,6 +1062,7 @@ Namespace Koch3DconnexionKeys
                     If c Is Nothing Then c = found.FirstOrDefault(Function(x) String.Equals(x.Caption, nm, StringComparison.OrdinalIgnoreCase) OrElse
                                                                       String.Equals(x.Caption, f.Name.Trim(), StringComparison.OrdinalIgnoreCase))
                     If c Is Nothing OrElse c.Page <> "" OrElse c.Shortcut <> "" Then Continue For   ' on the ribbon / has keys: runs already
+                    If ModeMemory.SeenAnywhere(f.Name) OrElse ModeMemory.SeenAnywhere(c.Caption) Then Continue For   ' a ribbon button in another mode
                     Dim tid = AlibreShortcuts.Resolve(c.Id, c.Caption)
                     If tid = "" Then
                         For Each it In c.Items
