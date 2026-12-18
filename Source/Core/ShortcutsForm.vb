@@ -82,9 +82,9 @@ Namespace Koch3DconnexionKeys
 
             Dim bx = Ui.Px(380)
             Dim btnAdd = SmallButton("Assign →", bx, Ui.Px(200))
-            Dim btnAddAll = SmallButton("All ⇒", bx, Ui.Px(240))
+            Dim btnAddAll = SmallButton("Assign all ⇒", bx, Ui.Px(240))
             Dim btnRemove = SmallButton("← Remove", bx, Ui.Px(300))
-            Dim btnRemoveAll = SmallButton("⇐ All", bx, Ui.Px(340))
+            Dim btnRemoveAll = SmallButton("⇐ Remove all", bx, Ui.Px(340))
             AddHandler btnAdd.Click, Sub() AssignSelected()
             AddHandler btnAddAll.Click, Sub() AssignAll()
             AddHandler btnRemove.Click, Sub() RemoveSelected()
