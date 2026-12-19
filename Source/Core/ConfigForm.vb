@@ -1518,9 +1518,10 @@ Namespace Koch3DconnexionKeys
                                                   TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
                         Else
                             Dim isz = Ui.Px(If(_owner.KeyboardMode, 22, 28))
-                            ' the Keyboard Pro keys are narrow: with the use count box in the corner, the icon goes below it
-                            ' (it covered the icon - found by the layout check's picture, 2026-12-19)
-                            Dim iy = r.Y + Ui.Px(If(_owner.KeyboardMode AndAlso _owner.Settings.ShowUseCount, 19, 12))
+                            ' the Keyboard Pro keys are narrow: the top line is kept for the number and the use count box, the
+                            ' icon always below it - the same place with or without the count, nothing jumps when it is
+                            ' turned on (Henrik 2026-12-19: "amatøragtigt")
+                            Dim iy = r.Y + Ui.Px(If(_owner.KeyboardMode, 19, 12))
                             Dim ir As New Rectangle(r.X + (r.Width - isz) \ 2, iy, isz, isz)
                             Using icon = _owner.IconFor(f, isz)
                                 g.DrawImage(icon, ir)
