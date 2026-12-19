@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3Dconnexion Keys for Alibre Design – KOCH Engineering</title>
+<meta name="description" content="Free Alibre Design add-on: put any Alibre command, with its own name and icon, on your 3Dconnexion SpaceMouse, Keyboard Pro or radial menu.">
+<meta property="og:title" content="3Dconnexion Keys for Alibre Design">
+<meta property="og:description" content="Every Alibre command. One key away. Free and open source.">
+<meta property="og:image" content="https://koch-engineering.github.io/alibre-3dconnexion-keys/img/lcd.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#16171b}
+a{color:#f7931e}a:hover{color:#ffb35c}
+.rv,.rl,.rr,.tilt,.spin,.pop,.glide{animation-fill-mode:both;animation-timing-function:linear;animation-timeline:view()}
+.rv{animation-name:rv;animation-range:entry 0% cover 35%}.rl{animation-name:rl;animation-range:entry 0% cover 40%}.rr{animation-name:rr;animation-range:entry 0% cover 40%}
+.tilt{animation-name:tilt;animation-range:cover 0% cover 45%}.spin{animation-name:spin;animation-range:entry 0% cover 50%}
+.pop{animation-name:pop;animation-range:entry 10% cover 40%}.glide{animation-name:glide;animation-range:cover 0% cover 100%}
+@keyframes rv{from{opacity:0;transform:translateY(80px)}}@keyframes rl{from{opacity:0;transform:translateX(-140px)}}@keyframes rr{from{opacity:0;transform:translateX(140px)}}
+@keyframes tilt{from{transform:perspective(1200px) rotateX(32deg) scale(.86);opacity:.4}}@keyframes spin{from{transform:rotate(-120deg) scale(.5);opacity:0}}
+@keyframes pop{from{transform:scale(.6);opacity:0}}@keyframes glide{from{transform:translateX(18%)}to{transform:translateX(-38%)}}
+.bar{position:sticky;top:0;z-index:5;height:4px;background:#f7931e;transform-origin:0 50%;animation:barg linear both;animation-timeline:scroll(nearest)}@keyframes barg{from{transform:scaleX(0)}}
+.glow{animation:gl 3.5s ease-in-out infinite alternate}@keyframes gl{from{box-shadow:0 0 0 1px #3a3d45,0 30px 80px rgba(247,147,30,.10)}to{box-shadow:0 0 0 1px #4a4d55,0 30px 120px rgba(247,147,30,.35)}}
+.px1,.px2,.px3{animation:linear both;animation-timeline:scroll(nearest);animation-range:0 900px}.px1{animation-name:px1}.px2{animation-name:px2}.px3{animation-name:px3}
+@keyframes px1{to{transform:translateY(-120px)}}@keyframes px2{to{transform:translateY(-320px) rotate(-12deg)}}@keyframes px3{to{transform:translateY(-560px) rotate(18deg)}}
+.st1,.st2,.st3,.dt1,.dt2,.dt3{animation:linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}.st1{animation-name:st1}.st2{animation-name:st2}.st3{animation-name:st3}.dt1{animation-name:dt1}.dt2{animation-name:dt2}.dt3{animation-name:dt3}
+@keyframes st1{0%,27%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(-60px)}}@keyframes st2{0%,27%{opacity:0;transform:translateY(60px)}36%,61%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(-60px)}}@keyframes st3{0%,61%{opacity:0;transform:translateY(60px) scale(.92)}70%,100%{opacity:1;transform:none}}
+@keyframes dt1{0%,30%{background:#f7931e;width:36px}34%,100%{background:#c9ccd3;width:10px}}@keyframes dt2{0%,30%{background:#c9ccd3;width:10px}34%,64%{background:#f7931e;width:36px}68%,100%{background:#c9ccd3;width:10px}}@keyframes dt3{0%,64%{background:#c9ccd3;width:10px}68%,100%{background:#f7931e;width:36px}}
+.snap{scroll-snap-align:start}html{scroll-snap-type:y proximity}
+.tc0,.td0,.tc1,.td1,.tc2,.td2,.tc3,.td3,.tc4,.td4,.tc5,.td5{animation:linear both;animation-timeline:--tour;animation-range:contain 0% contain 100%}.tc0{animation-name:tc0}.td0{animation-name:td0}.tc1{animation-name:tc1}.td1{animation-name:td1}.tc2{animation-name:tc2}.td2{animation-name:td2}.tc3{animation-name:tc3}.td3{animation-name:td3}.tc4{animation-name:tc4}.td4{animation-name:td4}.tc5{animation-name:tc5}.td5{animation-name:td5}
+@keyframes tc0{0%,13.7%{opacity:1;transform:none}19.7%,100%{opacity:0;transform:translateY(-50px)}}@keyframes td0{0%,13.7%{background:#f7931e;width:36px}19.7%,100%{background:#3a3d45;width:10px}}@keyframes tc1{0%,13.7%{opacity:0;transform:translateY(50px)}19.7%,30.3%{opacity:1;transform:none}36.3%,100%{opacity:0;transform:translateY(-50px)}}@keyframes td1{0%,13.7%{background:#3a3d45;width:10px}19.7%,30.3%{background:#f7931e;width:36px}36.3%,100%{background:#3a3d45;width:10px}}@keyframes tc2{0%,30.3%{opacity:0;transform:translateY(50px)}36.3%,47.0%{opacity:1;transform:none}53.0%,100%{opacity:0;transform:translateY(-50px)}}@keyframes td2{0%,30.3%{background:#3a3d45;width:10px}36.3%,47.0%{background:#f7931e;width:36px}53.0%,100%{background:#3a3d45;width:10px}}@keyframes tc3{0%,47.0%{opacity:0;transform:translateY(50px)}53.0%,63.7%{opacity:1;transform:none}69.7%,100%{opacity:0;transform:translateY(-50px)}}@keyframes td3{0%,47.0%{background:#3a3d45;width:10px}53.0%,63.7%{background:#f7931e;width:36px}69.7%,100%{background:#3a3d45;width:10px}}@keyframes tc4{0%,63.7%{opacity:0;transform:translateY(50px)}69.7%,80.3%{opacity:1;transform:none}86.3%,100%{opacity:0;transform:translateY(-50px)}}@keyframes td4{0%,63.7%{background:#3a3d45;width:10px}69.7%,80.3%{background:#f7931e;width:36px}86.3%,100%{background:#3a3d45;width:10px}}@keyframes tc5{0%,80.3%{opacity:0;transform:translateY(50px)}86.3%,100%{opacity:1;transform:none}}@keyframes td5{0%,80.3%{background:#3a3d45;width:10px}86.3%,100%{background:#f7931e;width:36px}}
+.eq{animation:eq .9s ease-in-out infinite alternate;transform-origin:50% 100%}@keyframes eq{from{transform:scaleY(.25)}}
+@supports not (animation-timeline:view()){.story{height:auto!important}.stage{position:relative!important;height:auto!important}.layer{position:relative!important;inset:auto!important;margin-bottom:48px;opacity:1!important;transform:none!important}}
+@media (prefers-reduced-motion:reduce){.rv,.rl,.rr,.tilt,.spin,.pop,.glide,.bar,.glow,.px1,.px2,.px3,.st1,.st2,.st3,.dt1,.dt2,.dt3,.tc0,.td0,.tc1,.td1,.tc2,.td2,.tc3,.td3,.tc4,.td4,.tc5,.td5,.eq{animation:none!important}.story{height:auto!important}.stage{position:relative!important;height:auto!important}.layer{position:relative!important;inset:auto!important;margin-bottom:48px}html{scroll-snap-type:none}}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #f2f3f5; background: #16171b; overflow-x: clip">
+<div class="bar" aria-hidden="true"></div>
+
+<header class="snap" style="position: relative; max-width: 1180px; margin: 0 auto; padding: 120px 32px 40px; text-align: center">
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 0">
+<div class="px1" style="position: absolute; left: -60px; top: 60px; width: 380px; height: 380px; border-radius: 50%; border: 2px solid #26282f"></div>
+<div class="px1" style="position: absolute; left: 0; top: 120px; width: 260px; height: 260px; border-radius: 50%; border: 2px solid #2c2f37"></div>
+<div class="px2" style="position: absolute; right: 40px; top: 90px; width: 88px; height: 88px; border-radius: 18px; border: 2px solid #f7931e; opacity: .55"></div>
+<div class="px3" style="position: absolute; right: 190px; top: 420px; width: 54px; height: 54px; border-radius: 12px; background: #24262c"></div>
+<div class="px2" style="position: absolute; left: 140px; top: 470px; width: 64px; height: 64px; border-radius: 14px; background: #24262c"></div>
+<div class="px3" style="position: absolute; left: 60px; top: 360px; width: 34px; height: 34px; border-radius: 8px; border: 2px solid #f7931e; opacity: .7"></div>
+<div class="px1" style="position: absolute; right: -40px; top: 300px; width: 300px; height: 300px; border-radius: 50%; border: 2px solid #26282f"></div>
+</div>
+<div style="position: relative; z-index: 1">
+<p class="rv" style="margin: 0; color: #f7931e; font-weight: 800; letter-spacing: .18em; font-size: 14px">FREE ADD-ON FOR ALIBRE DESIGN</p>
+<h1 class="rv" style="margin: 20px 0 24px; font-size: clamp(48px, 8vw, 104px); line-height: .98; font-weight: 900; letter-spacing: -.035em">Every Alibre command.<br><span style="color: #f7931e">One key away.</span></h1>
+<p class="rv" style="margin: 0 auto; max-width: 720px; font-size: clamp(18px, 2vw, 22px); line-height: 1.5; color: #b9bdc6">Put any Alibre command – with its own name and icon – on your 3Dconnexion SpaceMouse, Keyboard Pro or a radial menu. The keys follow you from part to sketch to drawing, automatically.</p>
+<div class="rv" style="margin-top: 36px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap">
+<a href="https://github.com/KOCH-Engineering/alibre-3dconnexion-keys/releases/latest" style="background: #f7931e; color: #16171b; font-weight: 800; padding: 16px 28px; border-radius: 12px; text-decoration: none; font-size: 17px">Download free</a>
+<a href="https://github.com/KOCH-Engineering/alibre-3dconnexion-keys" style="border: 1px solid #3d4048; color: #f2f3f5; font-weight: 700; padding: 16px 28px; border-radius: 12px; text-decoration: none; font-size: 17px">Source &amp; user guide</a>
+</div>
+</div>
+</header>
+
+<section style="max-width: 1100px; margin: 0 auto; padding: 40px 32px 120px">
+<div class="tilt glow" style="background: #0f1013; border-radius: 34px; padding: 28px; box-shadow: 0 0 0 1px #3a3d45">
+<img src="img/lcd.png" alt="The 12 LCD keys of a SpaceMouse Enterprise set up for Part: Boss Extrude, Cut Extrude, Fillet, Chamfer, Regenerate All, Toggle References, Undo, Check Part, Wrap, Draft, Equation Editor, Activate 2D Sketch" style="display: block; width: 100%; border-radius: 14px">
+</div>
+<p style="text-align: center; color: #8d929c; font-size: 14px; margin: 18px 0 0">The 12 LCD keys of a SpaceMouse Enterprise, set up for Part – Alibre's own icons and names.</p>
+</section>
+
+<section style="padding: 40px 0 120px; overflow: hidden" aria-hidden="true">
+<div class="glide" style="white-space: nowrap; font-size: clamp(80px, 13vw, 190px); font-weight: 900; letter-spacing: -.04em; color: #2c2f37; line-height: 1">PART · ASSEMBLY · SKETCH · DRAWING · SHEET METAL · WELDMENT · PART · ASSEMBLY</div>
+</section>
+
+<section style="max-width: 1180px; margin: 0 auto; padding: 0 32px 140px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px">
+<div class="pop" style="border-top: 3px solid #f7931e; padding-top: 18px"><div style="font-size: 56px; font-weight: 900; letter-spacing: -.03em">1,300+</div><p style="margin: 6px 0 0; color: #aab0ba; font-size: 16px">Alibre commands, read straight from your Alibre</p></div>
+<div class="pop" style="border-top: 3px solid #f7931e; padding-top: 18px"><div style="font-size: 56px; font-weight: 900; letter-spacing: -.03em">6 modes</div><p style="margin: 6px 0 0; color: #aab0ba; font-size: 16px">Part, Assembly, Sketch, Drawing, Sheet Metal, Weldment – switched for you</p></div>
+<div class="pop" style="border-top: 3px solid #f7931e; padding-top: 18px"><div style="font-size: 56px; font-weight: 900; letter-spacing: -.03em">~80 ms</div><p style="margin: 6px 0 0; color: #aab0ba; font-size: 16px">from key press to command in Alibre</p></div>
+<div class="pop" style="border-top: 3px solid #f7931e; padding-top: 18px"><div style="font-size: 56px; font-weight: 900; letter-spacing: -.03em">Free</div><p style="margin: 6px 0 0; color: #aab0ba; font-size: 16px">Open source (MIT). No account. Nothing sent.</p></div>
+</div>
+</section>
+
+<section class="story snap" style="background: #f4f5f7; color: #1d1f24; height: 2600px; view-timeline-name: --story">
+<div class="stage" style="position: sticky; top: 0; height: 820px; box-sizing: border-box; padding: 90px 32px 40px; overflow: hidden">
+<div style="max-width: 1180px; margin: 0 auto; height: 100%; display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<h2 style="margin: 0; font-size: clamp(36px, 5vw, 64px); font-weight: 900; letter-spacing: -.03em">Set up in a minute.</h2>
+<div aria-hidden="true" style="display: flex; gap: 8px; align-items: center; padding-bottom: 14px"><span class="dt1" style="display: block; height: 10px; width: 36px; border-radius: 5px; background: #f7931e"></span><span class="dt2" style="display: block; height: 10px; width: 10px; border-radius: 5px; background: #c9ccd3"></span><span class="dt3" style="display: block; height: 10px; width: 10px; border-radius: 5px; background: #c9ccd3"></span></div>
+</div>
+<p style="margin: 10px 0 0; font-size: 19px; color: #555a63; max-width: 640px">No macros, no 3DxWare editing, no keyboard shortcuts to make up. Keep scrolling.</p>
+<div style="position: relative; flex: 1; margin-top: 40px">
+<div class="layer st1" style="position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 320px"><p style="margin: 0; font-size: 90px; font-weight: 900; color: #c76b00; line-height: 1">1</p><h3 style="margin: 8px 0 10px; font-size: 34px; font-weight: 900; letter-spacing: -.02em">Pick a command.</h3><p style="margin: 0; font-size: 18px; line-height: 1.55; color: #555a63">Click a key, type part of a name – <i>fillet</i> – and press Enter. The list is laid out like Alibre's ribbon for the mode you are in.</p></div>
+<div style="flex: 1.5 1 480px"><img src="img/main-window.png" alt="The 3Dconnexion keys window" style="display: block; width: 100%; max-height: 520px; object-fit: contain; border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.18)"></div>
+</div>
+<div class="layer st2" style="position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 320px"><p style="margin: 0; font-size: 90px; font-weight: 900; color: #c76b00; line-height: 1">2</p><h3 style="margin: 8px 0 10px; font-size: 34px; font-weight: 900; letter-spacing: -.02em">Save to devices.</h3><p style="margin: 0; font-size: 18px; line-height: 1.55; color: #555a63">The add-on writes the macros, names and icons to 3DxWare for you. The SpaceMouse display shows them a second or two later.</p></div>
+<div style="flex: 1.5 1 480px; background: #16171b; border-radius: 28px; padding: 22px; box-shadow: 0 30px 80px rgba(0,0,0,.25)"><img src="img/lcd.png" alt="The SpaceMouse Enterprise keys with their new names and icons" style="display: block; width: 100%; border-radius: 12px"></div>
+</div>
+<div class="layer st3" style="position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 320px"><p style="margin: 0; font-size: 90px; font-weight: 900; color: #c76b00; line-height: 1">3</p><h3 style="margin: 8px 0 10px; font-size: 34px; font-weight: 900; letter-spacing: -.02em">Press the key.</h3><p style="margin: 0; font-size: 18px; line-height: 1.55; color: #555a63">The command runs in Alibre about 80 ms later – the add-on clicks its ribbon button or presses its shortcut, as you would. In every mode, with the layout for that mode.</p></div>
+<div style="flex: 1.5 1 480px; display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap">
+<div class="glow" style="width: 220px; height: 220px; border-radius: 36px; background: #16171b; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; box-shadow: 0 0 0 4px #f7931e">
+<svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#f7931e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+<span style="font-size: 22px; font-weight: 800">Boss Extrude</span></div>
+<svg width="64" height="24" viewBox="0 0 64 24" fill="none" stroke="#1d1f24" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M2 12h56M48 4l10 8-10 8"/></svg>
+<div style="font-size: 30px; font-weight: 900; letter-spacing: -.02em; line-height: 1.15">Boss Extrude<br><span style="color: #f7931e">starts in Alibre.</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="snap" style="max-width: 1180px; margin: 0 auto; padding: 160px 32px; display: flex; flex-wrap: wrap; gap: 64px; align-items: center">
+<div style="flex: 1 1 380px">
+<h2 class="rv" style="margin: 0; font-size: clamp(36px, 5vw, 60px); font-weight: 900; letter-spacing: -.03em; line-height: 1.02">A radial menu for <span style="color: #f7931e">every</span> SpaceMouse.</h2>
+<p class="rv" style="margin: 22px 0 0; font-size: 19px; line-height: 1.55; color: #b9bdc6">Even the two-button SpaceMouse Compact gets eight commands of your choice. Press MENU and a ring opens around the pointer – click one, or tilt the cap towards it. Eight or four slots per mode, and a second ring on the right button if you like.</p>
+</div>
+<div style="flex: 1 1 460px">
+<img class="spin" src="img/radial.png" alt="Radial menu with eight commands around the MENU button" style="display: block; width: 100%; border-radius: 22px">
+</div>
+</section>
+
+<section class="snap" style="background: #0f1013; padding: 160px 32px">
+<div style="max-width: 1180px; margin: 0 auto">
+<h2 class="rv" style="margin: 0; font-size: clamp(36px, 5vw, 64px); font-weight: 900; letter-spacing: -.03em">Even the commands <span style="color: #f7931e">without a button.</span></h2>
+<p class="rv" style="margin: 18px 0 56px; font-size: 19px; line-height: 1.55; color: #b9bdc6; max-width: 760px">Some Alibre commands live only in a right-click menu – like <i>Edit in Separate Window</i>. The add-on gives them a keyboard shortcut in Alibre, so a key can run them too. Also with Alibre Safe (PDM).</p>
+<div style="display: flex; flex-wrap: wrap; gap: 24px">
+<div class="rl" style="flex: 1 1 380px; background: #1d1f24; border-radius: 22px; padding: 32px"><p style="margin: 0 0 10px; color: #8d929c; font-weight: 800; letter-spacing: .14em; font-size: 13px">BEFORE</p><p style="margin: 0; font-size: 21px; line-height: 1.5; color: #b9bdc6">Find the part in the tree → right-click → find <i>Edit in Separate Window</i> in the menu → click.</p></div>
+<div class="rr" style="flex: 1 1 380px; background: #f7931e; color: #16171b; border-radius: 22px; padding: 32px"><p style="margin: 0 0 10px; font-weight: 800; letter-spacing: .14em; font-size: 13px">WITH 3DCONNEXION KEYS</p><p style="margin: 0; font-size: 44px; font-weight: 900; letter-spacing: -.03em; line-height: 1.05">Press one key.</p></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: center; margin-top: 80px">
+<div style="flex: 1 1 340px">
+<p class="rv" style="margin: 0 0 14px; font-size: 22px; font-weight: 800">You never have to remember these shortcuts.</p>
+<p class="rv" style="margin: 0; font-size: 17px; line-height: 1.6; color: #b9bdc6">They are only used behind the scenes. Put the command on a key and click <i>Save to devices</i>, or tick commands in <i>Alibre shortcuts…</i>. Only free combinations are used – nothing you or Alibre have set is changed – and you can take them away again.</p>
+</div>
+<div style="flex: 1.4 1 520px"><img class="rr" src="img/alibre-shortcuts.png" alt="The Alibre shortcuts window with tabs and tick boxes" style="display: block; width: 100%; border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.5)"></div>
+</div>
+</div>
+</section>
+
+<section class="story snap" style="background: #16171b; height: 4540px; view-timeline-name: --tour">
+<div class="stage" style="position: sticky; top: 0; height: 820px; box-sizing: border-box; padding: 90px 32px 40px; overflow: hidden">
+<div style="max-width: 1180px; margin: 0 auto; height: 100%; display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<h2 style="margin: 0; font-size: clamp(36px, 5vw, 64px); font-weight: 900; letter-spacing: -.03em">A closer look.</h2>
+<div aria-hidden="true" style="display: flex; gap: 8px; align-items: center; padding-bottom: 14px"><span class="td0" style="display: block; height: 10px; width: 36px; border-radius: 5px; background: #f7931e"></span><span class="td1" style="display: block; height: 10px; width: 10px; border-radius: 5px; background: #3a3d45"></span><span class="td2" style="display: block; height: 10px; width: 10px; border-radius: 5px; background: #3a3d45"></span><span class="td3" style="display: block; height: 10px; width: 10px; border-radius: 5px; background: #3a3d45"></span><span class="td4" style="display: block; height: 10px; width: 10px; border-radius: 5px; background: #3a3d45"></span><span class="td5" style="display: block; height: 10px; width: 10px; border-radius: 5px; background: #3a3d45"></span></div>
+</div>
+<div style="position: relative; flex: 1; margin-top: 48px">
+<div class="layer tc0" style="position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 340px"><p style="margin: 0; color: #f7931e; font-weight: 800; letter-spacing: .16em; font-size: 14px">THE ENTERPRISE DISPLAY</p><h3 style="margin: 12px 0 14px; font-size: clamp(32px, 4vw, 52px); font-weight: 900; letter-spacing: -.03em; line-height: 1.04">Your commands, on the keys.</h3><p style="margin: 0; font-size: 19px; line-height: 1.6; color: #b9bdc6">Each of the 12 LCD keys shows the command's own Alibre icon and name. Move from part to sketch to assembly, and the display changes with you – within half a second. While you edit the layout, the display shows it live.</p></div>
+<div style="flex: 1.3 1 460px; display: flex; justify-content: center"><div style="width: 100%"><div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px"><span style="display: inline-block; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 16px; background: #f7931e; color: #16171b">Part</span><span style="display: inline-block; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 16px; background: #24262c; color: #b9bdc6">Sketch</span><span style="display: inline-block; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 16px; background: #24262c; color: #b9bdc6">Assembly</span><span style="display: inline-block; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 16px; background: #24262c; color: #b9bdc6">Drawing</span></div><div style="background: #0f1013; border-radius: 26px; padding: 20px; box-shadow: 0 0 0 1px #3a3d45"><img src="img/lcd.png" alt="SpaceMouse Enterprise keys in Part mode" style="display: block; width: 100%; border-radius: 12px"></div></div></div>
+</div>
+<div class="layer tc1" style="position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 340px"><p style="margin: 0; color: #f7931e; font-weight: 800; letter-spacing: .16em; font-size: 14px">KEYBOARD PRO</p><h3 style="margin: 12px 0 14px; font-size: clamp(32px, 4vw, 52px); font-weight: 900; letter-spacing: -.03em; line-height: 1.04">12 more keys.</h3><p style="margin: 0; font-size: 19px; line-height: 1.6; color: #b9bdc6">The 12 macro keys of the 3Dconnexion Keyboard Pro get their own layout per mode, in three groups of four – and icons in the window, so you can see what is where.</p></div>
+<div style="flex: 1.3 1 460px; display: flex; justify-content: center"><div style="display: flex; gap: 28px; flex-wrap: wrap; background: #0f1013; padding: 28px; border-radius: 24px; box-shadow: 0 0 0 1px #3a3d45"><div style="display: grid; grid-template-columns: repeat(2, 64px); gap: 10px"><div style="height: 64px; border-radius: 12px; background: #24262c; box-shadow: inset 0 -4px 0 #0f1013; display: flex; align-items: center; justify-content: center; color: #f2f3f5; font-weight: 800">1</div><div style="height: 64px; border-radius: 12px; background: #24262c; box-shadow: inset 0 -4px 0 #0f1013; display: flex; align-items: center; justify-content: center; color: #f2f3f5; font-weight: 800">2</div><div style="height: 64px; border-radius: 12px; background: #24262c; box-shadow: inset 0 -4px 0 #0f1013; display: flex; align-items: center; justify-content: center; color: #f2f3f5; font-weight: 800">3</div><div style="height: 64px; border-radius: 12px; background: #24262c; box-shadow: inset 0 -4px 0 #0f1013; display: flex; align-items: center; justify-content: center; color: #f2f3f5; font-weight: 800">4</div></div><div style="display: grid; grid-template-columns: repeat(2, 64px); gap: 10px"><div style="height: 64px; border-radius: 12px; background: #24262c; box-shadow: inset 0 -4px 0 #0f1013; display: flex; align-items: center; justify-content: center; color: #f2f3f5; font-weight: 800">5</div><div style="height: 64px; border-radius: 12px; background: #24262c; box-shadow: inset 0 -4px 0 #0f1013; display: flex; align-items: center; justify-content: center; color: #f2f3f5; font-weight: 800">6</div><div style="height: 64px; border-radius: 12px; background: #24262c; box-shadow: inset 0 -4px 0 #0f1013; display: flex; align-items: center; justify-content: center; color: #f2f3f5; font-weight: 800">7</div><div style="height: 64px; border-radius: 12px; background: #24262c; box-shadow: inset 0 -4px 0 #0f1013; display: flex; align-items: center; justify-content: center; color: #f2f3f5; font-weight: 800">8</div></div><div style="display: grid; grid-template-columns: repeat(2, 64px); gap: 10px"><div style="height: 64px; border-radius: 12px; background: #24262c; box-shadow: inset 0 -4px 0 #0f1013; display: flex; align-items: center; justify-content: center; color: #f2f3f5; font-weight: 800">9</div><div style="height: 64px; border-radius: 12px; background: #24262c; box-shadow: inset 0 -4px 0 #0f1013; display: flex; align-items: center; justify-content: center; color: #f2f3f5; font-weight: 800">10</div><div style="height: 64px; border-radius: 12px; background: #24262c; box-shadow: inset 0 -4px 0 #0f1013; display: flex; align-items: center; justify-content: center; color: #f2f3f5; font-weight: 800">11</div><div style="height: 64px; border-radius: 12px; background: #24262c; box-shadow: inset 0 -4px 0 #0f1013; display: flex; align-items: center; justify-content: center; color: #f2f3f5; font-weight: 800">12</div></div></div></div>
+</div>
+<div class="layer tc2" style="position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 340px"><p style="margin: 0; color: #f7931e; font-weight: 800; letter-spacing: .16em; font-size: 14px">CLICK SOUND</p><h3 style="margin: 12px 0 14px; font-size: clamp(32px, 4vw, 52px); font-weight: 900; letter-spacing: -.03em; line-height: 1.04">Hear every key.</h3><p style="margin: 0; font-size: 19px; line-height: 1.6; color: #b9bdc6">Turn on <i>Click sound</i> and every key and radial slot gives a short, mechanical click – so you know the key was taken, even when Alibre takes a moment to react.</p></div>
+<div style="flex: 1.3 1 460px; display: flex; justify-content: center"><div style="display: flex; flex-direction: column; align-items: center; gap: 22px"><div style="display: flex; gap: 12px; align-items: flex-end; height: 190px"><div class="eq" style="width: 22px; height: 60px; border-radius: 6px; background: #3a3d45; animation-delay: 0s"></div><div class="eq" style="width: 22px; height: 120px; border-radius: 6px; background: #f7931e; animation-delay: 0.2s"></div><div class="eq" style="width: 22px; height: 180px; border-radius: 6px; background: #f7931e; animation-delay: 0.05s"></div><div class="eq" style="width: 22px; height: 90px; border-radius: 6px; background: #f7931e; animation-delay: 0.3s"></div><div class="eq" style="width: 22px; height: 140px; border-radius: 6px; background: #3a3d45; animation-delay: 0.15s"></div><div class="eq" style="width: 22px; height: 70px; border-radius: 6px; background: #3a3d45; animation-delay: 0.35s"></div></div><span style="font-size: 34px; font-weight: 900; letter-spacing: -.02em">click.</span></div></div>
+</div>
+<div class="layer tc3" style="position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 340px"><p style="margin: 0; color: #f7931e; font-weight: 800; letter-spacing: .16em; font-size: 14px">USE COUNT</p><h3 style="margin: 12px 0 14px; font-size: clamp(32px, 4vw, 52px); font-weight: 900; letter-spacing: -.03em; line-height: 1.04">See what you really use.</h3><p style="margin: 0; font-size: 19px; line-height: 1.6; color: #b9bdc6">Each key shows how often you press it in each mode. <i>Usage…</i> lists everything, most used first – put your favourites on the best keys, and swap out the ones you never touch.</p></div>
+<div style="flex: 1.3 1 460px; display: flex; justify-content: center"><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 520px"><div style="position: relative; height: 110px; border-radius: 14px; background: #f4f5f7; color: #1d1f24; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px; font-weight: 700; font-size: 15px"><span style="position: absolute; top: 8px; right: 8px; background: #e6eef7; color: #4a6482; border: 1px solid #9fb4cc; padding: 2px 8px; font-size: 13px; font-weight: 700">48×</span>Boss Extrude</div><div style="position: relative; height: 110px; border-radius: 14px; background: #f4f5f7; color: #1d1f24; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px; font-weight: 700; font-size: 15px"><span style="position: absolute; top: 8px; right: 8px; background: #e6eef7; color: #4a6482; border: 1px solid #9fb4cc; padding: 2px 8px; font-size: 13px; font-weight: 700">31×</span>Fillet</div><div style="position: relative; height: 110px; border-radius: 14px; background: #f4f5f7; color: #1d1f24; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px; font-weight: 700; font-size: 15px"><span style="position: absolute; top: 8px; right: 8px; background: #e6eef7; color: #4a6482; border: 1px solid #9fb4cc; padding: 2px 8px; font-size: 13px; font-weight: 700">27×</span>Sketch</div><div style="position: relative; height: 110px; border-radius: 14px; background: #f4f5f7; color: #1d1f24; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px; font-weight: 700; font-size: 15px"><span style="position: absolute; top: 8px; right: 8px; background: #e6eef7; color: #4a6482; border: 1px solid #9fb4cc; padding: 2px 8px; font-size: 13px; font-weight: 700">9×</span>Chamfer</div><div style="position: relative; height: 110px; border-radius: 14px; background: #f4f5f7; color: #1d1f24; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px; font-weight: 700; font-size: 15px"><span style="position: absolute; top: 8px; right: 8px; background: #fff; color: #9fb4cc; border: 1px solid #9fb4cc; padding: 2px 8px; font-size: 13px; font-weight: 700">0×</span>Draft</div><div style="position: relative; height: 110px; border-radius: 14px; background: #f4f5f7; color: #1d1f24; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px; font-weight: 700; font-size: 15px"><span style="position: absolute; top: 8px; right: 8px; background: #fff; color: #9fb4cc; border: 1px solid #9fb4cc; padding: 2px 8px; font-size: 13px; font-weight: 700">0×</span>Wrap</div></div></div>
+</div>
+<div class="layer tc4" style="position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 340px"><p style="margin: 0; color: #f7931e; font-weight: 800; letter-spacing: .16em; font-size: 14px">UPDATES</p><h3 style="margin: 12px 0 14px; font-size: clamp(32px, 4vw, 52px); font-weight: 900; letter-spacing: -.03em; line-height: 1.04">Always the newest, without a restart.</h3><p style="margin: 0; font-size: 19px; line-height: 1.6; color: #b9bdc6">The add-on checks GitHub once a day, verifies the download and installs it while Alibre stays open – then reloads itself. Your layouts stay as they are.</p></div>
+<div style="flex: 1.3 1 460px; display: flex; justify-content: center"><div style="display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 480px"><div style="background: #24262c; border-radius: 16px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center"><span style="color: #b9bdc6">Installed</span><b style="font-size: 22px">0.13.2</b></div><div style="background: #24262c; border-radius: 16px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center"><span style="color: #b9bdc6">New on GitHub · SHA-256 checked</span><b style="font-size: 22px; color: #f7931e">0.14.0</b></div><div style="background: #f7931e; color: #16171b; border-radius: 16px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center"><span style="font-weight: 700">Alibre stays open</span><b style="font-size: 22px">Reloaded ✓</b></div></div></div>
+</div>
+<div class="layer tc5" style="position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 340px"><p style="margin: 0; color: #f7931e; font-weight: 800; letter-spacing: .16em; font-size: 14px">PRIVATE BY DESIGN</p><h3 style="margin: 12px 0 14px; font-size: clamp(32px, 4vw, 52px); font-weight: 900; letter-spacing: -.03em; line-height: 1.04">Nothing leaves your PC.</h3><p style="margin: 0; font-size: 19px; line-height: 1.6; color: #b9bdc6">No account and nothing sent by itself. If something goes wrong, <i>Report a problem</i> makes a zip with file and user names hidden – you decide whether to send it.</p></div>
+<div style="flex: 1.3 1 460px; display: flex; justify-content: center"><div style="background: #0f1013; border-radius: 24px; padding: 32px; box-shadow: 0 0 0 1px #3a3d45; width: 100%; max-width: 480px; font-size: 17px; line-height: 2"><div style="display: flex; justify-content: space-between"><span style="color: #b9bdc6">Accounts</span><b>none</b></div><div style="display: flex; justify-content: space-between"><span style="color: #b9bdc6">Data sent by itself</span><b>none</b></div><div style="display: flex; justify-content: space-between"><span style="color: #b9bdc6">Use count</span><b>on your PC</b></div><div style="display: flex; justify-content: space-between"><span style="color: #b9bdc6">Problem report</span><b>a zip you send</b></div><div style="display: flex; justify-content: space-between"><span style="color: #b9bdc6">File &amp; user names</span><b style="color: #f7931e">hidden</b></div></div></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1180px; margin: 0 auto; padding: 160px 32px">
+<h2 class="rv" style="margin: 0 0 56px; font-size: clamp(36px, 5vw, 64px); font-weight: 900; letter-spacing: -.03em">Everything in it.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px">
+<div class="rv" style="background: #1d1f24; border-radius: 20px; padding: 28px"><h3 style="margin: 0 0 8px; font-size: 20px; color: #f7931e">A layout per mode</h3><p style="margin: 0; color: #b9bdc6; font-size: 16px; line-height: 1.55">Part, Assembly, Sketch, Drawing, Sheet Metal and Weldment – for the SpaceMouse keys, the Keyboard Pro and the radial menu.</p></div>
+<div class="rv" style="background: #1d1f24; border-radius: 20px; padding: 28px"><h3 style="margin: 0 0 8px; font-size: 20px; color: #f7931e">Follows Alibre</h3><p style="margin: 0; color: #b9bdc6; font-size: 16px; line-height: 1.55">Switches within half a second – also into and out of a sketch – and keeps the layout while a dialog is in front.</p></div>
+<div class="rv" style="background: #1d1f24; border-radius: 20px; padding: 28px"><h3 style="margin: 0 0 8px; font-size: 20px; color: #f7931e">Lists that fit the mode</h3><p style="margin: 0; color: #b9bdc6; font-size: 16px; line-height: 1.55">Learned from your own Alibre ribbon, in your language. Type to search; duplicates are highlighted.</p></div>
+<div class="rv" style="background: #1d1f24; border-radius: 20px; padding: 28px"><h3 style="margin: 0 0 8px; font-size: 20px; color: #f7931e">Your own icons</h3><p style="margin: 0; color: #b9bdc6; font-size: 16px; line-height: 1.55">Alibre's icons, coloured initials or your own image – and your own functions, e.g. an Alibre Script.</p></div>
+<div class="rv" style="background: #1d1f24; border-radius: 20px; padding: 28px"><h3 style="margin: 0 0 8px; font-size: 20px; color: #f7931e">Click sound &amp; use count</h3><p style="margin: 0; color: #b9bdc6; font-size: 16px; line-height: 1.55">An optional click for every key. Each key shows how often you use it – put your favourites on the best keys.</p></div>
+<div class="rv" style="background: #1d1f24; border-radius: 20px; padding: 28px"><h3 style="margin: 0 0 8px; font-size: 20px; color: #f7931e">Updates itself</h3><p style="margin: 0; color: #b9bdc6; font-size: 16px; line-height: 1.55">Checks GitHub once a day, verifies the download and installs while Alibre is open.</p></div>
+<div class="rv" style="background: #1d1f24; border-radius: 20px; padding: 28px"><h3 style="margin: 0 0 8px; font-size: 20px; color: #f7931e">Share and back up</h3><p style="margin: 0; color: #b9bdc6; font-size: 16px; line-height: 1.55">Import and export layouts as XML. The 3DxWare profile is backed up before every change.</p></div>
+<div class="rv" style="background: #1d1f24; border-radius: 20px; padding: 28px"><h3 style="margin: 0 0 8px; font-size: 20px; color: #f7931e">Private by design</h3><p style="margin: 0; color: #b9bdc6; font-size: 16px; line-height: 1.55">Nothing is sent anywhere. A problem report is a zip you e-mail yourself, with names hidden.</p></div>
+</div>
+</section>
+
+<section style="max-width: 1180px; margin: 0 auto; padding: 0 32px 160px">
+<h2 class="rv" style="margin: 0 0 10px; font-size: clamp(32px, 4vw, 48px); font-weight: 900; letter-spacing: -.03em">Under the hood.</h2>
+<p class="rv" style="margin: 0 0 40px; font-size: 18px; color: #b9bdc6">Open source – every line is on GitHub.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px">
+<div class="pop" style="border: 1px solid #2c2f36; border-radius: 18px; padding: 24px"><div style="font-size: 46px; font-weight: 900; color: #5fa8f0">8,800</div><p style="margin: 4px 0 0; color: #aab0ba; font-size: 15px">lines of Visual Basic .NET in 29 source files</p></div>
+<div class="pop" style="border: 1px solid #2c2f36; border-radius: 18px; padding: 24px"><div style="font-size: 46px; font-weight: 900; color: #5fa8f0">620</div><p style="margin: 4px 0 0; color: #aab0ba; font-size: 15px">lines of installer, scripts and project files</p></div>
+<div class="pop" style="border: 1px solid #2c2f36; border-radius: 18px; padding: 24px"><div style="font-size: 46px; font-weight: 900; color: #5fa8f0">770</div><p style="margin: 4px 0 0; color: #aab0ba; font-size: 15px">lines of documentation</p></div>
+<div class="pop" style="border: 1px solid #2c2f36; border-radius: 18px; padding: 24px"><div style="font-size: 46px; font-weight: 900; color: #5fa8f0">220+</div><p style="margin: 4px 0 0; color: #aab0ba; font-size: 15px">commits since 25 November 2026</p></div>
+</div>
+</section>
+
+<section style="padding: 0 32px 120px">
+<div class="pop" style="max-width: 1180px; margin: 0 auto; background: #f7931e; color: #16171b; border-radius: 32px; padding: 72px 48px; text-align: center">
+<h2 style="margin: 0; font-size: clamp(40px, 6vw, 76px); font-weight: 900; letter-spacing: -.035em; line-height: 1">Get it free.</h2>
+<p style="margin: 18px auto 34px; max-width: 640px; font-size: 19px; line-height: 1.5">Alibre Design Professional or Expert · 3DxWare 10 · Windows 10/11. Installs in a minute, updates itself.</p>
+<a href="https://github.com/KOCH-Engineering/alibre-3dconnexion-keys/releases/latest" style="display: inline-block; background: #16171b; color: #fff; font-weight: 800; padding: 18px 34px; border-radius: 14px; text-decoration: none; font-size: 18px">Download from GitHub</a>
+</div>
+</section>
+
+<footer style="border-top: 2px solid #f7931e; background: #0f1013; padding: 36px 32px">
+<div style="max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px 40px; justify-content: space-between; color: #8d929c; font-size: 14px; line-height: 1.6">
+<p style="margin: 0"><b style="color: #f2f3f5">KOCH Engineering</b> · Henrik J. Koch · Denmark – coded with help from Claude (Anthropic). MIT License.</p>
+<p style="margin: 0; max-width: 520px">Alibre Design is a trademark of Alibre, LLC. 3Dconnexion, SpaceMouse and 3DxWare are trademarks of 3Dconnexion. Not affiliated with or endorsed by either.</p>
+</div>
+</footer>
+</div>
+</body>
+</html>
