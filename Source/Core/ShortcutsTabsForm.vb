@@ -139,6 +139,11 @@ Namespace Koch3DconnexionKeys
                 Next
             End If
             FillAll()
+            AddHandler Shown, Sub()
+                                  For Each l In _lists
+                                      FitColumns(l)
+                                  Next
+                              End Sub
         End Sub
 
         ' ---------------------------------------------------------------- what is there
@@ -327,22 +332,26 @@ Namespace Koch3DconnexionKeys
         End Sub
 
         Private Shared Sub FitColumns(lv As ListView)
-            ' also called while the window closes and the columns are already gone (Henrik 2026-12-19: crash)
-            If lv Is Nothing OrElse lv.IsDisposed OrElse lv.Columns.Count < 4 Then Return
-            Dim w = lv.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 2
-            If w < 150 Then Return
-            ' the command column as wide as its longest name (Alibre has some very long ones), the rest share what is left
-            Dim shortcutW = TextRenderer.MeasureText("CTRL+ALT+SHIFT+F12", lv.Font).Width + Ui.Px(16)
-            Dim statusW = TextRenderer.MeasureText("In Alibre", lv.Font).Width + Ui.Px(16)
-            Dim longest = Ui.Px(150)
-            For Each li As ListViewItem In lv.Items
-                longest = Math.Max(longest, TextRenderer.MeasureText(li.Text, lv.Font).Width + Ui.Px(36))   ' + tick box
-            Next
-            Dim alsoMin = Ui.Px(140)
-            lv.Columns(0).Width = Math.Max(Ui.Px(150), Math.Min(longest, w - shortcutW - statusW - alsoMin))
-            lv.Columns(1).Width = shortcutW
-            lv.Columns(2).Width = statusW
-            lv.Columns(3).Width = Math.Max(alsoMin, w - lv.Columns(0).Width - shortcutW - statusW)
+            ' never let a column width bring Alibre down - it runs while the window opens and closes (crash 2026-12-19)
+            Try
+                ' also called while the window closes and the columns are already gone (Henrik 2026-12-19: crash)
+                If lv Is Nothing OrElse lv.IsDisposed OrElse lv.Disposing OrElse lv.Columns.Count < 4 Then Return
+                Dim w = lv.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 2
+                If w < 150 Then Return
+                ' the command column as wide as its longest name (Alibre has some very long ones), the rest share what is left
+                Dim shortcutW = TextRenderer.MeasureText("CTRL+ALT+SHIFT+F12", lv.Font).Width + Ui.Px(16)
+                Dim statusW = TextRenderer.MeasureText("In Alibre", lv.Font).Width + Ui.Px(16)
+                Dim longest = Ui.Px(150)
+                For Each li As ListViewItem In lv.Items
+                    longest = Math.Max(longest, TextRenderer.MeasureText(li.Text, lv.Font).Width + Ui.Px(36))   ' + tick box
+                Next
+                Dim alsoMin = Ui.Px(140)
+                lv.Columns(0).Width = Math.Max(Ui.Px(150), Math.Min(longest, w - shortcutW - statusW - alsoMin))
+                lv.Columns(1).Width = shortcutW
+                lv.Columns(2).Width = statusW
+                lv.Columns(3).Width = Math.Max(alsoMin, w - lv.Columns(0).Width - shortcutW - statusW)
+            Catch
+            End Try
         End Sub
 
         ' ---------------------------------------------------------------- saving

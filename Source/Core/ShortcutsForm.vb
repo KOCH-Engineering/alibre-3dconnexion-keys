@@ -238,12 +238,16 @@ Namespace Koch3DconnexionKeys
 
         ' two columns that fill the list exactly - no sideways scrolling (Henrik 2026-12-18)
         Private Shared Sub FitColumns(lv As ListView, first As Double)
-            ' also called while the window closes and the columns are already gone (Henrik 2026-12-19: crash)
-            If lv Is Nothing OrElse lv.IsDisposed OrElse lv.Columns.Count < 2 Then Return
-            Dim w = lv.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 2
-            If w < 100 Then Return
-            lv.Columns(0).Width = CInt(w * first)
-            lv.Columns(1).Width = w - lv.Columns(0).Width
+            ' never let a column width bring Alibre down - it runs while the window opens and closes (crash 2026-12-19)
+            Try
+                ' also called while the window closes and the columns are already gone (Henrik 2026-12-19: crash)
+                If lv Is Nothing OrElse lv.IsDisposed OrElse lv.Disposing OrElse lv.Columns.Count < 2 Then Return
+                Dim w = lv.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 2
+                If w < 100 Then Return
+                lv.Columns(0).Width = CInt(w * first)
+                lv.Columns(1).Width = w - lv.Columns(0).Width
+            Catch
+            End Try
         End Sub
 
         Private Sub UpdateCount()

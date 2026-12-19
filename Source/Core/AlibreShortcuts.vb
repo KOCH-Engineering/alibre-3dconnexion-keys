@@ -240,7 +240,8 @@ Namespace Koch3DconnexionKeys
 
         ' the same command in a right-click menu has an id of its own with its own text:
         ' EDIT_PARTS_SUBASSEM_CANVAS_NEW_WINDOW = "Edit in Separate Window" (measured in a user's report 2026-12-18)
-        Private ReadOnly MenuVariants As String() = {"_CANVAS_NEW_WINDOW", "_CANVAS", "_CONTEXT", "_NEW_WINDOW", "_POPUP", "_MENU"}
+        ' not "_CANVAS" alone: EDIT_PARTS_SUBASSEM_CANVAS is "Edit Here" (edit in place) - another command (log 2026-12-19)
+        Private ReadOnly MenuVariants As String() = {"_CANVAS_NEW_WINDOW", "_CONTEXT", "_NEW_WINDOW", "_POPUP", "_MENU"}
 
         Private _byName As Dictionary(Of String, String)
 
