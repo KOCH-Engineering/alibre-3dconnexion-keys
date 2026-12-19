@@ -151,6 +151,8 @@ Source/
 - [x] 4 or 8 radial slots for each mode (0.12.4).
 - [x] Live preview on the SpaceMouse while you edit (0.12.5).
 - [x] Sheet Metal and Weldment layouts, radial menu 2 on the right button of a SpaceMouse Compact / Wireless (0.13).
+- [x] Commands with no ribbon button (right-click menus, e.g. Edit in Separate Window) from a key – the add-on gives them a keyboard shortcut in Alibre (0.13.2).
+- [ ] One way for every key: all keys through the add-on (0.14).
 - [ ] More 3Dconnexion devices (SpaceMouse Pro, CadMouse Pro).
 
 ## Related
