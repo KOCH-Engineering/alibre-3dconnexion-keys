@@ -77,12 +77,15 @@ Namespace Koch3DconnexionKeys
                 Cursor = Cursors.Default
             End Try
 
-            Diag.Log("Layout check: " & views & " views, " & problems.Count & " problem(s); pictures in " & CheckFolder)
-            For Each p In problems
+            ' the same problem in several views is one problem: "text clipped ... (in 12 views)"
+            Dim grouped = problems.GroupBy(Function(p) If(p.Contains(": "), p.Substring(p.IndexOf(": ") + 2), p)).
+                                   Select(Function(gr) If(gr.Count() = 1, gr.First(), gr.Key & " (in " & gr.Count() & " views)")).ToList()
+            Diag.Log("Layout check: " & views & " views, " & grouped.Count & " problem(s); pictures in " & CheckFolder)
+            For Each p In grouped
                 Diag.Log("  layout: " & p)
             Next
-            MessageBox.Show(Me, "Layout check: " & views & " views checked, " & problems.Count & " problem(s)." & vbCrLf & vbCrLf &
-                            If(problems.Count = 0, "Everything fits.", String.Join(vbCrLf, problems.Take(12)) & If(problems.Count > 12, vbCrLf & "…", "")) &
+            MessageBox.Show(Me, "Layout check: " & views & " views checked, " & grouped.Count & " problem(s)." & vbCrLf & vbCrLf &
+                            If(grouped.Count = 0, "Everything fits.", String.Join(vbCrLf & vbCrLf, grouped.Take(10)) & If(grouped.Count > 10, vbCrLf & "…", "")) &
                             vbCrLf & vbCrLf & "Details in the log, pictures in" & vbCrLf & CheckFolder,
                             "Layout check", MessageBoxButtons.OK, If(problems.Count = 0, MessageBoxIcon.Information, MessageBoxIcon.Warning))
         End Sub
@@ -155,6 +158,8 @@ Namespace Koch3DconnexionKeys
             If c.AutoSize AndAlso c.MaximumSize.Width = 0 AndAlso c.MaximumSize.Height = 0 Then Return ""
             Dim oneLine = c.GetPreferredSize(Size.Empty)
             If oneLine.Width <= c.Width + 1 AndAlso oneLine.Height <= c.Height + 1 Then Return ""
+            ' one line that is wide enough and as high as the font: fits - the preferred height only adds space below it
+            If oneLine.Width <= c.Width + 1 AndAlso c.Height >= c.Font.Height Then Return ""
             ' wider than one line: fine if it wraps into the height it has (labels wrap, buttons and check boxes too)
             Dim wrapped = c.GetPreferredSize(New Size(c.Width, 0))
             If wrapped.Width <= c.Width + 1 AndAlso wrapped.Height <= c.Height + 1 Then Return ""
