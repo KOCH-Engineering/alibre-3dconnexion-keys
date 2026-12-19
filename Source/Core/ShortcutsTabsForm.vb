@@ -57,7 +57,7 @@ Namespace Koch3DconnexionKeys
             StartPosition = FormStartPosition.CenterParent
             ShowInTaskbar = False
             AutoScaleMode = AutoScaleMode.None
-            ClientSize = New Size(Ui.Px(880), Ui.Px(600))
+            ClientSize = New Size(Ui.Px(1000), Ui.Px(600))
             MinimumSize = New Size(Ui.Px(600), Ui.Px(420))
             BackColor = Color.White
 
@@ -66,7 +66,7 @@ Namespace Koch3DconnexionKeys
             Cursor = Cursors.Default
 
             Controls.Add(New Label With {
-                .Location = New Point(Ui.Px(12), Ui.Px(10)), .Size = New Size(Ui.Px(856), Ui.Px(36)),
+                .Location = New Point(Ui.Px(12), Ui.Px(10)), .Size = New Size(Ui.Px(976), Ui.Px(36)),
                 .Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right,
                 .Text = "Tick a command to give it a keyboard shortcut in Alibre - then a key can run it. A command on several tabs" & vbCrLf &
                         "gets the same shortcut on all of them. Untick to take it away again. Nothing changes in Alibre until you click Save."})
@@ -83,14 +83,15 @@ Namespace Koch3DconnexionKeys
                                      .Anchor = AnchorStyles.Top Or AnchorStyles.Left}
             Controls.Add(_found)
 
-            _tabs = New TabControl With {.Location = New Point(Ui.Px(12), Ui.Px(104)), .Size = New Size(Ui.Px(856), Ui.Px(434)),
+            _tabs = New TabControl With {.Location = New Point(Ui.Px(12), Ui.Px(104)), .Size = New Size(Ui.Px(976), Ui.Px(434)),
                                          .Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right,
                                          .DrawMode = TabDrawMode.OwnerDrawFixed, .Padding = New Point(Ui.Px(12), Ui.Px(4))}
             AddHandler _tabs.DrawItem, AddressOf DrawTab
             For Each t In _tabEditors
                 Dim page As New TabPage(t.Item1) With {.Tag = t.Item2, .BackColor = Color.White}
                 Dim lv As New ListView With {.View = View.Details, .CheckBoxes = True, .FullRowSelect = True, .Dock = DockStyle.Fill,
-                                             .HeaderStyle = ColumnHeaderStyle.Nonclickable, .MultiSelect = False, .BorderStyle = BorderStyle.None}
+                                             .HeaderStyle = ColumnHeaderStyle.Nonclickable, .MultiSelect = False, .BorderStyle = BorderStyle.None,
+                                             .ShowItemToolTips = True}
                 lv.Columns.Add("Command", 100)
                 lv.Columns.Add("Shortcut", 100)
                 lv.Columns.Add("Status", 100)
@@ -118,12 +119,12 @@ Namespace Koch3DconnexionKeys
             Controls.Add(_summary)
 
             Dim cancel As New Button With {.Text = "Cancel", .Size = New Size(Ui.Px(90), Ui.Px(30)),
-                                           .Location = New Point(Ui.Px(628), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right}
+                                           .Location = New Point(Ui.Px(748), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right}
             AddHandler cancel.Click, Sub() Close()
             Controls.Add(cancel)
             CancelButton = cancel
             Dim save As New Button With {.Text = "Save", .Size = New Size(Ui.Px(144), Ui.Px(30)),
-                                         .Location = New Point(Ui.Px(724), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right,
+                                         .Location = New Point(Ui.Px(844), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right,
                                          .BackColor = NewColor, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             save.FlatAppearance.BorderColor = save.BackColor
             AddHandler save.Click, AddressOf OnSave
@@ -248,7 +249,7 @@ Namespace Koch3DconnexionKeys
                                 .Where(Function(x) q = "" OrElse x.Name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0) _
                                 .OrderBy(Function(x) x.Name, StringComparer.CurrentCultureIgnoreCase).ToList()
                 For Each e In shown
-                    Dim li As New ListViewItem(e.Name) With {.Tag = e, .Checked = e.Checked}
+                    Dim li As New ListViewItem(e.Name) With {.Tag = e, .Checked = e.Checked, .ToolTipText = e.Name}
                     li.SubItems.Add(If(e.Keys <> Keys.None, KeyStroke.FromKeys(e.Keys), "–"))
                     Dim status = ""
                     If e.GivenKeys <> Keys.None Then
@@ -319,10 +320,18 @@ Namespace Koch3DconnexionKeys
             If lv Is Nothing OrElse lv.IsDisposed OrElse lv.Columns.Count < 4 Then Return
             Dim w = lv.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 2
             If w < 150 Then Return
-            lv.Columns(0).Width = CInt(w * 0.34)
-            lv.Columns(1).Width = CInt(w * 0.18)
-            lv.Columns(2).Width = CInt(w * 0.1)
-            lv.Columns(3).Width = w - lv.Columns(0).Width - lv.Columns(1).Width - lv.Columns(2).Width
+            ' the command column as wide as its longest name (Alibre has some very long ones), the rest share what is left
+            Dim shortcutW = TextRenderer.MeasureText("CTRL+ALT+SHIFT+F12", lv.Font).Width + Ui.Px(16)
+            Dim statusW = TextRenderer.MeasureText("In Alibre", lv.Font).Width + Ui.Px(16)
+            Dim longest = Ui.Px(150)
+            For Each li As ListViewItem In lv.Items
+                longest = Math.Max(longest, TextRenderer.MeasureText(li.Text, lv.Font).Width + Ui.Px(36))   ' + tick box
+            Next
+            Dim alsoMin = Ui.Px(140)
+            lv.Columns(0).Width = Math.Max(Ui.Px(150), Math.Min(longest, w - shortcutW - statusW - alsoMin))
+            lv.Columns(1).Width = shortcutW
+            lv.Columns(2).Width = statusW
+            lv.Columns(3).Width = Math.Max(alsoMin, w - lv.Columns(0).Width - shortcutW - statusW)
         End Sub
 
         ' ---------------------------------------------------------------- saving
