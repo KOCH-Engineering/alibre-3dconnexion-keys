@@ -7,6 +7,8 @@ The rule for everything: **the add-on does what the user would do with the mouse
 
 - **Next time the loader changes anyway** (needs Alibre closed): remove the menu item "Reload add-on" - the core reloads by itself when a new core is installed (0.13.2, Henrik 2026-12-19); rename the menu item "3Dconnexion keys…" to "Settings…", write "3Dconnexion Keys" (capital K) in the loader's message boxes and shorten its tooltip - it has the same name as the button above it and the tooltip covers the items below (Henrik 2026-12-16). Update README, USER-GUIDE, installer texts too.
 
+- **About box:** a link to the project page https://koch-engineering.github.io/alibre-3dconnexion-keys/ (Henrik 2026-12-19). Core only - no loader change needed.
+
 - **When Harold confirms radial menu 2 works:** ask him (reply or private message) whether he would make a YouTube video about the add-on - wait until he is happy with it (Henrik 2026-12-15). Draft: "Thanks for testing, Harold! I've seen your videos on YouTube – would you consider making one about the add-on some day? ... No pressure at all – only if you find it useful."
 
 - **More devices - wait until a user with one asks and can test** (Henrik 2026-12-17). Measured in 3DxWare's Base.xml: SpaceMouse Pro / Pro Wireless already get the radial menu (MENU = V3DK_MENU); their keys 1-4 are V3DK_1..V3DK_4 (not bound - idea: the first 4 keys of the SpaceMouse layout per mode; 3DxWare shows them on its Virtual LCD). CadMouse Pro / Wireless: radial button V2DK_RADIALMENU (not bound - idea: the same radial menu).
