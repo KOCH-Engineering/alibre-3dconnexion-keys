@@ -396,15 +396,55 @@ Namespace Koch3DconnexionKeys
         ''' language in Windows (Henrik 2026-12-19).</summary>
         Public Iterator Function Pool() As IEnumerable(Of Keys)
             Dim mods = Keys.Control Or Keys.Alt Or Keys.Shift
+            Dim all As New List(Of Keys)
             For c = AscW("A"c) To AscW("Z"c)
-                Yield mods Or CType(c, Keys)
+                all.Add(mods Or CType(c, Keys))
             Next
             For c = AscW("0"c) To AscW("9"c)
-                Yield mods Or CType(c, Keys)
+                all.Add(mods Or CType(c, Keys))
             Next
             For n = 0 To 11
-                Yield mods Or CType(CInt(Keys.F1) + n, Keys)
+                all.Add(mods Or CType(CInt(Keys.F1) + n, Keys))
             Next
+            For Each k In all
+                If Not TakenByWindows(k) Then Yield k
+            Next
+        End Function
+
+        <Runtime.InteropServices.DllImport("user32.dll", SetLastError:=True)>
+        Private Function RegisterHotKey(hWnd As IntPtr, id As Integer, fsModifiers As UInteger, vk As UInteger) As Boolean
+        End Function
+        <Runtime.InteropServices.DllImport("user32.dll", SetLastError:=True)>
+        Private Function UnregisterHotKey(hWnd As IntPtr, id As Integer) As Boolean
+        End Function
+
+        Private ReadOnly _windowsTaken As New Dictionary(Of Keys, Boolean)
+
+        ''' <summary>Has Windows or another program reserved this combination for itself (a global hotkey: the
+        ''' graphics driver, a screenshot tool ...)? It would get the keys before Alibre. Found by reserving it for a
+        ''' moment: if Windows refuses, someone else has it; if not, it is let go at once (Henrik 2026-12-19).</summary>
+        Public Function TakenByWindows(k As Keys) As Boolean
+            Dim r As Boolean
+            If _windowsTaken.TryGetValue(k, r) Then Return r
+            Dim m As UInteger = &H4000UI                ' MOD_NOREPEAT
+            If (k And Keys.Alt) = Keys.Alt Then m = m Or 1UI
+            If (k And Keys.Control) = Keys.Control Then m = m Or 2UI
+            If (k And Keys.Shift) = Keys.Shift Then m = m Or 4UI
+            Dim vk = CUInt(k And Keys.KeyCode)
+            Const id = &HBEEF
+            Try
+                If RegisterHotKey(IntPtr.Zero, id, m, vk) Then
+                    UnregisterHotKey(IntPtr.Zero, id)
+                    r = False
+                Else
+                    r = (Runtime.InteropServices.Marshal.GetLastWin32Error() = 1409)   ' ERROR_HOTKEY_ALREADY_REGISTERED
+                    If r Then Log("Alibre shortcuts: " & KeyStroke.FromKeys(k) & " is taken by Windows or another program - not used")
+                End If
+            Catch
+                r = False
+            End Try
+            _windowsTaken(k) = r
+            Return r
         End Function
 
         ''' <summary>Commands that can have a shortcut but are no use on a SpaceMouse key - not offered.</summary>
