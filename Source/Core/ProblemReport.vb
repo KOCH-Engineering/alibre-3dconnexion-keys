@@ -1,7 +1,9 @@
 ' KOCH add-ons - "Report a problem" (KOCH Engineering, Henrik J. Koch, Denmark) - common to all KOCH add-ons
 '
-' The user writes a note; the add-on packs its log and settings into a zip file in Documents\KOCH Engineering reports and opens an
-' e-mail to KOCH Engineering. Nothing is sent by the add-on itself: the user attaches the zip and sends it.
+' The user writes a note; the add-on packs its log and settings into a zip file in Documents\KOCH Engineering reports and,
+' when the user clicks Send report, uploads it over HTTPS to KOCH Engineering's own web server (koch-engineering.com/report/,
+' server/report/index.php in the repo), which e-mails it on. Nothing is sent before that click. If the upload fails, the old
+' way is offered: an e-mail to KOCH Engineering that the user attaches the zip to.
 ' By default file names and the Windows user name are replaced in the copies, so the report says less about
 ' the user's projects. The originals are not changed.
 Imports System.Diagnostics
@@ -9,6 +11,7 @@ Imports System.Drawing
 Imports System.IO
 Imports System.IO.Compression
 Imports System.Linq
+Imports System.Net
 Imports System.Text
 Imports System.Text.RegularExpressions
 Imports System.Windows.Forms
@@ -30,6 +33,10 @@ Namespace Koch3DconnexionKeys
         Private ReadOnly _files As String()
         Private ReadOnly _note As TextBox
         Private ReadOnly _hide As CheckBox
+        Private ReadOnly _email As TextBox
+        Private ReadOnly _send As Button
+
+        Private Const ReportUrl As String = "https://koch-engineering.com/report/index.php"
 
         ''' <summary>Shows the report window. files: logs and settings to include (missing ones are skipped).</summary>
         Public Shared Sub ShowFor(owner As IWin32Window, product As String, version As String, files As IEnumerable(Of String))
@@ -65,29 +72,35 @@ Namespace Koch3DconnexionKeys
             _hide = New CheckBox With {.Text = "Hide file names and my Windows user name (recommended)", .Checked = True,
                                        .Location = New Point(Ui.Px(20), y), .AutoSize = True}
             Controls.Add(_hide)
-            y = _hide.Bottom + 10
+            y = _hide.Bottom + 12
+            Controls.Add(New Label With {.Text = "Your e-mail, if you would like an answer (optional):",
+                                         .Location = New Point(Ui.Px(18), y), .AutoSize = True})
+            y += Ui.Px(20)
+            _email = New TextBox With {.Location = New Point(Ui.Px(20), y), .Width = Ui.Px(440)}
+            Controls.Add(_email)
+            y = _email.Bottom + 12
             Dim info As New Label With {
-                .Text = "A zip file with the add-on's log and settings is saved in Documents\KOCH Engineering reports - open it first if you " &
-                        "want to see what is in it. Nothing is sent automatically: your e-mail program opens with a " &
-                        "message to KOCH Engineering; attach the zip file and send it. It is read only to find the problem.",
+                .Text = "Send report sends a zip file with the add-on's log and settings over a secure connection to KOCH Engineering's " &
+                        "own web server. Nothing is sent before you click it. The report is read only to find the problem and is " &
+                        "deleted after 90 days. A copy is kept in Documents\KOCH Engineering reports.",
                 .ForeColor = Color.DimGray, .Location = New Point(Ui.Px(20), y), .Size = New Size(Ui.Px(440), Ui.Px(66))}
             Controls.Add(info)
             y = info.Bottom + 12
 
-            Dim create As New Button With {.Text = "Create report", .Size = New Size(Ui.Px(130), Ui.Px(30)), .Location = New Point(Ui.Px(220), y),
-                                           .FlatStyle = FlatStyle.Flat, .BackColor = Color.FromArgb(&H18, &H5F, &HA5),
-                                           .ForeColor = Color.White}
-            create.FlatAppearance.BorderSize = 0
-            AddHandler create.Click, AddressOf OnCreate
+            _send = New Button With {.Text = "Send report", .Size = New Size(Ui.Px(130), Ui.Px(30)), .Location = New Point(Ui.Px(220), y),
+                                     .FlatStyle = FlatStyle.Flat, .BackColor = Color.FromArgb(&H18, &H5F, &HA5),
+                                     .ForeColor = Color.White}
+            _send.FlatAppearance.BorderSize = 0
+            AddHandler _send.Click, AddressOf OnSend
             Dim cancel As New Button With {.Text = "Cancel", .Size = New Size(Ui.Px(100), Ui.Px(30)), .Location = New Point(Ui.Px(360), y),
                                            .DialogResult = DialogResult.Cancel}
-            Controls.Add(create) : Controls.Add(cancel)
+            Controls.Add(_send) : Controls.Add(cancel)
             CancelButton = cancel
-            ClientSize = New Size(ClientSize.Width, create.Bottom + Ui.Px(16))
+            ClientSize = New Size(ClientSize.Width, _send.Bottom + Ui.Px(16))
             ActiveControl = _note
         End Sub
 
-        Private Sub OnCreate(sender As Object, e As EventArgs)
+        Private Async Sub OnSend(sender As Object, e As EventArgs)
             Dim zipPath As String
             Try
                 zipPath = Build()
@@ -95,6 +108,89 @@ Namespace Koch3DconnexionKeys
                 MessageBox.Show(Me, "The report could not be created: " & ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End Try
+            _send.Enabled = False
+            _send.Text = "Sending..."
+            UseWaitCursor = True
+            Dim fields As New Dictionary(Of String, String) From {
+                {"product", _product}, {"version", _version}, {"email", _email.Text.Trim()},
+                {"note", _note.Text.Trim()}, {"alibre", AlibreName()}, {"windows", WindowsName()}}
+            Dim result As String = Nothing, problem As String = Nothing
+            Try
+                result = Await Threading.Tasks.Task.Run(Function() Upload(zipPath, fields))
+            Catch ex As Exception
+                problem = ex.Message
+            End Try
+            UseWaitCursor = False
+            Dim id = If(result Is Nothing, "", Regex.Match(result, """id""\s*:\s*""([0-9A-Za-z-]+)""").Groups(1).Value)
+            If id <> "" AndAlso result.Contains("""ok"":true") Then
+                Hide()
+                MessageBox.Show("Thank you - your report has been sent to KOCH Engineering." & vbCrLf & vbCrLf &
+                                "Report number: " & id & vbCrLf & "A copy is in Documents\KOCH Engineering reports.",
+                                "Report a problem - " & _product, MessageBoxButtons.OK, MessageBoxIcon.Information)
+                DialogResult = DialogResult.OK
+                Close()
+                Return
+            End If
+            If problem Is Nothing Then
+                Dim m = Regex.Match(If(result, ""), """error""\s*:\s*""([^""]*)""")
+                problem = If(m.Success, m.Groups(1).Value, "no answer from the server")
+            End If
+            ' could not send: the old way - an e-mail the user attaches the zip to
+            MessageBox.Show(Me, "The report could not be sent (" & problem & ")." & vbCrLf & vbCrLf &
+                                "It is saved - please e-mail it instead. Your e-mail program opens next.",
+                            Text, MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MailIt(zipPath)
+        End Sub
+
+        ' multipart/form-data POST of the zip and the fields; returns the server's JSON answer (also for 4xx answers)
+        Private Shared Function Upload(zipPath As String, fields As Dictionary(Of String, String)) As String
+            ServicePointManager.SecurityProtocol = ServicePointManager.SecurityProtocol Or SecurityProtocolType.Tls12
+            Dim boundary = "koch" & Guid.NewGuid().ToString("N")
+            Dim req = CType(WebRequest.Create(ReportUrl), HttpWebRequest)
+            req.Method = "POST"
+            req.ContentType = "multipart/form-data; boundary=" & boundary
+            req.Headers.Add("X-Koch-Report", "1")
+            req.UserAgent = "KOCH add-on report"
+            req.Timeout = 60000
+            Dim enc As New UTF8Encoding(False)
+            Using body As New MemoryStream()
+                For Each kv In fields
+                    Dim part = "--" & boundary & vbCrLf & "Content-Disposition: form-data; name=""" & kv.Key & """" & vbCrLf & vbCrLf &
+                               kv.Value & vbCrLf
+                    Dim b = enc.GetBytes(part) : body.Write(b, 0, b.Length)
+                Next
+                Dim head = enc.GetBytes("--" & boundary & vbCrLf & "Content-Disposition: form-data; name=""report""; filename=""report.zip""" & vbCrLf &
+                                        "Content-Type: application/zip" & vbCrLf & vbCrLf)
+                body.Write(head, 0, head.Length)
+                Dim zip = File.ReadAllBytes(zipPath) : body.Write(zip, 0, zip.Length)
+                Dim tail = enc.GetBytes(vbCrLf & "--" & boundary & "--" & vbCrLf) : body.Write(tail, 0, tail.Length)
+                req.ContentLength = body.Length
+                Using rs = req.GetRequestStream()
+                    body.WriteTo(rs)
+                End Using
+            End Using
+            Try
+                Using resp = req.GetResponse(), r As New StreamReader(resp.GetResponseStream(), Encoding.UTF8)
+                    Return r.ReadToEnd()
+                End Using
+            Catch ex As WebException When ex.Response IsNot Nothing
+                Using r As New StreamReader(ex.Response.GetResponseStream(), Encoding.UTF8)
+                    Return r.ReadToEnd()
+                End Using
+            End Try
+        End Function
+
+        Private Shared Function AlibreName() As String
+            Try
+                Dim fv = Process.GetCurrentProcess().MainModule.FileVersionInfo
+                Return fv.ProductName & " " & fv.FileVersion
+            Catch
+                Return ""
+            End Try
+        End Function
+
+        ' the old way, when sending fails: open an e-mail to KOCH Engineering and show where the zip is
+        Private Sub MailIt(zipPath As String)
             Dim subject = "[" & _product & " " & _version & "] Problem report"
             Dim note = _note.Text.Trim()
             If note.Length > 1200 Then note = note.Substring(0, 1200) & " ..."

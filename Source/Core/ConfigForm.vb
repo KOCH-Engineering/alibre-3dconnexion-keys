@@ -253,7 +253,7 @@ Namespace Koch3DconnexionKeys
 
             ' key preview
             _previewLabel = New Label With {.ForeColor = Color.DimGray, .Location = New Point(Ui.Px(20), Ui.Px(164)), .AutoSize = True,
-                                            .MaximumSize = New Size(Ui.Px(500), 0), .AutoEllipsis = True}
+                                            .MaximumSize = New Size(Ui.Px(500), Ui.Px(17)), .AutoEllipsis = True}  ' one line: a 2nd line covered slot 1's name in the radial (forum 2026-12-19)
             Controls.Add(_previewLabel)
             ' use count: a small grey number on each key, and the Usage window (Henrik 2026-12-19: "not too prominent")
             _useCount = New CheckBox With {.Text = "Show use count", .AutoSize = True, .Checked = _settings.ShowUseCount,
@@ -861,9 +861,9 @@ Namespace Koch3DconnexionKeys
                 items.AddRange(GroupedItems(all, own))
             End If
             _previewLabel.Text = {"LCD preview - click a key to edit it, right-click for more",
-                                  "Keyboard Pro - click a key to edit it, right-click for more (no display on the keyboard)",
+                                  "Keyboard Pro - click a key to edit it, right-click for more",
                                   "Radial menu (MENU button) - click a slot to edit it, right-click for more",
-                                  "Radial menu 2 (right button of a SpaceMouse Compact / Wireless) - click a slot to edit it, right-click for more"}(_device)
+                                  "Radial menu 2 (right button) - click a slot to edit it, right-click for more"}(_device)
             _previewTip.SetToolTip(_previewLabel, {"The 12 LCD keys of the SpaceMouse Enterprise. Click a key to edit it.",
                                                    "The Keyboard Pro has no display - the icons are for your overview. Click a key to edit it.",
                                                    "Opens with the MENU button on any SpaceMouse (left button on the Compact)." & vbCrLf &
