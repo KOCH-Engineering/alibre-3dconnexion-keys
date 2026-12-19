@@ -17,6 +17,8 @@ The rule for everything: **the add-on does what the user would do with the mouse
 
 - **0.14 - one way for every key** (Henrik 2026-12-19, agreed): today a key runs one of two ways - a function with a known shortcut is a keystroke macro in the 3DxWare profile (3DxWare types it, the add-on never sees it), every other function gets an invisible key (F13-F24) the add-on catches. Grown over time; it makes e.g. a click sound or live-following Alibre shortcuts awkward. New: every key goes through the add-on, with one invisible key per key POSITION (key 1-12, Keyboard Pro 1-12, radial slots 1-8, radial 2) instead of per function; the add-on knows the mode and the function on that position and runs it the one way (type shortcut / Alibre's shortcut table / click the ribbon). The 3DxWare profile then only changes when keys are moved, not on every mode switch. A clean-up release with no new features, tested on every device and mode (like 0.11.6).
 
+- **0.14 - use count** (Henrik 2026-12-19): count presses per function and mode, key or radial menu; show as a small number on each key in the preview ("Show use count") and/or a Usage… window (most used first, never used last, Reset). Only on the user's PC. Build after TEST1 (speed + click sound) is tested; ask which view.
+
 - **Click sound (after 0.14):** optional "Click sound when a key is pressed", off by default, own synthesized click (not a recording of a real switch). Easy once 0.14 sends every key through the add-on (Henrik 2026-12-19).
 
 ## Done
