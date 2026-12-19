@@ -267,6 +267,13 @@ Namespace Koch3DconnexionKeys
                     li.SubItems.Add(status)
                     ' one command, one tick, one shortcut - its own column says where else it applies (Henrik 2026-12-19)
                     Dim others = _tabEditors.Where(Function(t, j) j <> i AndAlso e.Editors.Any(Function(ed) t.Item2.Contains(ed))).Select(Function(t) t.Item1).ToList()
+                    ' the three model tabs together are "all model tabs" - short enough to fit (Henrik 2026-12-19)
+                    Dim models = {"Part & Assembly", "Sheet Metal", "Weldment"}
+                    Dim here = _tabEditors(i).Item1
+                    If models.All(Function(m) others.Contains(m) OrElse m = here) AndAlso models.Where(Function(m) others.Contains(m)).Count() >= 2 Then
+                        others = others.Where(Function(o) Not models.Contains(o)).ToList()
+                        others.Insert(0, If(models.Contains(here), "the other model tabs", "all model tabs"))
+                    End If
                     li.SubItems.Add(String.Join(", ", others))
                     lv.Items.Add(li)
                 Next
