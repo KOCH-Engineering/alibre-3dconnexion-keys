@@ -110,6 +110,11 @@ Below the preview is one row per key: keys 1–6 on the left and 7–12 on the r
 
 When this is ticked (the default), the add-on checks the active Alibre window twice a second and loads the matching layout onto the devices. Untick it if you want the keys to stay fixed.
 
+### 2.5a Click sound, use count
+
+- **Click sound** (bottom row, off by default): a short click each time a SpaceMouse key or radial menu slot is pressed – you hear that the key was taken, also when Alibre takes a moment.
+- **Show use count** (above the preview): a small box in the top right corner of each key shows how often it was used in this mode (*12×*); an empty box means not used yet. **Usage…** lists every function on your keys with its presses per mode, most used first and never used last, and **Reset…** starts over. The counts stay on your PC; they are only in a problem report if you send one (section 9).
+
 ### 2.6 Buttons at the bottom
 
 | Button | What it does |
@@ -245,7 +250,7 @@ Close Alibre and uninstall from **Windows Settings → Apps → KOCH 3Dconnexion
 
 1. Write in a few lines what you did, what you expected and what happened.
 2. Leave **Hide file names and my Windows user name** ticked (recommended): names of your parts, assemblies and exports become `<file 1>`, `<file 2>` …, your Windows user name `<user>` and the PC name `<pc>`. Your own files are not changed – only the copies in the report.
-3. Click **Create report**. A zip file is saved in Documents\KOCH Engineering reports and Explorer shows it – open it first if you want to see exactly what is in it: a short system summary (versions of the add-on, Alibre, Windows), the add-on's log, its settings, what it learned about the modes, and the 3Dconnexion profile for Alibre.
+3. Click **Create report**. A zip file is saved in Documents\KOCH Engineering reports and Explorer shows it – open it first if you want to see exactly what is in it: a short system summary (versions of the add-on, Alibre, Windows), the add-on's log, its settings, what it learned about the modes, the use count, the keyboard shortcuts it gave in Alibre, and the 3Dconnexion profile for Alibre.
 4. Your e-mail program opens with a message to KOCH Engineering. **Attach the zip file and send it.**
 
 **Nothing is sent automatically.** The add-on doesn't send anything anywhere; you decide whether to send the e-mail. The report is only used to find the problem and is not shared with anyone. If no e-mail program opens, the address is copied to the clipboard.
@@ -254,4 +259,4 @@ Please don't post logs in the forum or on GitHub – they are public.
 
 ---
 
-*KOCH 3Dconnexion Keys is developed by KOCH Engineering (Henrik J. Koch, Denmark). Built with Claude (Anthropic). Feedback and ideas are welcome on [LinkedIn](https://www.linkedin.com/in/henrikjkoch/) or as GitHub issues.*
+*KOCH 3Dconnexion Keys is designed and engineered by KOCH Engineering (Henrik J. Koch, Denmark) – coded with help from Claude (Anthropic). Feedback and ideas are welcome on [LinkedIn](https://www.linkedin.com/in/henrikjkoch/) or as GitHub issues.*

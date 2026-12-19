@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 – 2026-12-19
+- **Faster keys.** A key with a keyboard shortcut is now typed as soon as Alibre is ready – usually after about 80 ms instead of always 150 ms.
+- **Click sound** (asked for by the author, off by default): tick *Click sound* at the bottom of the window and every SpaceMouse key and radial menu slot gives a short click, so you hear that the key was taken – also when Alibre takes a moment.
+- **Use count.** Tick *Show use count* above the preview: each key shows in a small box how often it was used in this mode (*12×*), an empty box when not used yet. **Usage…** lists every function on your keys with its presses per mode – most used first, never used last – with **Reset…**. Handy for putting the most used functions on the best keys. The counts stay on your PC.
+- A problem report now includes the use count and the keyboard shortcuts the add-on gave in Alibre.
+
 ## 0.13.2 – 2026-12-19
 - **Commands from Alibre's right-click menu now work from a key** – e.g. *Edit in Separate Window* in an assembly (asked for in the forum), also with Alibre Safe (PDM). These commands have no ribbon button, so a key can't click them. New button **Alibre shortcuts…** in *Add-on → 3Dconnexion Keys → 3Dconnexion keys…*: tick a command and the add-on gives it a free keyboard shortcut in Alibre's own *Keyboard Shortcuts* (`Ctrl+Alt+Shift` + a letter, digit or F1–F12); the key then presses it, as you would. Tabs like the main window, search tells you which tab a command is on, untick to take a shortcut away again. Nothing you or Alibre have set is ever changed.
 - **Save to devices** offers to give a shortcut to the right-click-menu commands on your keys that don't have one yet.
