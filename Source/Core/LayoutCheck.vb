@@ -86,7 +86,14 @@ Namespace Koch3DconnexionKeys
             For Each p In grouped
                 Diag.Log("  layout: " & p)
             Next
-            MessageBox.Show(Me, "Layout check: " & views & " views checked, " & grouped.Count & " problem(s)." & vbCrLf & vbCrLf &
+            ' which build ran the check - a run with an older core looked like a missed error (2026-12-19)
+            Dim built = ""
+            Try
+                built = " · core built " & File.GetLastWriteTime(GetType(ConfigForm).Assembly.Location).ToString("yyyy-MM-dd HH:mm")
+            Catch
+            End Try
+            Diag.Log("Layout check ran with " & Plugin.Version & built)
+            MessageBox.Show(Me, "Layout check (" & Plugin.Version & built & "): " & views & " views checked, " & grouped.Count & " problem(s)." & vbCrLf & vbCrLf &
                             If(grouped.Count = 0, "Everything fits.", String.Join(vbCrLf & vbCrLf, grouped.Take(10)) & If(grouped.Count > 10, vbCrLf & "…", "")) &
                             vbCrLf & vbCrLf & "Details in the log, pictures in" & vbCrLf & CheckFolder,
                             "Layout check", MessageBoxButtons.OK, If(problems.Count = 0, MessageBoxIcon.Information, MessageBoxIcon.Warning))
