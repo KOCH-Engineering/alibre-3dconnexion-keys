@@ -116,8 +116,14 @@ Namespace Koch3DconnexionKeys
 
         ''' <summary>Is this key combination used by any command in any editor?</summary>
         Public Function InUse(k As Keys) As Boolean
+            Return InUse(k, Editors)
+        End Function
+
+        ''' <summary>Is it used in one of these editors? Each editor has its own table, so the same keys can mean
+        ''' different commands in Drawing and in Part - as many of Alibre's own shortcuts do.</summary>
+        Public Function InUse(k As Keys, editorsToCheck As IEnumerable(Of String)) As Boolean
             Dim profile = UserProfile()
-            For Each ed In Editors
+            For Each ed In editorsToCheck
                 Dim tbl = Table(profile, ed)
                 If tbl Is Nothing Then Continue For
                 Try
@@ -283,6 +289,10 @@ Namespace Koch3DconnexionKeys
             For Each ed In EditorsFor(commandId)
                 Dim tbl = Table(profile, ed)
                 If tbl Is Nothing OrElse KeysIn(tbl, commandId) <> Keys.None Then Continue For
+                If InUse(k, {ed}) Then                  ' taken by another command in this editor - never two on one key
+                    Log("Alibre shortcuts: " & KeyStroke.FromKeys(k) & " is used in " & ed & " - not given to " & commandId & " there")
+                    Continue For
+                End If
                 Dim copy = tbl.Clone()
                 copy.setValue(commandId, CInt(k))
                 profile.setValue(ed & "\SHORTCUTS", CObj(copy))
@@ -420,8 +430,9 @@ Namespace Koch3DconnexionKeys
             Dim used As New HashSet(Of Keys)
             For Each kv In missing
                 Dim k = kv.Value
-                If InUse(k) OrElse used.Contains(k) Then
-                    k = Pool().FirstOrDefault(Function(x) Not InUse(x) AndAlso Not used.Contains(x))
+                Dim eds = EditorsFor(kv.Key)
+                If InUse(k, eds) OrElse used.Contains(k) Then
+                    k = Pool().FirstOrDefault(Function(x) Not InUse(x, eds) AndAlso Not used.Contains(x))
                     If k = Keys.None Then Continue For
                 End If
                 If Assign(kv.Key, k, False) > 0 Then

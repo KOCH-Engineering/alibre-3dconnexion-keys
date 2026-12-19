@@ -185,11 +185,15 @@ Namespace Koch3DconnexionKeys
 
         ' ---------------------------------------------------------------- ticking
 
-        Private Function NextFree() As Keys
+        ' the next combination free in every editor this command is in: not in Alibre's table there, not on a ribbon,
+        ' not chosen here for another command that shares an editor with it. Drawing and Part can use the same keys.
+        Private Function NextFree(e As Entry) As Keys
             For Each k In AlibreShortcuts.Pool()
-                If _all.Any(Function(x) x.Keys = k AndAlso (x.Checked OrElse x.GivenKeys <> Keys.None)) Then Continue For
+                If _all.Any(Function(x) x IsNot e AndAlso x.Keys = k AndAlso (x.Checked OrElse x.GivenKeys <> Keys.None) AndAlso
+                                        x.Editors.Any(Function(ed) e.Editors.Contains(ed))) Then Continue For
                 If _taken.Contains(KeyStroke.FromKeys(k)) Then Continue For
-                If AlibreShortcuts.InUse(k) AndAlso Not _all.Any(Function(x) x.GivenKeys = k) Then Continue For
+                If AlibreShortcuts.InUse(k, e.Editors) AndAlso Not _all.Any(Function(x) x.GivenKeys = k AndAlso
+                                                                         x.Editors.Any(Function(ed) e.Editors.Contains(ed))) Then Continue For
                 Return k
             Next
             Return Keys.None
@@ -199,7 +203,7 @@ Namespace Koch3DconnexionKeys
             If turnOn = e.Checked Then Return True
             If turnOn Then
                 If e.Keys = Keys.None Then
-                    Dim k = NextFree()
+                    Dim k = NextFree(e)
                     If k = Keys.None Then Return False
                     e.Keys = k
                 End If
