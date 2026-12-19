@@ -7,10 +7,30 @@
 - A problem report now includes the use count and the keyboard shortcuts the add-on gave in Alibre.
 
 ## 0.13.2 – 2026-12-19
-- **Commands from Alibre's right-click menu now work from a key** – e.g. *Edit in Separate Window* in an assembly (asked for in the forum), also with Alibre Safe (PDM). These commands have no ribbon button, so a key can't click them. New button **Alibre shortcuts…** in *Add-on → 3Dconnexion Keys → 3Dconnexion keys…*: tick a command and the add-on gives it a free keyboard shortcut in Alibre's own *Keyboard Shortcuts* (`Ctrl+Alt+Shift` + a letter, digit or F1–F12); the key then presses it, as you would. Tabs like the main window, search tells you which tab a command is on, untick to take a shortcut away again. Nothing you or Alibre have set is ever changed.
-- **Save to devices** offers to give a shortcut to the right-click-menu commands on your keys that don't have one yet.
-- Right-click-menu commands with a shortcut are now in the function list, in turquoise with *"… in Alibre"*. A shortcut you give a command yourself in Alibre is used too – the key follows when you change it.
-- **After an Alibre update** that starts with fresh settings, the add-on notices that its shortcuts are gone and asks whether to give them back.
+
+### New: automatic keyboard shortcuts for Alibre commands
+
+Some Alibre commands have no ribbon button, only a right-click menu – e.g. *Edit in Separate Window* in an assembly (asked for in the forum). A key can't click them, but it can press a keyboard shortcut. The add-on now assigns those shortcuts for you, also with Alibre Safe (PDM).
+
+**You don't have to remember any of these shortcuts.** They are only used behind the scenes: you press your SpaceMouse or Keyboard Pro key, and the add-on presses the shortcut in Alibre for you.
+
+**The quick way:** put the command on a key and click **Save to devices**. If it has no shortcut, the add-on suggests a free one. Click **Yes**, and the key works.
+
+**The new window:** *Add-on → 3Dconnexion Keys → 3Dconnexion keys… → Alibre shortcuts…*
+
+- **Tick a command** and it gets a free shortcut: `Ctrl+Alt+Shift` + a letter, digit or F1–F12.
+- **Tick all on this tab** assigns shortcuts to every command in the list at once. Search first to assign only the matches.
+- **Already ticked for you:** commands on your keys that need a shortcut.
+- **Tabs** for Part & Assembly, Sheet Metal, Weldment and Drawing. Search tells you which tab a command is on.
+- **Untick** a command to take its shortcut away again.
+- **Nothing changes in Alibre until you click Save.** Shortcuts set by you or Alibre are never changed, and combinations reserved by Windows or other programs are skipped.
+
+There is nothing more to set up. If you are curious, you can see the shortcuts in Alibre under *System Options → Keyboard Shortcuts*. If you change one there, the key follows. If an Alibre update resets them, the add-on offers to give them back.
+
+### Also new
+
+- Right-click-menu commands with a shortcut are in the function list, in turquoise with *"… in Alibre"*.
+- **The add-on reloads by itself** when a new version is installed while Alibre runs.
 - **Right-click a key in the preview** for *Choose function…*, *Choose icon…* and *Clear*.
 - A command that can't be run from a key says why, and what to do.
 - About window: "Designed and engineered by KOCH Engineering – coded with help from Claude (Anthropic)".

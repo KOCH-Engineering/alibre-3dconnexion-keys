@@ -164,19 +164,26 @@ Tip: combinations with `Ctrl+Alt+Shift` are rarely used by Windows or other prog
 
 ### 3.4 Alibre shortcuts… – commands with no ribbon button
 
-Some Alibre commands have no button on the ribbon – they are only in a right-click menu, like **Edit in Separate Window** in an assembly. A key can't click them. But Alibre lets you give any command a keyboard shortcut (Alibre's **System Options → Keyboard Shortcuts**), and a key can press a shortcut. The add-on does that for you:
+Some Alibre commands have no button on the ribbon – they are only in a right-click menu, like **Edit in Separate Window** in an assembly. A key can't click them, but it can press a keyboard shortcut, and Alibre lets you give any command one (Alibre's **System Options → Keyboard Shortcuts**). The add-on assigns those shortcuts for you, also with Alibre Safe (PDM).
+
+**You don't have to remember any of these shortcuts.** They are only used behind the scenes: you press your SpaceMouse or Keyboard Pro key, and the add-on presses the shortcut in Alibre for you.
+
+**The quick way:** put the command on a key and click **Save to devices**. If it has no shortcut, the add-on suggests a free one. Click **Yes**, and the key works.
+
+**The window:**
 
 1. Open **Add-on → 3Dconnexion Keys → 3Dconnexion keys…** and click **Alibre shortcuts…** at the bottom.
 2. The tabs are like the main window: *Part & Assembly*, *Sheet Metal*, *Weldment*, *Drawing*. Each lists the commands with no ribbon button and no shortcut. Use **Search** to find one – it tells you which tab it is on.
-3. **Tick** the commands you want. Each gets a free shortcut (`Ctrl+Alt+Shift` + a letter, digit or F1–F12), shown at once. A command on several tabs gets the same shortcut on all of them (*Same shortcut also on*).
-4. Click **Save**. Nothing changes in Alibre before that. The line at the bottom says how many will be added and removed.
+3. Commands on your keys that need a shortcut are **already ticked** for you.
+4. **Tick** the commands you want. Each gets a free shortcut (`Ctrl+Alt+Shift` + a letter, digit or F1–F12), shown at once. **Tick all on this tab** does it for every command in the list at once – search first to tick only the matches. A command on several tabs gets the same shortcut on all of them (*Same shortcut also on*).
+5. Click **Save**. Nothing changes in Alibre before that. The line at the bottom says how many will be added and removed.
 
 The commands now appear in the function list (turquoise, *"… in Alibre"*), and a key with one of them presses its shortcut.
 
 - **Take a shortcut away again:** untick it and click **Save**. Only shortcuts the add-on gave can be removed here; a shortcut you or Alibre set is never shown or changed.
-- **Easier still:** put a right-click-menu command on a key and click *Save to devices* – the add-on offers to give it a shortcut.
-- **After an Alibre update** Alibre may start with fresh settings and the shortcuts are gone. The add-on notices when Alibre starts and asks whether to give them back.
-- You can change a shortcut in Alibre's *Keyboard Shortcuts* yourself; the key follows.
+- Combinations reserved by Windows or other programs are skipped.
+- If you are curious, you can see the shortcuts in Alibre under *System Options → Keyboard Shortcuts*. If you change one there, the key follows.
+- **After an Alibre update** Alibre may start with fresh settings and the shortcuts are gone. The add-on notices when Alibre starts and offers to give them back.
 
 ---
 
