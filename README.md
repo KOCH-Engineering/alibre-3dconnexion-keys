@@ -33,7 +33,7 @@ Alibre Design has no native 3Dconnexion integration for these keys, so the add-o
 - **No manual macros.** The add-on creates the 3DxWare macros, button actions (name + icon) and key assignments for you – nothing to set up in the 3Dconnexion app.
 - **Every Alibre command in one list.** The add-on reads Alibre's ribbon at runtime, roughly 1,300 commands with their real Alibre icons.
 - **Type to search** in every key picker. Functions already used on another key are highlighted.
-- **Report a problem** from the About window: a zip with the log and settings – file names and your user name hidden – that you mail yourself. Nothing is sent automatically.
+- **Report a problem** from the About window: a zip with the log and settings – file names and your user name hidden – sent with one click on **Send report**. Nothing is sent before you click it.
 - **Custom icons:** use Alibre's, generate a coloured initials tile, or pick your own PNG/JPG.
 - **Import and export** of layouts as XML files, for backup or for sharing with colleagues.
 - Only the devices you own are shown. The add-on reads 3DxWare's device list.
@@ -126,7 +126,7 @@ Once a day the add-on asks GitHub for the latest release of this repository (`ap
 - **The download is checked** against the SHA-256 checksum GitHub publishes for the release, and checked again just before it runs.
 - **You can switch it off** at any time: **About → Check automatically once a day** (also in the update window).
 
-**Report a problem** (About window) makes a zip in Documents\KOCH Engineering reports with the log and settings – names of your files and your Windows user name hidden by default – and opens an e-mail to KOCH Engineering for you to attach it to. The add-on sends nothing itself.
+**Report a problem** (About window) makes a zip in Documents\KOCH Engineering reports with the log and settings – names of your files and your Windows user name hidden by default – and sends it to KOCH Engineering's own web server when you click **Send report** ([what the server does with it](server/report/index.php): e-mails it to KOCH Engineering and deletes it after 90 days). Nothing is sent before that click.
 
 ## Help us make it better
 

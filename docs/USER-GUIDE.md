@@ -257,10 +257,12 @@ Close Alibre and uninstall from **Windows Settings → Apps → KOCH 3Dconnexion
 
 1. Write in a few lines what you did, what you expected and what happened.
 2. Leave **Hide file names and my Windows user name** ticked (recommended): names of your parts, assemblies and exports become `<file 1>`, `<file 2>` …, your Windows user name `<user>` and the PC name `<pc>`. Your own files are not changed – only the copies in the report.
-3. Click **Create report**. A zip file is saved in Documents\KOCH Engineering reports and Explorer shows it – open it first if you want to see exactly what is in it: a short system summary (versions of the add-on, Alibre, Windows), the add-on's log, its settings, what it learned about the modes, the use count, the keyboard shortcuts it gave in Alibre, and the 3Dconnexion profile for Alibre.
-4. Your e-mail program opens with a message to KOCH Engineering. **Attach the zip file and send it.**
+3. If you would like an answer, write your e-mail address (optional).
+4. Click **Send report**. The report goes over a secure connection to KOCH Engineering's own web server, which e-mails it on. You get a report number.
 
-**Nothing is sent automatically.** The add-on doesn't send anything anywhere; you decide whether to send the e-mail. The report is only used to find the problem and is not shared with anyone. If no e-mail program opens, the address is copied to the clipboard.
+The report is a zip file with a short system summary (versions of the add-on, Alibre, Windows), the add-on's log, its settings, what it learned about the modes, the use count, the keyboard shortcuts it gave in Alibre, and the 3Dconnexion profile for Alibre. A copy is kept in Documents\KOCH Engineering reports – open it if you want to see exactly what was sent.
+
+**Nothing is sent before you click Send report.** The report is only used to find the problem, is not shared with anyone and is deleted from the server after 90 days. If sending fails (no internet), the add-on offers the e-mail way instead: your e-mail program opens and you attach the zip file yourself.
 
 Please don't post logs in the forum or on GitHub – they are public.
 

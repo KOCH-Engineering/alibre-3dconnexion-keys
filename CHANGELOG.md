@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.1 – 2026-12-19
+- **Send a problem report with one click.** *About → Report a problem…* now has **Send report**: the zip with the log and settings goes over a secure connection straight to KOCH Engineering's own web server, which passes it on by e-mail – no e-mail program, no attaching. Nothing is sent before you click it. You can add your e-mail address if you would like an answer. Reports are deleted from the server after 90 days. If sending fails (no internet), the e-mail way is offered as before. The receiving script is in the repo: [server/report/index.php](server/report/index.php).
+- The text above the preview is kept to one line – for *Radial menu 2* its second line covered the name of slot 1 (reported in the forum).
+
 ## 0.14.0 – 2026-12-19
 - **Faster keys.** A key with a keyboard shortcut is now typed as soon as Alibre is ready – usually after about 80 ms instead of always 150 ms.
 - **Click sound** (off by default): tick *Click sound* at the bottom of the window and every SpaceMouse key and radial menu slot gives a short click, so you hear that the key was taken – also when Alibre takes a moment.
