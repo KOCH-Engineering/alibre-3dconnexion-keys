@@ -86,9 +86,12 @@ Namespace Koch3DconnexionKeys
 
         ' what goes into a problem report
         Private Shared Function ReportFiles() As String()
+            Usage.Save()            ' the latest counts in the report
             Return New String() {LogFile.CurrentPath, LogFile.OldPath,
                                             Settings.FilePath,
                                             IO.Path.Combine(Settings.Folder, "modes2.txt"),
+                                            IO.Path.Combine(Settings.Folder, "usage.txt"),
+                                            IO.Path.Combine(Settings.Folder, "alibre-shortcuts.txt"),
                                             DxWareProfile.FindProfile(),
                                             AppData("updates-alibre-3dconnexion-keys.ini")}
         End Function

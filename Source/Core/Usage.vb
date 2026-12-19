@@ -2,7 +2,7 @@
 ' (c) 2026 KOCH Engineering - MIT License
 '
 ' Counted when a key or radial menu slot runs a function. Kept only on this PC, in usage.txt next to the settings;
-' the add-on sends nothing anywhere. Shown as a small number on the keys in the preview ("Show use count") and in
+' the add-on sends nothing anywhere - it is in a problem report zip the user chooses to send (Henrik 2026-12-19). Shown as a small number on the keys in the preview ("Show use count") and in
 ' the Usage window, which can also reset it.
 
 Imports System.Collections.Generic
