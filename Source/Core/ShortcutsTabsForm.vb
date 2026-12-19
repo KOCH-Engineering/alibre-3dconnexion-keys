@@ -41,6 +41,7 @@ Namespace Koch3DconnexionKeys
         Private ReadOnly _filter As TextBox
         Private ReadOnly _onlyNoButton As CheckBox
         Private ReadOnly _summary As Label
+        Private ReadOnly _found As Label
         Private _filling As Boolean
 
         Private Shared ReadOnly NewColor As Color = Color.FromArgb(&H18, &H5F, &HA5)
@@ -75,8 +76,12 @@ Namespace Koch3DconnexionKeys
                                                .Location = New Point(Ui.Px(280), Ui.Px(56)), .AutoSize = True}
             AddHandler _onlyNoButton.CheckedChanged, Sub() FillAll()
             Controls.Add(_onlyNoButton)
+            ' while searching: where the matches are (Henrik 2026-12-19)
+            _found = New Label With {.Location = New Point(Ui.Px(64), Ui.Px(82)), .AutoSize = True, .ForeColor = NewColor,
+                                     .Anchor = AnchorStyles.Top Or AnchorStyles.Left}
+            Controls.Add(_found)
 
-            _tabs = New TabControl With {.Location = New Point(Ui.Px(12), Ui.Px(86)), .Size = New Size(Ui.Px(736), Ui.Px(452)),
+            _tabs = New TabControl With {.Location = New Point(Ui.Px(12), Ui.Px(104)), .Size = New Size(Ui.Px(736), Ui.Px(434)),
                                          .Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right}
             For Each t In _tabEditors
                 Dim page As New TabPage(t.Item1) With {.Tag = t.Item2, .BackColor = Color.White}
@@ -254,9 +259,19 @@ Namespace Koch3DconnexionKeys
                 lv.EndUpdate()
                 If lv.Items.Count > 0 Then lv.TopItem = lv.Items(Math.Min(top, lv.Items.Count - 1))
                 Dim ticked = shown.Where(Function(x) x.Checked).Count()
-                _tabs.TabPages(i).Text = _tabEditors(i).Item1 & If(ticked > 0, " (" & ticked & " ✓)", "")
+                _tabs.TabPages(i).Text = _tabEditors(i).Item1 &
+                    If(q <> "", " (" & shown.Count & " found)", If(ticked > 0, " (" & ticked & " ✓)", ""))
             Next
             _filling = False
+            ' searching: say where the matches are, and go to a tab that has some if this one has none
+            If q = "" Then
+                _found.Text = ""
+            Else
+                Dim hits = Enumerable.Range(0, _lists.Count).Where(Function(i) _lists(i).Items.Count > 0).ToList()
+                _found.Text = If(hits.Count = 0, "Not found on any tab",
+                                 "Found on: " & String.Join(", ", hits.Select(Function(i) _tabEditors(i).Item1 & " (" & _lists(i).Items.Count & ")")))
+                If hits.Count > 0 AndAlso Not hits.Contains(_tabs.SelectedIndex) Then _tabs.SelectedIndex = hits(0)
+            End If
             Dim adds = _all.Where(Function(x) x.Checked AndAlso x.GivenKeys = Keys.None).Count()
             Dim removes = _all.Where(Function(x) Not x.Checked AndAlso x.GivenKeys <> Keys.None).Count()
             _summary.Text = If(adds = 0 AndAlso removes = 0, "Nothing to save yet.",
