@@ -238,6 +238,8 @@ Namespace Koch3DconnexionKeys
 
         ' two columns that fill the list exactly - no sideways scrolling (Henrik 2026-12-18)
         Private Shared Sub FitColumns(lv As ListView, first As Double)
+            ' also called while the window closes and the columns are already gone (Henrik 2026-12-19: crash)
+            If lv Is Nothing OrElse lv.IsDisposed OrElse lv.Columns.Count < 2 Then Return
             Dim w = lv.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 2
             If w < 100 Then Return
             lv.Columns(0).Width = CInt(w * first)

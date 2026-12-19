@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.2 – 2026-12-19
+- **Commands from Alibre's right-click menu now work from a key** – e.g. *Edit in Separate Window* in an assembly (asked for in the forum), also with Alibre Safe (PDM). These commands have no ribbon button, so a key can't click them. New **Alibre shortcuts…** in the settings: tick a command and the add-on gives it a free keyboard shortcut in Alibre's own *Keyboard Shortcuts* (`Ctrl+Alt+Shift` + a letter, digit or F1–F12); the key then presses it, as you would. Tabs like the settings window, search tells you which tab a command is on, untick to take a shortcut away again. Nothing you or Alibre have set is ever changed.
+- **Save to devices** offers to give a shortcut to the right-click-menu commands on your keys that don't have one yet.
+- Right-click-menu commands with a shortcut are now in the function list, in turquoise with *"… in Alibre"*. A shortcut you give a command yourself in Alibre is used too – the key follows when you change it.
+- **After an Alibre update** that starts with fresh settings, the add-on notices that its shortcuts are gone and asks whether to give them back.
+- **Right-click a key in the preview** for *Choose function…*, *Choose icon…* and *Clear*.
+- A command that can't be run from a key says why, and what to do.
+- About window: "Designed and engineered by KOCH Engineering – coded with help from Claude (Anthropic)".
+
 ## 0.13.1 – 2026-12-16
 - **Windows display scaling (125 %, 150 % …):** all windows of the add-on now grow together with the text. Before, only the text grew, so *8 slots / 4 slots*, the top name of the radial menu and the profile line could be cut off (reported in the forum). On a small screen the window is kept small enough to fit.
 - **8 slots / 4 slots** are always inside the window, also with *Radial menu 2* turned on.

@@ -164,6 +164,7 @@ Namespace Koch3DconnexionKeys
                 Dim eds = AlibreShortcuts.EditorsFor(id).Where(Function(ed) keyEditors.Contains(ed)).ToList()
                 If eds.Count = 0 Then Continue For
                 Dim name = AlibreShortcuts.CommandName(id)
+                If AlibreShortcuts.NotOffered.Contains(name) Then Continue For
                 Dim now = AlibreShortcuts.Lookup(id)
                 Dim gk As Keys = Keys.None
                 Dim isGiven = given.TryGetValue(id, gk) AndAlso now <> "" AndAlso
@@ -295,6 +296,8 @@ Namespace Koch3DconnexionKeys
         End Sub
 
         Private Shared Sub FitColumns(lv As ListView)
+            ' also called while the window closes and the columns are already gone (Henrik 2026-12-19: crash)
+            If lv Is Nothing OrElse lv.IsDisposed OrElse lv.Columns.Count < 4 Then Return
             Dim w = lv.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 2
             If w < 150 Then Return
             lv.Columns(0).Width = CInt(w * 0.34)

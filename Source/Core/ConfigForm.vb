@@ -1104,11 +1104,10 @@ Namespace Koch3DconnexionKeys
                 MessageBox.Show(Me, "All commands on your keys can be run - nothing to assign." & alreadyText, title, MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
             End If
-            Dim r = MessageBox.Show(Me, "These commands on your keys are only in Alibre's right-click menu and have no keyboard shortcut. " &
-                                    "3Dconnexion Keys can give them a free one in Alibre (Tools > Options > Keyboard Shortcuts), so a key can run them:" &
+            Dim r = MessageBox.Show(Me, "These commands on your keys have no button on Alibre's ribbon. To run them, a key needs a keyboard shortcut in Alibre:" &
                                     vbCrLf & vbCrLf & "   " & String.Join(vbCrLf & "   ", plan.Select(Function(p) p.Item1 & "  –  " & KeyStroke.FromKeys(p.Item3))) &
                                     alreadyText & vbCrLf & vbCrLf &
-                                    "Only empty shortcuts are filled; nothing you or Alibre have set is changed. You can change them in Alibre later. Assign them now?",
+                                    "Give them these shortcuts now? (You can take them away again in Alibre shortcuts.)",
                                     title, MessageBoxButtons.YesNo, MessageBoxIcon.Question)
             If r <> DialogResult.Yes Then Return
             Dim done As New List(Of String)

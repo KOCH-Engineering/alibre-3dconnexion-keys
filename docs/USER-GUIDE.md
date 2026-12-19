@@ -117,6 +117,7 @@ When this is ticked (the default), the add-on checks the active Alibre window tw
 | **Edit functions…** | Opens the function catalogue: names, shortcuts, categories and icons (section 3) |
 | **Import layout…** | Loads a layout XML (yours or a colleague's) into the dialog |
 | **Export layout…** | Saves all layouts to an XML file |
+| **Alibre shortcuts…** | Gives Alibre commands that have no ribbon button a keyboard shortcut, so a key can run them (section 3.4) |
 | **Cancel** | Closes the dialog without changing anything |
 | **Save to devices** | Saves your settings and writes the current context to 3DxWare. The LCD updates within a second or two. |
 
@@ -155,6 +156,22 @@ Tip: combinations with `Ctrl+Alt+Shift` are rarely used by Windows or other prog
 | **Icon → Use generated** | A coloured tile with the function's initials |
 | **Add / Delete** | Create your own function (e.g. for a macro or Alibre Script shortcut) or remove one. Keys that used a deleted function go back to the 3DxWare default. |
 | **Import from Alibre…** | Lists Alibre's ribbon commands with icons, so you can tick several at once. "Only commands with a keyboard shortcut" filters the list. |
+
+### 3.4 Alibre shortcuts… – commands with no ribbon button
+
+Some Alibre commands have no button on the ribbon – they are only in a right-click menu, like **Edit in Separate Window** in an assembly. A key can't click them. But Alibre lets you give any command a keyboard shortcut (Alibre's **System Options → Keyboard Shortcuts**), and a key can press a shortcut. The add-on does that for you:
+
+1. In the settings, click **Alibre shortcuts…**.
+2. The tabs are like the settings window: *Part & Assembly*, *Sheet Metal*, *Weldment*, *Drawing*. Each lists the commands with no ribbon button and no shortcut. Use **Search** to find one – it tells you which tab it is on.
+3. **Tick** the commands you want. Each gets a free shortcut (`Ctrl+Alt+Shift` + a letter, digit or F1–F12), shown at once. A command on several tabs gets the same shortcut on all of them (*Same shortcut also on*).
+4. Click **Save**. Nothing changes in Alibre before that. The line at the bottom says how many will be added and removed.
+
+The commands now appear in the function list (turquoise, *"… in Alibre"*), and a key with one of them presses its shortcut.
+
+- **Take a shortcut away again:** untick it and click **Save**. Only shortcuts the add-on gave can be removed here; a shortcut you or Alibre set is never shown or changed.
+- **Easier still:** put a right-click-menu command on a key and click *Save to devices* – the add-on offers to give it a shortcut.
+- **After an Alibre update** Alibre may start with fresh settings and the shortcuts are gone. The add-on notices when Alibre starts and asks whether to give them back.
+- You can change a shortcut in Alibre's *Keyboard Shortcuts* yourself; the key follows.
 
 ---
 
@@ -216,6 +233,7 @@ Close Alibre and uninstall from **Windows Settings → Apps → KOCH 3Dconnexion
 - unregisters and deletes the add-on,
 - removes all `KOCH_` entries from the 3DxWare profiles (a `.before-uninstall.bak` copy is made),
 - **keeps** your settings in `%APPDATA%\KOCH Engineering\Koch3DconnexionKeys`. Delete that folder by hand if you don't need it.
+- **keeps** the keyboard shortcuts the add-on gave in Alibre (section 3.4) – uninstalling can't reach into Alibre. To remove them, untick them in **Alibre shortcuts…** and click **Save** *before* you uninstall, or delete them in Alibre's *System Options → Keyboard Shortcuts*.
 
 ---
 

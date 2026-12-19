@@ -83,7 +83,8 @@ Read the **[User guide](docs/USER-GUIDE.md)** for the details: shortcuts, icons,
 - Commands that **have a shortcut in Alibre** (e.g. Extrude Boss = `Ctrl+Alt+B`) are typed as that shortcut, as you would.
 - **Every other ribbon command works too, with nothing to set up:** the add-on clicks its ribbon button – also inside flyouts. The list shows these as *run by add-on*.
 - A greyed-out command gives a short message at the mouse pointer and a beep instead.
-- Only your own functions that are not in Alibre's ribbon (e.g. an Alibre Script) need a shortcut in **Edit functions…**.
+- **Commands with no ribbon button** – only in a right-click menu, like *Edit in Separate Window* – need a keyboard shortcut in Alibre, and the add-on gives them one: tick them in **Alibre shortcuts…** (or say yes when *Save to devices* offers it). The add-on then presses that shortcut, as you would. It uses free `Ctrl+Alt+Shift` combinations and never changes a shortcut you or Alibre already have. Works with Alibre Safe (PDM) too.
+- Only your own functions that are not in Alibre at all (e.g. an Alibre Script) need a shortcut in **Edit functions…**.
 
 ## Files on your PC
 

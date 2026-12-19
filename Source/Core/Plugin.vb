@@ -87,6 +87,29 @@ Namespace Koch3DconnexionKeys
                     Catch ex As Exception
                         _log("Pre-read failed: " & ex.Message)
                     End Try
+                    ' shortcuts the add-on gave in Alibre and Alibre no longer has (new Alibre version = new profile):
+                    ' the keys for those commands would do nothing - offer to give them back (Henrik 2026-12-19)
+                    Try
+                        Dim missing = AlibreShortcuts.MissingGiven()
+                        If missing.Count > 0 Then
+                            _log("Alibre shortcuts: " & missing.Count & " given by the add-on are gone from Alibre: " & String.Join(", ", missing.Keys))
+                            Dim r = MessageBox.Show("Alibre no longer has " & missing.Count & " keyboard shortcut" & If(missing.Count = 1, "", "s") &
+                                                    " that 3Dconnexion Keys gave - perhaps after an Alibre update:" & vbCrLf & vbCrLf &
+                                                    String.Join(vbCrLf, missing.Take(15).Select(Function(kv) "   " & AlibreShortcuts.CommandName(kv.Key) & "  –  " & KeyStroke.FromKeys(kv.Value))) &
+                                                    If(missing.Count > 15, vbCrLf & "   …", "") & vbCrLf & vbCrLf &
+                                                    "Keys with these commands do nothing without them. Give them back?" & vbCrLf &
+                                                    "(No: they are forgotten - give them again in Settings > Alibre shortcuts if you want.)",
+                                                    "3Dconnexion Keys", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+                            If r = DialogResult.Yes Then
+                                _log("Alibre shortcuts: gave " & AlibreShortcuts.Restore(missing) & " back")
+                            Else
+                                AlibreShortcuts.Forget(missing.Keys)
+                                _log("Alibre shortcuts: the user didn't want them back - forgotten")
+                            End If
+                        End If
+                    Catch ex As Exception
+                        _log("Alibre shortcuts check failed: " & ex.Message)
+                    End Try
                 End If
             End If
             ' Only an Alibre window in front tells the mode. With another program in front - also 3Dconnexion's own

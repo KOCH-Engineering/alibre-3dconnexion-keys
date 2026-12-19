@@ -381,23 +381,68 @@ Namespace Koch3DconnexionKeys
             Return result
         End Function
 
-        ''' <summary>Combinations the add-on hands out, in this order (each only when free): Ctrl+Alt+Shift + letter, digit,
-        ''' F1-F12; then Alt+Shift + letter, digit. Rarely used by Windows or other programs.</summary>
+        ''' <summary>Combinations the add-on hands out, in this order (each only when free): Ctrl+Alt+Shift + letter,
+        ''' digit, F1-F12 - 48, rarely used by Windows or other programs. Not Alt+Shift: it can switch the keyboard
+        ''' language in Windows (Henrik 2026-12-19).</summary>
         Public Iterator Function Pool() As IEnumerable(Of Keys)
-            For Each mods In {Keys.Control Or Keys.Alt Or Keys.Shift, Keys.Alt Or Keys.Shift}
-                For c = AscW("A"c) To AscW("Z"c)
-                    Yield mods Or CType(c, Keys)
-                Next
-                For c = AscW("0"c) To AscW("9"c)
-                    Yield mods Or CType(c, Keys)
-                Next
-                If mods = (Keys.Control Or Keys.Alt Or Keys.Shift) Then
-                    For n = 0 To 11
-                        Yield mods Or CType(CInt(Keys.F1) + n, Keys)
-                    Next
-                End If
+            Dim mods = Keys.Control Or Keys.Alt Or Keys.Shift
+            For c = AscW("A"c) To AscW("Z"c)
+                Yield mods Or CType(c, Keys)
+            Next
+            For c = AscW("0"c) To AscW("9"c)
+                Yield mods Or CType(c, Keys)
+            Next
+            For n = 0 To 11
+                Yield mods Or CType(CInt(Keys.F1) + n, Keys)
             Next
         End Function
+
+        ''' <summary>Commands that can have a shortcut but are no use on a SpaceMouse key - not offered.</summary>
+        Public ReadOnly NotOffered As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {
+            "Customize Toolbars", "Continue Previously Created PDF", "About Alibre Design", "Alibre Forum", "Close Window",
+            "Exit", "Help", "Help Topics", "Check for Updates", "Customize Ribbon"}
+
+        ''' <summary>Shortcuts the add-on gave that Alibre no longer has - after an Alibre update (a new profile), or
+        ''' taken away by hand in Alibre's Keyboard Shortcuts.</summary>
+        Public Function MissingGiven() As Dictionary(Of String, Keys)
+            Dim result As New Dictionary(Of String, Keys)(StringComparer.OrdinalIgnoreCase)
+            If Not Available() Then Return result
+            For Each kv In Given()
+                If EditorsFor(kv.Key).Count = 0 Then Continue For       ' Alibre doesn't know the command (any more)
+                If Lookup(kv.Key) = "" Then result(kv.Key) = kv.Value
+            Next
+            Return result
+        End Function
+
+        ''' <summary>Give them back - the same keys when still free, else the next free one. Returns how many.</summary>
+        Public Function Restore(missing As Dictionary(Of String, Keys)) As Integer
+            Dim n = 0
+            Dim used As New HashSet(Of Keys)
+            For Each kv In missing
+                Dim k = kv.Value
+                If InUse(k) OrElse used.Contains(k) Then
+                    k = Pool().FirstOrDefault(Function(x) Not InUse(x) AndAlso Not used.Contains(x))
+                    If k = Keys.None Then Continue For
+                End If
+                If Assign(kv.Key, k, False) > 0 Then
+                    RememberGiven(kv.Key, k)
+                    used.Add(k)
+                    n += 1
+                    Log("Alibre shortcuts: gave " & KeyStroke.FromKeys(k) & " back to " & kv.Key)
+                End If
+            Next
+            If n > 0 Then Save()
+            Return n
+        End Function
+
+        ''' <summary>Stop remembering these - the user doesn't want them back.</summary>
+        Public Sub Forget(ids As IEnumerable(Of String))
+            Dim g = Given()
+            For Each id In ids.ToList()
+                g.Remove(id)
+            Next
+            SaveGiven(g)
+        End Sub
 
     End Module
 
