@@ -57,7 +57,7 @@ Namespace Koch3DconnexionKeys
             StartPosition = FormStartPosition.CenterParent
             ShowInTaskbar = False
             AutoScaleMode = AutoScaleMode.None
-            ClientSize = New Size(Ui.Px(760), Ui.Px(600))
+            ClientSize = New Size(Ui.Px(880), Ui.Px(600))
             MinimumSize = New Size(Ui.Px(600), Ui.Px(420))
             BackColor = Color.White
 
@@ -66,10 +66,10 @@ Namespace Koch3DconnexionKeys
             Cursor = Cursors.Default
 
             Controls.Add(New Label With {
-                .Location = New Point(Ui.Px(12), Ui.Px(10)), .Size = New Size(Ui.Px(736), Ui.Px(36)),
+                .Location = New Point(Ui.Px(12), Ui.Px(10)), .Size = New Size(Ui.Px(856), Ui.Px(36)),
                 .Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right,
-                .Text = "Tick a command to give it a keyboard shortcut in Alibre - then a key can run it." & vbCrLf &
-                        "Untick to take it away again. Nothing changes in Alibre until you click Save."})
+                .Text = "Tick a command to give it a keyboard shortcut in Alibre - then a key can run it. A command on several tabs" & vbCrLf &
+                        "gets the same shortcut on all of them. Untick to take it away again. Nothing changes in Alibre until you click Save."})
             Controls.Add(New Label With {.Text = "Search", .Location = New Point(Ui.Px(12), Ui.Px(58)), .AutoSize = True})
             _filter = New TextBox With {.Location = New Point(Ui.Px(64), Ui.Px(54)), .Size = New Size(Ui.Px(200), Ui.Px(24))}
             AddHandler _filter.TextChanged, Sub() FillAll()
@@ -83,7 +83,7 @@ Namespace Koch3DconnexionKeys
                                      .Anchor = AnchorStyles.Top Or AnchorStyles.Left}
             Controls.Add(_found)
 
-            _tabs = New TabControl With {.Location = New Point(Ui.Px(12), Ui.Px(104)), .Size = New Size(Ui.Px(736), Ui.Px(434)),
+            _tabs = New TabControl With {.Location = New Point(Ui.Px(12), Ui.Px(104)), .Size = New Size(Ui.Px(856), Ui.Px(434)),
                                          .Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right}
             For Each t In _tabEditors
                 Dim page As New TabPage(t.Item1) With {.Tag = t.Item2, .BackColor = Color.White}
@@ -115,12 +115,12 @@ Namespace Koch3DconnexionKeys
             Controls.Add(_summary)
 
             Dim cancel As New Button With {.Text = "Cancel", .Size = New Size(Ui.Px(90), Ui.Px(30)),
-                                           .Location = New Point(Ui.Px(508), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right}
+                                           .Location = New Point(Ui.Px(628), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right}
             AddHandler cancel.Click, Sub() Close()
             Controls.Add(cancel)
             CancelButton = cancel
             Dim save As New Button With {.Text = "Save", .Size = New Size(Ui.Px(144), Ui.Px(30)),
-                                         .Location = New Point(Ui.Px(604), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right,
+                                         .Location = New Point(Ui.Px(724), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right,
                                          .BackColor = NewColor, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             save.FlatAppearance.BorderColor = save.BackColor
             AddHandler save.Click, AddressOf OnSave
@@ -248,11 +248,16 @@ Namespace Koch3DconnexionKeys
                     li.SubItems.Add(If(e.Keys <> Keys.None, KeyStroke.FromKeys(e.Keys), "–"))
                     Dim status = ""
                     If e.GivenKeys <> Keys.None Then
-                        status = If(e.Checked, "in Alibre", "removed when you save")
+                        status = If(e.Checked, "in Alibre", "removed on Save")
                         If Not e.Checked Then li.ForeColor = RemoveColor
                     ElseIf e.Checked Then
-                        status = "new - added when you save"
+                        status = "new - added on Save"
                         li.ForeColor = NewColor
+                    End If
+                    ' one command, one tick, one shortcut - say where else it applies (Henrik 2026-12-19)
+                    If e.Checked OrElse e.GivenKeys <> Keys.None Then
+                        Dim others = _tabEditors.Where(Function(t, j) j <> i AndAlso e.Editors.Any(Function(ed) t.Item2.Contains(ed))).Select(Function(t) t.Item1).ToList()
+                        If others.Count > 0 Then status &= "; also on " & String.Join(", ", others)
                     End If
                     li.UseItemStyleForSubItems = True
                     li.SubItems.Add(status)
@@ -263,7 +268,7 @@ Namespace Koch3DconnexionKeys
                 If lv.Items.Count > 0 Then lv.TopItem = lv.Items(Math.Min(top, lv.Items.Count - 1))
                 Dim ticked = shown.Where(Function(x) x.Checked).Count()
                 _tabs.TabPages(i).Text = _tabEditors(i).Item1 &
-                    If(q <> "", " (" & shown.Count & " found)", If(ticked > 0, " (" & ticked & " ✓)", ""))
+                    If(q <> "", " (" & shown.Count & " found)", "")      ' no tick count in the title - it confused (Henrik 2026-12-19)
             Next
             _filling = False
             ' searching: say where the matches are, and go to a tab that has some if this one has none
@@ -293,8 +298,8 @@ Namespace Koch3DconnexionKeys
         Private Shared Sub FitColumns(lv As ListView)
             Dim w = lv.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 2
             If w < 150 Then Return
-            lv.Columns(0).Width = CInt(w * 0.5)
-            lv.Columns(1).Width = CInt(w * 0.22)
+            lv.Columns(0).Width = CInt(w * 0.38)
+            lv.Columns(1).Width = CInt(w * 0.2)
             lv.Columns(2).Width = w - lv.Columns(0).Width - lv.Columns(1).Width
         End Sub
 
