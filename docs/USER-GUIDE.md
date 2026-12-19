@@ -86,7 +86,7 @@ The red numbers are the key numbers. Keys used in more than one place show the s
 | Mouse action on a key | Result |
 |---|---|
 | **Left-click** | Opens the function picker for that key |
-| **Right-click** | Choose your own icon for the function on that key |
+| **Right-click** | A menu: *Choose function…*, *Choose icon…* and *Clear* |
 
 ### 2.4 Function per key
 

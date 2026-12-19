@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KOCH 3Dconnexion Keys – for Alibre Design</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 17mm 15mm;
+    @bottom-left { content: "KOCH 3Dconnexion Keys 0.14.0"; font: 7pt Inter, sans-serif; color: #999; }
+    @bottom-right { content: counter(page) " / " counter(pages); font: 7pt Inter, sans-serif; color: #999; } }
+  @page cover { margin: 0; background: #24262c; @bottom-left { content: none; } @bottom-right { content: none; } }
+  body { font-family: Inter, "DejaVu Sans", sans-serif; font-size: 9.4pt; line-height: 1.45; color: #23262b; }
+  .orange { color: #f7931e; }
+
+  .cover { page: cover; height: 297mm; color: #fff; position: relative; break-after: page; }
+  .cover .top { padding: 26mm 16mm 0; }
+  .kicker { color: #f7931e; font-weight: 700; letter-spacing: .12em; font-size: 9pt; }
+  .cover h1 { font-size: 44pt; line-height: 1.02; margin: 4mm 0 5mm; font-weight: 800; letter-spacing: -.02em; }
+  .cover .lead { font-size: 13pt; color: #c9ccd3; max-width: 150mm; margin: 0; line-height: 1.4; }
+  .device { margin: 18mm 16mm 0; background: #1a1c20; border-radius: 6mm; padding: 6mm; box-shadow: 0 0 0 1px #3a3d45; }
+  .device img { width: 100%; display: block; border-radius: 2mm; }
+  .device .cap { color: #8d929c; font-size: 8pt; margin-top: 2.5mm; text-align: center; }
+  .stats { display: flex; gap: 4mm; margin: 18mm 16mm 0; }
+  .stats div { flex: 1; border-top: 2px solid #f7931e; padding-top: 2.5mm; }
+  .stats b { display: block; font-size: 21pt; font-weight: 800; line-height: 1.05; }
+  .stats span { color: #aab0ba; font-size: 8.4pt; line-height: 1.3; display: block; margin-top: 1mm; }
+  .works { margin: 16mm 16mm 0; color: #aab0ba; font-size: 8.6pt; }
+  .works b { color: #fff; }
+  .cover .bottom { position: absolute; bottom: 0; left: 0; right: 0; border-top: 2px solid #f7931e; background: #1c1e22;
+                   padding: 5mm 16mm; display: flex; justify-content: space-between; font-size: 9pt; color: #c9ccd3; }
+  .cover .bottom b { color: #fff; }
+
+  h2 { font-size: 17pt; font-weight: 800; margin: 0 0 1mm; letter-spacing: -.01em; break-after: avoid; }
+  h2 + .intro { color: #555; margin: 0 0 5mm; font-size: 10pt; }
+  .section { margin-bottom: 8mm; }
+  h3 { font-size: 10.5pt; margin: 0 0 1mm; break-after: avoid; }
+  p { margin: 0 0 2mm; }
+  .steps { display: flex; gap: 5mm; margin: 2mm 0 6mm; }
+  .step { flex: 1; background: #f4f5f7; border-radius: 3mm; padding: 4mm; }
+  .step .n { display: inline-block; width: 7mm; height: 7mm; border-radius: 50%; background: #f7931e; color: #fff; font-weight: 800;
+             text-align: center; line-height: 7mm; margin-bottom: 2mm; }
+  .step p { font-size: 8.8pt; margin: 0; color: #444; }
+  .shot { border: 1px solid #d5d8de; border-radius: 2mm; box-shadow: 0 1.5mm 4mm rgba(0,0,0,.12); display: block; max-width: 100%; }
+  .duo { display: flex; gap: 6mm; align-items: center; margin-bottom: 6mm; break-inside: avoid; }
+  .duo .txt { flex: 1; }
+  .duo .img { flex: 1.25; }
+  .compare { display: flex; gap: 4mm; margin: 3mm 0 2mm; break-inside: avoid; }
+  .compare div { flex: 1; border-radius: 2.5mm; padding: 3.5mm 4mm; font-size: 9pt; }
+  .before { background: #f4f5f7; color: #555; }
+  .after { background: #24262c; color: #fff; }
+  .compare .lbl { font-size: 7.5pt; font-weight: 700; letter-spacing: .1em; display: block; margin-bottom: 1mm; }
+  .before .lbl { color: #888; } .after .lbl { color: #f7931e; }
+  .compare b.big { font-size: 13pt; display: block; }
+  .grid { display: flex; flex-wrap: wrap; gap: 4mm; }
+  .grid > div { width: calc(50% - 2mm); box-sizing: border-box; border-left: 3px solid #185fa5; padding: 1mm 0 1mm 3mm; break-inside: avoid; }
+  .grid h3 { color: #185fa5; }
+  .grid p { font-size: 8.8pt; color: #444; margin: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1mm 0 4mm; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 2mm 2.5mm; border-bottom: 1px solid #e1e3e8; font-size: 8.8pt; }
+  th { width: 27%; background: #f4f5f7; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; background: #f1f2f4; padding: 0 1mm; border-radius: 1mm; }
+  .cta { background: #24262c; color: #fff; border-radius: 3mm; padding: 5mm 6mm; margin-top: 6mm; break-inside: avoid; }
+  .cta b { color: #f7931e; font-size: 12pt; display: block; margin-bottom: 1mm; }
+  .cta a { color: #fff; text-decoration: none; border-bottom: 1px solid #f7931e; }
+  .legal { font-size: 7.4pt; color: #888; margin-top: 4mm; }
+  .hood { display: flex; gap: 4mm; margin: 2mm 0 2mm; break-inside: avoid; }
+  .hood div { flex: 1; background: #f4f5f7; border-radius: 2.5mm; padding: 3mm 3.5mm; }
+  .hood b { display: block; font-size: 16pt; font-weight: 800; color: #185fa5; line-height: 1.1; }
+  .hood span { font-size: 8pt; color: #555; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="top">
+    <div class="kicker">FREE ADD-ON FOR ALIBRE DESIGN</div>
+    <h1>Every Alibre command.<br><span class="orange">One key away.</span></h1>
+    <p class="lead">Put any Alibre command – with its own name and icon – on your 3Dconnexion SpaceMouse, Keyboard Pro or a radial menu. The keys follow you from part to sketch to drawing, automatically.</p>
+  </div>
+  <div class="device">
+    <img src="lcd-crop.png" alt="The 12 keys of a SpaceMouse Enterprise, set up for Part">
+    <div class="cap">The 12 LCD keys of a SpaceMouse Enterprise, set up for Part – each with Alibre's own icon and name.</div>
+  </div>
+  <div class="stats">
+    <div><b>1,300+</b><span>Alibre commands, read straight from your Alibre</span></div>
+    <div><b>6 modes</b><span>Part, Assembly, Sketch, Drawing, Sheet Metal, Weldment – switched for you</span></div>
+    <div><b>~80 ms</b><span>from key press to command in Alibre</span></div>
+    <div><b>Free</b><span>Open source (MIT). No account. Nothing sent.</span></div>
+  </div>
+  <div class="works"><b>Works with</b> SpaceMouse Enterprise (12 LCD keys) · Keyboard Pro (12 macro keys) · <b>any</b> SpaceMouse for the radial menu – Compact, Wireless, Pro, Enterprise · Alibre Design Professional &amp; Expert · Alibre Safe (PDM)</div>
+  <div class="bottom"><span><b>KOCH Engineering</b> · Henrik J. Koch · Denmark</span><span>github.com/KOCH-Engineering/alibre-3dconnexion-keys</span></div>
+</div>
+
+<div class="section">
+  <h2>Set up in a minute</h2>
+  <p class="intro">No macros, no 3DxWare editing, no keyboard shortcuts to make up. The add-on does all of it.</p>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><h3>Pick a command</h3><p>Click a key, type part of a name – <i>fillet</i> – and press Enter. The list is laid out like Alibre's ribbon for the mode you are in.</p></div>
+    <div class="step"><span class="n">2</span><h3>Save to devices</h3><p>The add-on writes the macros, names and icons to 3DxWare. The SpaceMouse display updates in a second or two.</p></div>
+    <div class="step"><span class="n">3</span><h3>Press the key</h3><p>The command runs in Alibre – the add-on clicks its ribbon button or presses its shortcut, as you would.</p></div>
+  </div>
+  <img class="shot" src="main-window.png" style="width:118mm; margin: 0 auto;" alt="The 3Dconnexion keys window">
+</div>
+
+<div class="duo">
+  <div class="txt">
+    <h2>A radial menu for every SpaceMouse</h2>
+    <p>Even the two-button SpaceMouse Compact gets eight commands of your choice. Press MENU, and a ring of commands opens around the pointer – click one, or tilt the cap towards it.</p>
+    <p>Eight or four slots per mode, a second ring on the right button if you like, and the same names and icons as on the keys.</p>
+  </div>
+  <div class="img"><img class="shot" src="radial-crop.png" style="width:100%" alt="Radial menu"></div>
+</div>
+
+<div class="section" style="break-before: page;">
+  <h2>Even the commands without a button</h2>
+  <p class="intro">Some Alibre commands live only in a right-click menu – like <i>Edit in Separate Window</i>. The add-on gives them a keyboard shortcut in Alibre, so a key can run them too. Also with Alibre Safe (PDM).</p>
+  <div class="compare">
+    <div class="before"><span class="lbl">BEFORE</span>Find the part in the tree → right-click → find <i>Edit in Separate Window</i> in the menu → click</div>
+    <div class="after"><span class="lbl">WITH 3DCONNEXION KEYS</span><b class="big">Press one key.</b></div>
+  </div>
+  <div class="duo" style="margin-top:4mm">
+    <div class="txt">
+      <p><b>You never have to remember these shortcuts</b> – they are only used behind the scenes.</p>
+      <p>Put the command on a key and click <i>Save to devices</i>, or tick commands in <i>Alibre shortcuts…</i>. Only free combinations are used – nothing you or Alibre have set is changed – and you can take them away again.</p>
+    </div>
+    <div class="img"><img class="shot" src="alibre-shortcuts.png" style="width:100%" alt="Alibre shortcuts window"></div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Everything in it</h2>
+  <div class="grid">
+    <div><h3>A layout per mode and device</h3><p>Part, Assembly, Sketch, Drawing, Sheet Metal and Weldment – each with its own sketch layout – for the SpaceMouse keys, the Keyboard Pro and the radial menu.</p></div>
+    <div><h3>Follows Alibre</h3><p>Switches within half a second – also into and out of a sketch – and keeps the layout while a dialog or another program is in front.</p></div>
+    <div><h3>Lists that fit the mode</h3><p>Learned from your own Alibre ribbon, in your language, grouped like the ribbon. Type to search; duplicates are highlighted.</p></div>
+    <div><h3>Your own icons and functions</h3><p>Alibre's icons, coloured initials or your own image. Own functions with a shortcut, e.g. an Alibre Script.</p></div>
+    <div><h3>Click sound &amp; use count</h3><p>An optional click for every key. Each key shows how often you use it – put your favourites on the best keys.</p></div>
+    <div><h3>Share and back up</h3><p>Import and export layouts as XML. The 3DxWare profile is backed up before every change.</p></div>
+    <div><h3>Updates itself</h3><p>Checks GitHub once a day, verifies the download and installs while Alibre is open.</p></div>
+    <div><h3>Private by design</h3><p>Nothing is sent anywhere. A problem report is a zip you e-mail yourself, with file and user names hidden.</p></div>
+  </div>
+</div>
+
+<div class="section" style="break-before: page;">
+  <h2>Requirements</h2>
+  <table>
+    <tr><th>CAD</th><td>Alibre Design Professional or Expert, 64-bit (tested with version 29). Works with Alibre Safe (PDM).</td></tr>
+    <tr><th>Keys</th><td>3Dconnexion <b>SpaceMouse Enterprise</b> – 12 LCD keys with name and icon.<br>3Dconnexion <b>Keyboard Pro</b> – 12 macro keys (no display; the add-on shows their icons).</td></tr>
+    <tr><th>Radial menu</th><td><b>Any SpaceMouse</b> – Compact, Wireless, Pro, Enterprise – on the MENU button (left button on the Compact).</td></tr>
+    <tr><th>Driver</th><td>3DxWare 10 with its Alibre Design profile (installed by 3DxWare when Alibre is found).</td></tr>
+    <tr><th>Windows</th><td>Windows 10 or 11, .NET Framework 4.8.</td></tr>
+  </table>
+
+  <h2 style="margin-top:6mm">Install and update</h2>
+  <table>
+    <tr><th>Install</th><td>Download <code>KOCH-3Dconnexion-Keys-Setup-x.y.z.zip</code> from GitHub, unzip, close Alibre and run the setup. Then <i>Add-on → 3Dconnexion Keys → 3Dconnexion keys…</i> The installer is not code-signed: if Windows SmartScreen appears, click <i>More info → Run anyway</i>.</td></tr>
+    <tr><th>Updates</th><td>Automatic: the add-on offers new versions, checks the download's SHA-256 and installs while Alibre is open. By hand: <code>Setup-x.y.z.exe /S /HOT</code> – the add-on reloads itself.</td></tr>
+    <tr><th>Uninstall</th><td><i>Windows Settings → Apps → KOCH 3Dconnexion Keys (Alibre add-on)</i>. The keys go back to the 3DxWare defaults; your settings are kept.</td></tr>
+  </table>
+
+  <h2 style="margin-top:6mm">Under the hood</h2>
+  <p class="intro">Open source – every line is on GitHub.</p>
+  <div class="hood">
+    <div><b>8,800</b><span>lines of Visual Basic .NET (.NET Framework 4.8) in 29 source files</span></div>
+    <div><b>620</b><span>lines of installer (NSIS), PowerShell and batch scripts, project and default-settings files</span></div>
+    <div><b>770</b><span>lines of documentation: README, user guide, test list, changelog</span></div>
+    <div><b>220+</b><span>commits since the first one on 25 November 2026</span></div>
+  </div>
+
+  <div class="cta">
+    <b>Get it free</b>
+    Download, user guide and source: <a href="https://github.com/KOCH-Engineering/alibre-3dconnexion-keys">github.com/KOCH-Engineering/alibre-3dconnexion-keys</a><br>
+    Questions and ideas: the Alibre forum thread "Three free add-ons for Alibre Design", or a GitHub issue.
+  </div>
+
+  <p class="legal">Designed and engineered by KOCH Engineering (Henrik J. Koch, Denmark) – coded with help from Claude (Anthropic). Free under the MIT License. Alibre Design is a trademark of Alibre, LLC. 3Dconnexion, SpaceMouse and 3DxWare are trademarks of 3Dconnexion. This add-on is not affiliated with or endorsed by either.</p>
+</div>
+
+</body>
+</html>
