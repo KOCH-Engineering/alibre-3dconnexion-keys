@@ -24,6 +24,9 @@ Namespace Koch3DconnexionKeys
 
         Private _map As New Dictionary(Of Keys, KeyFunction)
         Private ReadOnly _log As Action(Of String)
+        ''' <summary>Told about every function a key runs (the use count).</summary>
+        Public Pressed As Action(Of KeyFunction) = Sub(x)
+                                                   End Sub
 
         Private _lastForm As Form
         Private ReadOnly _invoker As Control
@@ -120,6 +123,7 @@ Namespace Koch3DconnexionKeys
                                     _down.Add(k.vkCode)
                                     KeySound.Play()
                                     Dim fn = f
+                                    _invoker.BeginInvoke(New MethodInvoker(Sub() Pressed(fn)))
                                     _invoker.BeginInvoke(New MethodInvoker(Sub() RunInLastWindow(fn)))
                                 End If
                             Else

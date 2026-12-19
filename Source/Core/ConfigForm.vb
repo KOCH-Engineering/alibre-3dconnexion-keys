@@ -33,6 +33,14 @@ Namespace Koch3DconnexionKeys
         Private ReadOnly _auto As CheckBox
         Private ReadOnly _radial2 As CheckBox
         Private ReadOnly _click As CheckBox
+        Private _useCount As CheckBox
+
+        ''' <summary>The mode the tabs show ("Part", "SheetMetalSketch" …) - for the use count.</summary>
+        Friend ReadOnly Property ModeShown As String
+            Get
+                Return _context
+            End Get
+        End Property
         Private _radial2Button As Button
         Private _now As NowLink          ' only while another mode than Alibre's is shown
         Private ReadOnly _showAll As CheckBox
@@ -245,8 +253,24 @@ Namespace Koch3DconnexionKeys
 
             ' key preview
             _previewLabel = New Label With {.ForeColor = Color.DimGray, .Location = New Point(Ui.Px(20), Ui.Px(164)), .AutoSize = True,
-                                            .MaximumSize = New Size(Ui.Px(720), 0), .AutoEllipsis = True}
+                                            .MaximumSize = New Size(Ui.Px(500), 0), .AutoEllipsis = True}
             Controls.Add(_previewLabel)
+            ' use count: a small grey number on each key, and the Usage window (Henrik 2026-12-19: "not too prominent")
+            _useCount = New CheckBox With {.Text = "Show use count", .AutoSize = True, .Checked = _settings.ShowUseCount,
+                                           .Location = New Point(Ui.Px(560), Ui.Px(162)), .ForeColor = Color.DimGray}
+            AddHandler _useCount.CheckedChanged, Sub()
+                                                     _settings.ShowUseCount = _useCount.Checked
+                                                     _lcd.Invalidate()
+                                                 End Sub
+            Controls.Add(_useCount)
+            Dim usageLink As New LinkLabel With {.Text = "Usage…", .AutoSize = True, .Location = New Point(Ui.Px(680), Ui.Px(164))}
+            AddHandler usageLink.LinkClicked, Sub()
+                                                  Using dlg As New UsageForm(_settings)
+                                                      dlg.ShowDialog(Me)
+                                                  End Using
+                                                  _lcd.Invalidate()
+                                              End Sub
+            Controls.Add(usageLink)
             _lcd = New LcdPreview(Me) With {.Location = New Point(Ui.Px(20), Ui.Px(184)), .Size = New Size(Ui.Px(720), Ui.Px(150))}
             Controls.Add(_lcd)
 
@@ -1332,6 +1356,21 @@ Namespace Koch3DconnexionKeys
             Inherits Control
             ' A long name ("Deactivate Sketch Mode") must never show a half-cut line: try a smaller font, then show only the
             ' lines that fit whole, the last one ending in "…"
+            ' the use count, small and grey in the key's top right corner - there, not shouting (Henrik 2026-12-19)
+            Private Sub DrawUseCount(g As Graphics, f As KeyFunction, r As Rectangle)
+                Dim t = UseCountText(f)
+                If t = "" Then Return
+                Using small As Font = Ui.F(7.0F)
+                    TextRenderer.DrawText(g, t, small, New Rectangle(r.Right - Ui.Px(44), r.Y + Ui.Px(2), Ui.Px(41), Ui.Px(12)), Color.Gray,
+                                          TextFormatFlags.Right Or TextFormatFlags.Top Or TextFormatFlags.SingleLine)
+                End Using
+            End Sub
+
+            Private Function UseCountText(f As KeyFunction) As String
+                If f Is Nothing OrElse Not _owner.Settings.ShowUseCount Then Return ""
+                Return CStr(Usage.Count(_owner.ModeShown, f.Id))
+            End Function
+
             Private Shared Sub DrawFittedName(g As Graphics, name As String, baseFont As Font, tr As Rectangle)
                 Const flags = TextFormatFlags.HorizontalCenter Or TextFormatFlags.Top Or TextFormatFlags.WordBreak
                 Dim size = baseFont.Size           ' pixels, like all fonts from Ui.F
@@ -1410,6 +1449,7 @@ Namespace Koch3DconnexionKeys
                             End Using
                             Dim tr As New Rectangle(r.X + 2, r.Y + Ui.Px(14) + isz, r.Width - 4, r.Height - Ui.Px(16) - isz)
                             DrawFittedName(g, f.Name, nameFont, tr)
+                            DrawUseCount(g, f, r)
                         End If
                     Next
                 End Using
@@ -1518,6 +1558,12 @@ Namespace Koch3DconnexionKeys
                         End If
                         Dim ty = If(Math.Abs(sin) < 0.2, ly - sz.Height / 2.0F, If(sin > 0, ly - Ui.Px(2), ly - sz.Height + Ui.Px(2)))
                         TextRenderer.DrawText(g, name, nameFont, New Point(CInt(tx), CInt(ty)), If(f Is Nothing, Color.Gray, Color.Black))
+                        Dim uc = UseCountText(f)
+                        If uc <> "" Then
+                            Using small As Font = Ui.F(7.0F)
+                                TextRenderer.DrawText(g, uc, small, New Point(CInt(tx + sz.Width) + Ui.Px(2), CInt(ty) + Ui.Px(2)), Color.Gray)
+                            End Using
+                        End If
                     Next
                 End Using
             End Sub

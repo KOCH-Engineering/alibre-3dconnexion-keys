@@ -109,6 +109,8 @@ Namespace Koch3DconnexionKeys
         Public Property Radial2 As Boolean
         ''' <summary>A click sound when a key is pressed; off by default (Henrik 2026-12-19).</summary>
         Public Property ClickSound As Boolean
+        ''' <summary>A small use count on each key in the preview (Henrik 2026-12-19).</summary>
+        Public Property ShowUseCount As Boolean
         Public Property RadialSize As Integer = 8   ' before 0.12.4 one choice for all modes; now the default for a mode without its own
         ' 4 or 8 slots for each mode (Part, Assembly, Sketch, Drawing) - Henrik 2026-12-12
         Public ReadOnly Property RadialSizes As New Dictionary(Of String, Integer)(StringComparer.OrdinalIgnoreCase)
@@ -212,6 +214,7 @@ Namespace Koch3DconnexionKeys
                 New XElement("RadialSize", RadialSize),
                 New XElement("Radial2", Radial2),
                 New XElement("ClickSound", ClickSound),
+                New XElement("ShowUseCount", ShowUseCount),
                 New XElement("Seeded", String.Join(",", Seeded)))
             For Each c In Contexts.All
                 root.Add(New XElement("RadialSize", New XAttribute("context", c), RadialSizeFor(c)))
@@ -277,6 +280,8 @@ Namespace Koch3DconnexionKeys
                     If m.Trim() <> "" Then s.Seeded.Add(m.Trim())
                 Next
             End If
+            Dim suc = root.Element("ShowUseCount")
+            If suc IsNot Nothing Then s.ShowUseCount = String.Equals(suc.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase)
             Dim cs = root.Element("ClickSound")
             If cs IsNot Nothing Then s.ClickSound = String.Equals(cs.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase)
             Dim r2 = root.Element("Radial2")

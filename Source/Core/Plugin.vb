@@ -52,6 +52,12 @@ Namespace Koch3DconnexionKeys
             _log("Core " & Version & " loaded; " & _settings.Functions.Count & " functions")
             If rotated <> "" Then _log(rotated)
             _runner = New CommandRunner(log)
+            _runner.Pressed = Sub(f)
+                                  Try
+                                      Usage.Add(If(_applied <> "", _applied, _lastMode), f.Id)
+                                  Catch
+                                  End Try
+                              End Sub
             UpdateRunner()
             Application.AddMessageFilter(_runner)
             _timer = New Timer With {.Interval = 500}
@@ -65,6 +71,7 @@ Namespace Koch3DconnexionKeys
         End Sub
 
         Private ReadOnly _reloadIt As Action
+        Private _lastMode As String = ""
 
         ' A new core installed while Alibre runs (installer /S /HOT, or by hand): reload it by itself - no need to
         ' click "Reload add-on" (Henrik 2026-12-19). The file is compared by its hash, so a test build with the same
@@ -142,6 +149,8 @@ Namespace Koch3DconnexionKeys
         Private Sub OnTick(sender As Object, e As EventArgs)
             ReloadIfCoreChanged()
             If _reloading Then Return
+            If _applied <> "" Then _lastMode = _applied
+            Usage.SaveSometimes()
             Dim ctx As String = ""
             Try
                 ctx = _getContext()
@@ -481,6 +490,7 @@ Namespace Koch3DconnexionKeys
             End Try
             _timer.Stop()
             _timer.Dispose()
+            Usage.Save()
             Try
                 If _coreWatch IsNot Nothing Then _coreWatch.Dispose()
             Catch
