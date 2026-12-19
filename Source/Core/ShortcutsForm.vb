@@ -100,9 +100,11 @@ Namespace Koch3DconnexionKeys
             Controls.Add(_count)
             ' take back what the add-on gave (Henrik 2026-12-19)
             Dim given = AlibreShortcuts.Given().Count
-            Dim undo As New Button With {.Text = "Remove the " & given & " shortcuts 3Dconnexion Keys gave…", .AutoSize = True,
-                                         .Location = New Point(Ui.Px(470), Ui.Px(556)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Left,
+            Dim undo As New Button With {.Text = "Undo shortcuts (" & given & ")…", .Size = New Size(Ui.Px(170), Ui.Px(30)),
+                                         .Location = New Point(Ui.Px(600), Ui.Px(556)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right,
                                          .Enabled = given > 0}
+            Dim undoTip As New ToolTip() With {.ShowAlways = True}
+            undoTip.SetToolTip(undo, "Removes the shortcuts 3Dconnexion Keys has given in Alibre - nothing else")
             AddHandler undo.Click, AddressOf OnRemoveGiven
             Controls.Add(undo)
             Dim cancel As New Button With {.Text = "Cancel", .Size = New Size(Ui.Px(90), Ui.Px(30)),
