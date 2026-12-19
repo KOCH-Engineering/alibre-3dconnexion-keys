@@ -257,13 +257,17 @@ Namespace Koch3DconnexionKeys
             Controls.Add(_previewLabel)
             ' use count: a small grey number on each key, and the Usage window (Henrik 2026-12-19: "not too prominent")
             _useCount = New CheckBox With {.Text = "Show use count", .AutoSize = True, .Checked = _settings.ShowUseCount,
-                                           .Location = New Point(Ui.Px(560), Ui.Px(162)), .ForeColor = Color.DimGray}
+                                           .Location = New Point(Ui.Px(530), Ui.Px(162)), .ForeColor = BadgeText}
             AddHandler _useCount.CheckedChanged, Sub()
                                                      _settings.ShowUseCount = _useCount.Checked
                                                      _lcd.Invalidate()
                                                  End Sub
             Controls.Add(_useCount)
-            Dim usageLink As New LinkLabel With {.Text = "Usage…", .AutoSize = True, .Location = New Point(Ui.Px(680), Ui.Px(164))}
+            ' the same badge as on the keys, beside the tick box - so you see which is which (Henrik 2026-12-19)
+            Dim sample As New BadgeSample With {.Location = New Point(Ui.Px(640), Ui.Px(163)), .Size = New Size(Ui.Px(28), Ui.Px(16))}
+            AddHandler sample.Click, Sub() _useCount.Checked = Not _useCount.Checked
+            Controls.Add(sample)
+            Dim usageLink As New LinkLabel With {.Text = "Usage…", .AutoSize = True, .Location = New Point(Ui.Px(684), Ui.Px(164))}
             AddHandler usageLink.LinkClicked, Sub()
                                                   Using dlg As New UsageForm(_settings)
                                                       dlg.ShowDialog(Me)
@@ -1352,6 +1356,40 @@ Namespace Koch3DconnexionKeys
             End Sub
         End Class
 
+        ''' <summary>The use-count badge style, also drawn beside "Show use count".</summary>
+        Friend Shared ReadOnly BadgeBack As Color = Color.FromArgb(&HE6, &HEE, &HF7)
+        Friend Shared ReadOnly BadgeText As Color = Color.FromArgb(&H4A, &H64, &H82)
+
+        Friend Shared Sub DrawBadge(g As Graphics, t As String, right As Integer, top As Integer)
+            Using small As Font = Ui.F(7.0F)
+                Dim sz = TextRenderer.MeasureText(g, t, small, Size.Empty, TextFormatFlags.NoPadding)
+                Dim w = sz.Width + Ui.Px(8), h = sz.Height + Ui.Px(2)
+                Dim box As New Rectangle(right - w, top, w, h)
+                g.SmoothingMode = SmoothingMode.AntiAlias
+                Using path As New GraphicsPath(), bg As New SolidBrush(BadgeBack)
+                    Dim d = h
+                    path.AddArc(box.X, box.Y, d, d, 90, 180)
+                    path.AddArc(box.Right - d, box.Y, d, d, 270, 180)
+                    path.CloseFigure()
+                    g.FillPath(bg, path)
+                End Using
+                TextRenderer.DrawText(g, t, small, box, BadgeText,
+                                      TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+            End Using
+        End Sub
+
+        Private Class BadgeSample
+            Inherits Control
+            Public Sub New()
+                DoubleBuffered = True
+                Cursor = Cursors.Hand
+            End Sub
+            Protected Overrides Sub OnPaint(e As PaintEventArgs)
+                e.Graphics.Clear(If(Parent IsNot Nothing, Parent.BackColor, Color.White))
+                DrawBadge(e.Graphics, "3×", Width, 0)
+            End Sub
+        End Class
+
         Private Class LcdPreview
             Inherits Control
             ' A long name ("Deactivate Sketch Mode") must never show a half-cut line: try a smaller font, then show only the
@@ -1360,17 +1398,7 @@ Namespace Koch3DconnexionKeys
             ' number, and nothing at all for a key not used yet (Henrik 2026-12-19: "skal skilles meget bedre ad")
             Private Sub DrawUseCount(g As Graphics, f As KeyFunction, r As Rectangle)
                 Dim t = UseCountText(f)
-                If t = "" Then Return
-                Using small As Font = Ui.F(7.0F)
-                    Dim sz = TextRenderer.MeasureText(g, t, small, Size.Empty, TextFormatFlags.NoPadding)
-                    Dim w = sz.Width + Ui.Px(8), h = sz.Height + Ui.Px(2)
-                    Dim box As New Rectangle(r.Right - w - Ui.Px(3), r.Y + Ui.Px(3), w, h)
-                    Using path = RoundRect(box, h \ 2), bg As New SolidBrush(Color.FromArgb(&HE6, &HEE, &HF7))
-                        g.FillPath(bg, path)
-                    End Using
-                    TextRenderer.DrawText(g, t, small, box, Color.FromArgb(&H4A, &H64, &H82),
-                                          TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
-                End Using
+                If t <> "" Then DrawBadge(g, t, r.Right - Ui.Px(3), r.Y + Ui.Px(3))
             End Sub
 
             Private Shared Function RoundRect(r As Rectangle, radius As Integer) As GraphicsPath
