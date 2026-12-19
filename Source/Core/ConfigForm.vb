@@ -10,7 +10,7 @@ Imports System.Windows.Forms
 
 Namespace Koch3DconnexionKeys
 
-    Public Class ConfigForm
+    Partial Public Class ConfigForm
         Inherits Form
 
         Private ReadOnly _settings As Settings
@@ -1045,6 +1045,11 @@ Namespace Koch3DconnexionKeys
         End Sub
 
         Protected Overrides Function ProcessCmdKey(ByRef msg As Message, keyData As Keys) As Boolean
+            ' Ctrl+Shift+L: layout check (LayoutCheck.vb) - not on any menu, for testing before a release
+            If keyData = (Keys.Control Or Keys.Shift Or Keys.L) Then
+                RunLayoutCheck()
+                Return True
+            End If
             ' Delete clears the selected key - unless a text box is being edited
             If keyData = Keys.Delete AndAlso Not (TypeOf ActiveControl Is TextBoxBase) Then
                 ClearKey(_selected)      ' the picker's search list is its own window, so typing there is not affected
@@ -1369,7 +1374,7 @@ Namespace Koch3DconnexionKeys
 
         ' a small box with a thin border in the key's top right corner: "12×", or empty while the key is unused - so
         ' every key shows where its count goes (Henrik 2026-12-19: "indikere med firkanter")
-        Friend Shared Sub DrawBadge(g As Graphics, t As String, right As Integer, top As Integer)
+        Friend Shared Function DrawBadge(g As Graphics, t As String, right As Integer, top As Integer) As Rectangle
             Using small As Font = Ui.F(7.0F)
                 Dim sz = TextRenderer.MeasureText(g, If(t = "", "00×", t), small, Size.Empty, TextFormatFlags.NoPadding)
                 Dim w = Math.Max(sz.Width + Ui.Px(8), Ui.Px(24)), h = sz.Height + Ui.Px(2)
@@ -1383,8 +1388,9 @@ Namespace Koch3DconnexionKeys
                     TextRenderer.DrawText(g, t, small, box, If(unused, BadgeBorder, BadgeText),
                                           TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
                 End If
+                Return box
             End Using
-        End Sub
+        End Function
 
         Private Class BadgeSample
             Inherits Control
@@ -1406,7 +1412,7 @@ Namespace Koch3DconnexionKeys
             ' number, and nothing at all for a key not used yet (Henrik 2026-12-19: "skal skilles meget bedre ad")
             Private Sub DrawUseCount(g As Graphics, f As KeyFunction, r As Rectangle)
                 If f Is Nothing OrElse Not _owner.Settings.ShowUseCount Then Return
-                DrawBadge(g, UseCountText(f), r.Right - Ui.Px(4), r.Y + Ui.Px(4))
+                Note("badge", DrawBadge(g, UseCountText(f), r.Right - Ui.Px(4), r.Y + Ui.Px(4)))
             End Sub
 
             Private Shared Function RoundRect(r As Rectangle, radius As Integer) As GraphicsPath
@@ -1446,6 +1452,14 @@ Namespace Koch3DconnexionKeys
 
             Private ReadOnly _owner As ConfigForm
 
+            ' what the last paint drew, for the layout check (LayoutCheck.vb): kind|slot -> rectangle
+            Friend ReadOnly Drawn As New List(Of KeyValuePair(Of String, RectangleF))
+            Friend CircleCenter As PointF, CircleOuter As Single, CircleInner As Single
+            Private _slot As Integer
+            Private Sub Note(kind As String, r As RectangleF)
+                Drawn.Add(New KeyValuePair(Of String, RectangleF)(kind & " " & (_slot + 1), r))
+            End Sub
+
             Public Sub New(owner As ConfigForm)
                 _owner = owner
                 DoubleBuffered = True
@@ -1475,6 +1489,8 @@ Namespace Koch3DconnexionKeys
                 Dim g = e.Graphics
                 g.SmoothingMode = SmoothingMode.AntiAlias
                 g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit
+                Drawn.Clear()
+                CircleOuter = 0
                 Using bg As New SolidBrush(AccentBg)
                     g.FillRectangle(bg, ClientRectangle)
                 End Using
@@ -1489,9 +1505,12 @@ Namespace Koch3DconnexionKeys
                       selPen As New Pen(Accent, 2)
                     For i = 0 To Contexts.KeyCount - 1
                         Dim r = KeyRect(i)
+                        _slot = i
+                        Note("key", r)
                         g.FillRectangle(Brushes.White, r)
                         If i = _owner.SelectedKey Then g.DrawRectangle(selPen, r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2)
                         g.DrawString(CStr(i + 1), numFont, redBrush, r.X + Ui.Px(3), r.Y + Ui.Px(2))
+                        Note("number", New RectangleF(New PointF(r.X + Ui.Px(3), r.Y + Ui.Px(2)), g.MeasureString(CStr(i + 1), numFont)))
                         Dim f = _owner.Settings.Find(layout(i))
                         If f Is Nothing Then
                             TextRenderer.DrawText(g, "default", nameFont, r, Color.Gray,
@@ -1553,6 +1572,7 @@ Namespace Koch3DconnexionKeys
                 Dim layout = _owner.CurrentLayout
                 Dim c = Center
                 Dim ro = Outer, ri = Outer * 0.3F
+                CircleCenter = c : CircleOuter = ro : CircleInner = ri
                 Using numFont As Font = Ui.F(8.0F, FontStyle.Bold),
                       nameFont As Font = Ui.F(8.25F),
                       redBrush As New SolidBrush(Red),
@@ -1582,6 +1602,7 @@ Namespace Koch3DconnexionKeys
                                           TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
 
                     For i = 0 To Slots - 1
+                        _slot = i
                         Dim rad = SlotAngle(i) * Math.PI / 180
                         Dim cos = CSng(Math.Cos(rad)), sin = CSng(Math.Sin(rad))
                         Dim f = _owner.Settings.Find(layout(i))
@@ -1612,6 +1633,7 @@ Namespace Koch3DconnexionKeys
                         End If
                         Dim ty = If(Math.Abs(sin) < 0.2, ly - sz.Height / 2.0F, If(sin > 0, ly - Ui.Px(2), ly - sz.Height + Ui.Px(2)))
                         TextRenderer.DrawText(g, name, nameFont, New Point(CInt(tx), CInt(ty)), If(f Is Nothing, Color.Gray, Color.Black))
+                        Note("name", New RectangleF(CInt(tx), CInt(ty), sz.Width, sz.Height))
                         Dim uc = UseCountText(f)
                         If uc <> "" Then
                             Using small As Font = Ui.F(7.0F)
@@ -1620,6 +1642,7 @@ Namespace Koch3DconnexionKeys
                                 Dim ux = If(cos < -0.2, tx - us.Width - Ui.Px(1), tx + sz.Width + Ui.Px(1))
                                 Dim uy = ty + (sz.Height - us.Height) / 2.0F
                                 TextRenderer.DrawText(g, uc, small, New Point(CInt(ux), CInt(uy)), Color.FromArgb(&H4A, &H64, &H82))
+                                Note("count", New RectangleF(CInt(ux), CInt(uy), us.Width, us.Height))
                             End Using
                         End If
                     Next
