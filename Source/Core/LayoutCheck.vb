@@ -89,7 +89,10 @@ Namespace Koch3DconnexionKeys
             ' which build ran the check - a run with an older core looked like a missed error (2026-12-19)
             Dim built = ""
             Try
-                built = " · core built " & File.GetLastWriteTime(GetType(ConfigForm).Assembly.Location).ToString("yyyy-MM-dd HH:mm")
+                ' the core is loaded from memory (Location is empty), so look at the installed file
+                Dim core = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                                        "Alibre AddOns", "Koch3DconnexionKeys", "Koch3DconnexionKeys.Core.dll")
+                built = " · core built " & File.GetLastWriteTime(core).ToString("yyyy-MM-dd HH:mm")
             Catch
             End Try
             Diag.Log("Layout check ran with " & Plugin.Version & built)
