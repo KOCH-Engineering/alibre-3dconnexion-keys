@@ -1374,12 +1374,13 @@ Namespace Koch3DconnexionKeys
                 Dim sz = TextRenderer.MeasureText(g, If(t = "", "00×", t), small, Size.Empty, TextFormatFlags.NoPadding)
                 Dim w = Math.Max(sz.Width + Ui.Px(8), Ui.Px(24)), h = sz.Height + Ui.Px(2)
                 Dim box As New Rectangle(right - w, top, w, h)
-                Using bg As New SolidBrush(If(t = "", Color.White, BadgeBack)), pen As New Pen(BadgeBorder)
+                Dim unused = (t = "" OrElse t.StartsWith("0"))
+                Using bg As New SolidBrush(If(unused, Color.White, BadgeBack)), pen As New Pen(BadgeBorder)
                     g.FillRectangle(bg, box)
                     g.DrawRectangle(pen, box)
                 End Using
                 If t <> "" Then
-                    TextRenderer.DrawText(g, t, small, box, BadgeText,
+                    TextRenderer.DrawText(g, t, small, box, If(unused, BadgeBorder, BadgeText),
                                           TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
                 End If
             End Using
@@ -1421,8 +1422,7 @@ Namespace Koch3DconnexionKeys
 
             Private Function UseCountText(f As KeyFunction) As String
                 If f Is Nothing OrElse Not _owner.Settings.ShowUseCount Then Return ""
-                Dim n = Usage.Count(_owner.ModeShown, f.Id)
-                Return If(n > 0, n & "×", "")
+                Return Usage.Count(_owner.ModeShown, f.Id) & "×"      ' also 0× - like the Usage window (Henrik 2026-12-19)
             End Function
 
             Private Shared Sub DrawFittedName(g As Graphics, name As String, baseFont As Font, tr As Rectangle)
