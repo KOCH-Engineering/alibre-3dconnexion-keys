@@ -11,7 +11,9 @@ The rule for everything: **the add-on does what the user would do with the mouse
 
 - **More devices - wait until a user with one asks and can test** (Henrik 2026-12-17). Measured in 3DxWare's Base.xml: SpaceMouse Pro / Pro Wireless already get the radial menu (MENU = V3DK_MENU); their keys 1-4 are V3DK_1..V3DK_4 (not bound - idea: the first 4 keys of the SpaceMouse layout per mode; 3DxWare shows them on its Virtual LCD). CadMouse Pro / Wireless: radial button V2DK_RADIALMENU (not bound - idea: the same radial menu).
 
-- **Next release:** the message for a command that is only in Alibre's right-click menu now says so ("… is only in Alibre's right-click menu – it can't be run from a key") instead of "pick the ribbon version" (there is none). Code changed, not released.
+- **0.13.2 (in test):** "Alibre shortcuts…" gives commands without a ribbon button a free shortcut in Alibre's own Keyboard Shortcuts table; keys then press it. Right-click menu names (Edit in Separate Window = EDIT_PARTS_SUBASSEM_CANVAS_NEW_WINDOW) lead to the command's shortcut. Measured working on Henrik's PC with Safe (TEST14). Left before release: Save to Alibre tested, a button to remove the shortcuts the add-on gave, right-click menu on keys tested, CHANGELOG, reply to the forum.
+
+- **Click sound (0.13.3?):** optional "Click sound when a key is pressed", off by default, own synthesized click (not a recording of a real switch). Only keys run by the add-on can click today - keys with a plain shortcut are typed by 3DxWare itself; with the sound on, route all keys through the add-on so every key clicks. Wait until 0.13.2 is out (Henrik 2026-12-19).
 
 ## Done
 - 2026-12-18: "Edit in Separate Window" from a key (asked for in the forum) - not implemented (Henrik): right-click menu only, no keyboard shortcut; its hidden menu item does nothing from code, also after a right-click (Visibility stays OnlyInRuntime); Shift+F10 does not open the menu in the Design Explorer; Alibre's API (OpenFileWithUI) needs a file path, and designs in Alibre Safe (PDM) have none ("Reference is not a file", measured). Use the right-click menu.
