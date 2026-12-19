@@ -71,7 +71,8 @@ Namespace Koch3DconnexionKeys
             y = CenteredLink("Source code and user guide on GitHub", Font, GitHub, y)
             y = Centered("Designed and engineered by KOCH Engineering", Ui.F(8.0F, FontStyle.Italic), Color.Gray, y + 4)
             y = Centered("coded with help from Claude (Anthropic)", Ui.F(8.0F, FontStyle.Italic), Color.Gray, y)
-            y = CenteredLink("Find it useful?  ☕ Buy me a coffee", Ui.F(8.25F), "https://buymeacoffee.com/henrikkoch", y + 6)
+            y = CenteredLink("Project page: see what it does", Ui.F(8.25F), "https://koch-engineering.github.io/alibre-3dconnexion-keys/", y + 6)
+            y = CenteredLink("Find it useful?  ♥ Sponsor KOCH Engineering", Ui.F(8.25F), "https://github.com/sponsors/KOCH-Engineering", y + 2)
 
             Dim ok As New Button With {.Text = "Close", .Size = New Size(Ui.Px(84), Ui.Px(28)), .DialogResult = DialogResult.OK}
             ok.Location = New Point((ClientSize.Width - ok.Width) \ 2, y + Ui.Px(12))

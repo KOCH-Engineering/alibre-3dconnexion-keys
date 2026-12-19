@@ -9,7 +9,7 @@ The rule for everything: **the add-on does what the user would do with the mouse
 
 - **Report mails (later):** SPF/DKIM for koch-engineering.com at Simply.com, so the mails from server/report/index.php don't land in spam (the first one did; Henrik 2026-12-19: wait).
 
-- **About box:** a link to the project page https://koch-engineering.github.io/alibre-3dconnexion-keys/ (Henrik 2026-12-19). Core only - no loader change needed.
+- **Next version (built, not released):** About box links to the project page and to GitHub Sponsors instead of Buy Me a Coffee - check the About box layout on Henrik's PC before release.
 
 - **When Harold confirms radial menu 2 works:** ask him (reply or private message) whether he would make a YouTube video about the add-on - wait until he is happy with it (Henrik 2026-12-15). Draft: "Thanks for testing, Harold! I've seen your videos on YouTube – would you consider making one about the add-on some day? ... No pressure at all – only if you find it useful."
 
