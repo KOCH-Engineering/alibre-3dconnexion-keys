@@ -42,6 +42,8 @@ Namespace Koch3DconnexionKeys
         Private ReadOnly _onlyNoButton As CheckBox
         Private ReadOnly _summary As Label
         Private ReadOnly _found As Label
+        Private _tickAll As Button
+        Private _untickAll As Button
         Private _filling As Boolean
 
         Private Shared ReadOnly NewColor As Color = Color.FromArgb(&H18, &H5F, &HA5)
@@ -98,14 +100,15 @@ Namespace Koch3DconnexionKeys
             Next
             Controls.Add(_tabs)
 
-            Dim checkAll As New Button With {.Text = "Tick all on this tab", .Size = New Size(Ui.Px(140), Ui.Px(30)),
+            _tickAll = New Button With {.Text = "Tick all on this tab", .Size = New Size(Ui.Px(140), Ui.Px(30)),
                                              .Location = New Point(Ui.Px(12), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Left}
-            AddHandler checkAll.Click, Sub() SetAllOnTab(True)
-            Controls.Add(checkAll)
-            Dim uncheckAll As New Button With {.Text = "Untick all on this tab", .Size = New Size(Ui.Px(150), Ui.Px(30)),
+            AddHandler _tickAll.Click, Sub() SetAllOnTab(True)
+            Controls.Add(_tickAll)
+            _untickAll = New Button With {.Text = "Untick all on this tab", .Size = New Size(Ui.Px(150), Ui.Px(30)),
                                                .Location = New Point(Ui.Px(158), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Left}
-            AddHandler uncheckAll.Click, Sub() SetAllOnTab(False)
-            Controls.Add(uncheckAll)
+            AddHandler _untickAll.Click, Sub() SetAllOnTab(False)
+            Controls.Add(_untickAll)
+            AddHandler _tabs.SelectedIndexChanged, Sub() UpdateButtons()
 
             _summary = New Label With {.Location = New Point(Ui.Px(12), Ui.Px(582)), .AutoSize = True, .ForeColor = Color.DimGray,
                                        .Anchor = AnchorStyles.Bottom Or AnchorStyles.Left}
@@ -274,8 +277,17 @@ Namespace Koch3DconnexionKeys
             End If
             Dim adds = _all.Where(Function(x) x.Checked AndAlso x.GivenKeys = Keys.None).Count()
             Dim removes = _all.Where(Function(x) Not x.Checked AndAlso x.GivenKeys <> Keys.None).Count()
+            UpdateButtons()
             _summary.Text = If(adds = 0 AndAlso removes = 0, "Nothing to save yet.",
                                "Save will add " & adds & " and remove " & removes & " shortcut" & If(adds + removes = 1, "", "s") & " in Alibre.")
+        End Sub
+
+        ' grey when there is nothing left to tick / untick on this tab (Henrik 2026-12-19)
+        Private Sub UpdateButtons()
+            If _tickAll Is Nothing OrElse _tabs.SelectedIndex < 0 Then Return
+            Dim items = _lists(_tabs.SelectedIndex).Items.Cast(Of ListViewItem)().ToList()
+            _tickAll.Enabled = items.Any(Function(li) Not li.Checked)
+            _untickAll.Enabled = items.Any(Function(li) li.Checked)
         End Sub
 
         Private Shared Sub FitColumns(lv As ListView)
