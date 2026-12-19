@@ -84,7 +84,9 @@ Namespace Koch3DconnexionKeys
             Controls.Add(_found)
 
             _tabs = New TabControl With {.Location = New Point(Ui.Px(12), Ui.Px(104)), .Size = New Size(Ui.Px(856), Ui.Px(434)),
-                                         .Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right}
+                                         .Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right,
+                                         .DrawMode = TabDrawMode.OwnerDrawFixed, .Padding = New Point(Ui.Px(12), Ui.Px(4))}
+            AddHandler _tabs.DrawItem, AddressOf DrawTab
             For Each t In _tabEditors
                 Dim page As New TabPage(t.Item1) With {.Tag = t.Item2, .BackColor = Color.White}
                 Dim lv As New ListView With {.View = View.Details, .CheckBoxes = True, .FullRowSelect = True, .Dock = DockStyle.Fill,
@@ -283,8 +285,25 @@ Namespace Koch3DconnexionKeys
             Dim adds = _all.Where(Function(x) x.Checked AndAlso x.GivenKeys = Keys.None).Count()
             Dim removes = _all.Where(Function(x) Not x.Checked AndAlso x.GivenKeys <> Keys.None).Count()
             UpdateButtons()
+            _tabs.Invalidate()
             _summary.Text = If(adds = 0 AndAlso removes = 0, "Nothing to save yet.",
                                "Save will add " & adds & " (New) and remove " & removes & " (Removed) shortcut" & If(adds + removes = 1, "", "s") & " in Alibre.")
+        End Sub
+
+        ' a tab with ticked commands has a blue title, bold when all on it are ticked (Henrik 2026-12-19)
+        Private Sub DrawTab(sender As Object, e As DrawItemEventArgs)
+            Dim page = _tabs.TabPages(e.Index)
+            Dim items = _lists(e.Index).Items.Cast(Of ListViewItem)().ToList()
+            Dim ticked = items.Where(Function(li) li.Checked).Count()
+            Dim selected = (e.Index = _tabs.SelectedIndex)
+            Using bg As New SolidBrush(If(selected, Color.White, Color.FromArgb(&HF0, &HF0, &HF0)))
+                e.Graphics.FillRectangle(bg, e.Bounds)
+            End Using
+            Dim color = If(ticked > 0, NewColor, SystemColors.ControlText)
+            Using f As New Font(_tabs.Font, If(ticked > 0 AndAlso ticked = items.Count, FontStyle.Bold, FontStyle.Regular))
+                TextRenderer.DrawText(e.Graphics, page.Text, f, e.Bounds, color,
+                                      TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.SingleLine)
+            End Using
         End Sub
 
         ' grey when there is nothing left to tick / untick on this tab (Henrik 2026-12-19)
