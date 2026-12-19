@@ -299,9 +299,9 @@ Namespace Koch3DconnexionKeys
             Using bg As New SolidBrush(If(selected, Color.White, Color.FromArgb(&HF0, &HF0, &HF0)))
                 e.Graphics.FillRectangle(bg, e.Bounds)
             End Using
-            Dim color = If(ticked > 0, NewColor, SystemColors.ControlText)
+            Dim titleColor = If(ticked > 0, NewColor, SystemColors.ControlText)
             Using f As New Font(_tabs.Font, If(ticked > 0 AndAlso ticked = items.Count, FontStyle.Bold, FontStyle.Regular))
-                TextRenderer.DrawText(e.Graphics, page.Text, f, e.Bounds, color,
+                TextRenderer.DrawText(e.Graphics, page.Text, f, e.Bounds, titleColor,
                                       TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.SingleLine)
             End Using
         End Sub
