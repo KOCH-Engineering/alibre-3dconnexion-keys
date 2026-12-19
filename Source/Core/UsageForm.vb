@@ -81,7 +81,7 @@ Namespace Koch3DconnexionKeys
                     If f Is Nothing Then Continue For
                     Dim li As New ListViewItem(f.Name) With {.ForeColor = Color.Gray}
                     li.SubItems.Add(Contexts.Title(mode))
-                    li.SubItems.Add("never")
+                    li.SubItems.Add("0")
                     _list.Items.Add(li)
                 Next
             Next

@@ -113,7 +113,7 @@ When this is ticked (the default), the add-on checks the active Alibre window tw
 ### 2.5a Click sound, use count
 
 - **Click sound** (bottom row, off by default): a short click each time a SpaceMouse key or radial menu slot is pressed – you hear that the key was taken, also when Alibre takes a moment.
-- **Show use count** (above the preview): a small box in the top right corner of each key shows how often it was used in this mode (*12×*); an empty box means not used yet. **Usage…** lists every function on your keys with its presses per mode, most used first and never used last, and **Reset…** starts over. The counts stay on your PC; they are only in a problem report if you send one (section 9).
+- **Show use count** (above the preview): a small box in the top right corner of each key shows how often it was used in this mode (*12×*); an empty box means not used yet. **Usage…** lists every function on your keys with its presses per mode, most used first, the ones not used yet (0) last, and **Reset…** starts over. The counts stay on your PC; they are only in a problem report if you send one (section 9).
 
 ### 2.6 Buttons at the bottom
 

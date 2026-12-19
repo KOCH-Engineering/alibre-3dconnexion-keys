@@ -3,7 +3,7 @@
 ## 0.14.0 – 2026-12-19
 - **Faster keys.** A key with a keyboard shortcut is now typed as soon as Alibre is ready – usually after about 80 ms instead of always 150 ms.
 - **Click sound** (off by default): tick *Click sound* at the bottom of the window and every SpaceMouse key and radial menu slot gives a short click, so you hear that the key was taken – also when Alibre takes a moment.
-- **Use count.** Tick *Show use count* above the preview: each key shows in a small box how often it was used in this mode (*12×*), an empty box when not used yet. **Usage…** lists every function on your keys with its presses per mode – most used first, never used last – with **Reset…**. Handy for putting the most used functions on the best keys. The counts stay on your PC.
+- **Use count.** Tick *Show use count* above the preview: each key shows in a small box how often it was used in this mode (*12×*), an empty box when not used yet. **Usage…** lists every function on your keys with its presses per mode – most used first, not used yet (0) last – with **Reset…**. Handy for putting the most used functions on the best keys. The counts stay on your PC.
 - A problem report now includes the use count and the keyboard shortcuts the add-on gave in Alibre.
 
 ## 0.13.2 – 2026-12-19
