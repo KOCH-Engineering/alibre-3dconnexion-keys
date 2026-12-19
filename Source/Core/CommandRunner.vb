@@ -118,6 +118,7 @@ Namespace Koch3DconnexionKeys
                             If isDown Then
                                 If Not _down.Contains(k.vkCode) AndAlso f IsNot Nothing Then
                                     _down.Add(k.vkCode)
+                                    KeySound.Play()
                                     Dim fn = f
                                     _invoker.BeginInvoke(New MethodInvoker(Sub() RunInLastWindow(fn)))
                                 End If
@@ -303,25 +304,52 @@ Namespace Koch3DconnexionKeys
             End Try
         End Sub
 
-        ' activate the Alibre window, wait until the radial menu has closed and the keys that fired us are up, then type
+        ' activate the Alibre window, wait until the radial menu has closed and the keys that fired us are up, then type.
+        ' Before 0.14 it always waited 150 ms. Now it looks every 10 ms and types as soon as Alibre's window is in front
+        ' and 3DxWare has let go of the invisible key and its Ctrl/Shift/Alt (those would mix into our shortcut) -
+        ' at most 300 ms (Henrik 2026-12-19: "bliver det ikke hurtigere?").
         Private Sub TypeLater(form As Form, shortcut As String)
             Try
                 form.Activate()
             Catch
             End Try
-            Dim t As New Timer With {.Interval = 150}
+            Dim started = Diagnostics.Stopwatch.StartNew()
+            Dim t As New Timer With {.Interval = 10}
             AddHandler t.Tick, Sub()
+                                   Dim ready = ReadyToType(form)
+                                   If Not ready AndAlso started.ElapsedMilliseconds < 300 Then Return
                                    t.Stop()
                                    t.Dispose()
                                    Try
                                        If Not form.IsDisposed Then form.Activate()
                                        PressLikeAPerson(shortcut)
+                                       _log("  typed after " & started.ElapsedMilliseconds & " ms" & If(ready, "", " (waited the most)"))
                                    Catch ex As Exception
                                        _log("Typing " & shortcut & " failed: " & ex.Message)
                                    End Try
                                End Sub
             t.Start()
         End Sub
+
+        ' Alibre's window in front, and no Ctrl/Shift/Alt or F13-F24 held down (by 3DxWare, or still by the user)
+        Private Shared Function ReadyToType(form As Form) As Boolean
+            Try
+                ' a window of Alibre in front (not 3DxWare's radial menu) - any of Alibre's, it gets the keys either way
+                If form.IsDisposed Then Return False
+                Dim pid As Integer
+                GetWindowThreadProcessId(GetForegroundWindow(), pid)
+                If pid <> Diagnostics.Process.GetCurrentProcess().Id Then Return False
+                For Each vk In {&H10, &H11, &H12}
+                    If GetAsyncKeyState(vk) < 0 Then Return False
+                Next
+                For vk = CInt(Keys.F13) To CInt(Keys.F24)
+                    If GetAsyncKeyState(vk) < 0 Then Return False
+                Next
+                Return True
+            Catch
+                Return False
+            End Try
+        End Function
 
         <DllImport("user32.dll")> Private Shared Sub keybd_event(vk As Byte, scan As Byte, flags As Integer, extra As IntPtr)
         End Sub

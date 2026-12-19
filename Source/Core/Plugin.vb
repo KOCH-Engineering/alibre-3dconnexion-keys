@@ -329,6 +329,7 @@ Namespace Koch3DconnexionKeys
         Private Sub UpdateRunner()
             _hidden = _settings.HiddenKeys()
             _runner.SetMap(_settings, _hidden)
+            KeySound.Enabled = _settings.ClickSound
             If _hidden.Count > 0 Then _log(_hidden.Count & " functions are run by the add-on")
         End Sub
 

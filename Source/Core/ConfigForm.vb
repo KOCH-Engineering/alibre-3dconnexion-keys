@@ -32,6 +32,7 @@ Namespace Koch3DconnexionKeys
         Private ReadOnly _rows(Contexts.KeyCount - 1) As Panel
         Private ReadOnly _auto As CheckBox
         Private ReadOnly _radial2 As CheckBox
+        Private ReadOnly _click As CheckBox
         Private _radial2Button As Button
         Private _now As NowLink          ' only while another mode than Alibre's is shown
         Private ReadOnly _showAll As CheckBox
@@ -296,13 +297,26 @@ Namespace Koch3DconnexionKeys
             _auto = New CheckBox With {.Text = "Switch layout automatically with the active Alibre window",
                                        .Location = New Point(Ui.Px(22), Ui.Px(600)), .AutoSize = True, .Checked = _settings.AutoSwitch}
             Controls.Add(_auto)
-            _radial2 = New CheckBox With {.Text = "Radial menu 2 on the right button", .Location = New Point(Ui.Px(440), Ui.Px(600)),
+            _radial2 = New CheckBox With {.Text = "Radial menu 2 on the right button", .Location = New Point(Ui.Px(380), Ui.Px(600)),
                                           .AutoSize = True, .Checked = _settings.Radial2}
             Dim r2Tip As New ToolTip() With {.ShowAlways = True}
             r2Tip.SetToolTip(_radial2, "SpaceMouse Compact and Wireless: the right button opens a second radial menu" & vbCrLf &
                                        "(one per mode) instead of Fit. Off: the right button is Fit as before.")
             AddHandler _radial2.CheckedChanged, AddressOf OnRadial2
             Controls.Add(_radial2)
+            ' a click when a key is pressed - ticking it plays one, so you hear what you get (Henrik 2026-12-19)
+            _click = New CheckBox With {.Text = "Click sound", .Location = New Point(Ui.Px(620), Ui.Px(600)),
+                                        .AutoSize = True, .Checked = _settings.ClickSound}
+            r2Tip.SetToolTip(_click, "A short click each time a SpaceMouse key or radial menu slot is pressed")
+            AddHandler _click.CheckedChanged, Sub()
+                                                  If _click.Checked Then
+                                                      Dim was = KeySound.Enabled
+                                                      KeySound.Enabled = True
+                                                      KeySound.Play()
+                                                      KeySound.Enabled = was
+                                                  End If
+                                              End Sub
+            Controls.Add(_click)
 
             Dim profile As New Label With {.Text = "3DxWare profile: " & DxWareProfile.FindProfile(), .ForeColor = Color.Gray,
                                            .Location = New Point(Ui.Px(22), Ui.Px(626)), .Size = New Size(Ui.Px(720), Ui.Px(18)), .AutoEllipsis = True}
@@ -1160,6 +1174,7 @@ Namespace Koch3DconnexionKeys
 
         Private Sub OnSave(sender As Object, e As EventArgs)
             _settings.AutoSwitch = _auto.Checked
+            _settings.ClickSound = _click.Checked
             ' warn about functions without a shortcut
             Dim missing As New List(Of String)
             For Each c In Contexts.AllLayoutKeys()
