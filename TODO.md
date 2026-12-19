@@ -7,6 +7,8 @@ The rule for everything: **the add-on does what the user would do with the mouse
 
 - **Next time the loader changes anyway** (needs Alibre closed): remove the menu item "Reload add-on" - the core reloads by itself when a new core is installed (0.13.2, Henrik 2026-12-19); rename the menu item "3Dconnexion keys…" to "Settings…", write "3Dconnexion Keys" (capital K) in the loader's message boxes and shorten its tooltip - it has the same name as the button above it and the tooltip covers the items below (Henrik 2026-12-16). Update README, USER-GUIDE, installer texts too.
 
+- **Click sound:** make the click ready (MakeClick + Load) when Click sound is turned on or the add-on starts, not on the first key press inside the keyboard hook - a few ms once (Henrik 2026-12-19). Core only.
+
 - **Report mails (later):** SPF/DKIM for koch-engineering.com at Simply.com, so the mails from server/report/index.php don't land in spam (the first one did; Henrik 2026-12-19: wait).
 
 - **When Harold confirms radial menu 2 works:** ask him (reply or private message) whether he would make a YouTube video about the add-on - wait until he is happy with it (Henrik 2026-12-15). Draft: "Thanks for testing, Harold! I've seen your videos on YouTube – would you consider making one about the add-on some day? ... No pressure at all – only if you find it useful."
