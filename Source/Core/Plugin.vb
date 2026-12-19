@@ -417,8 +417,12 @@ Namespace Koch3DconnexionKeys
                         radials(k2) = r2
                     End If
                 Next
+                DxWareProfile.LastRemoved.Clear()
                 Dim file = DxWareProfile.Write(fs, kb, radials, ctx, AddressOf Icons.LcdPng)
                 _log("Applied " & ctx & " layout" & note & " to " & file)
+                For Each r In DxWareProfile.LastRemoved
+                    _log("  removed a device binding that hid our radial menu: " & r)
+                Next
                 Return True
             Catch ex As Exception
                 _log("Applying " & ctx & note & " failed: " & ex.ToString())

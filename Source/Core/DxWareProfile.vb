@@ -297,6 +297,7 @@ Namespace Koch3DconnexionKeys
                         New XElement("Input", New XElement("ActionID", menuIn)),
                         New XElement("Output", New XElement("ActionID", MenuActionFor(context)))))
                 Next
+                RemoveDeviceOverrides(root, "V3DK_MENU")
             End If
             ' radial menu 2 (only when turned on: the dictionary then has "Part|Radial2" ...) -> the right button of a
             ' SpaceMouse Compact / Wireless, which 3DxWare looks up as V3DK_MENU_2 before Fit (its Base.xml)
@@ -306,7 +307,36 @@ Namespace Koch3DconnexionKeys
                 bank.Add(New XElement("Button",
                     New XElement("Input", New XElement("ActionID", Menu2Input)),
                     New XElement("Output", New XElement("ActionID", MenuActionFor(key2)))))
+                RemoveDeviceOverrides(root, "V3DK_MENU_2")
             End If
+        End Sub
+
+        ' A SpaceMouse can also have a binding of its own in the profile, for one physical button ("ID_ProductID_C635":
+        ' HIDButton_2 -> a radial menu the user once made in 3DxWare). Such a device binding wins over the general one
+        ' above, so our menu never showed (HaroldL 2026-12-19: the right button of his Compact kept his old menu).
+        ' When we bind a menu button, its device bindings go - as the user would remove them in 3DxWare. Physical
+        ' buttons from 3Dconnexion's Base.xml (ButtonID -> ParentID).
+        Private Shared ReadOnly MenuButtonOf As New Dictionary(Of String, String()) From {
+            {"V3DK_MENU", {"C62B", "C631", "C638", "C629", "C633", "C63C", "C626", "C62E", "C63A", "C628", "C635"}},
+            {"V3DK_MENU_2", {"C626", "C62E", "C63A", "C628", "C635"}}}
+
+        ''' <summary>What the last Write removed from device bindings, for the log.</summary>
+        Public Shared ReadOnly Property LastRemoved As New List(Of String)
+
+        Private Shared Sub RemoveDeviceOverrides(root As XElement, menuInput As String)
+            Dim products As String() = Nothing
+            If Not MenuButtonOf.TryGetValue(menuInput, products) Then Return
+            Dim hid = If(menuInput = "V3DK_MENU_2", "HIDButton_2", "HIDButton_1")
+            Dim devices = root.Element("Devices")
+            If devices Is Nothing Then Return
+            For Each dev In devices.Elements("Device").ToList()
+                Dim id = If(dev.Element("ID")?.Value, "").Trim()
+                If Not products.Any(Function(p) id.Equals("ID_ProductID_" & p, StringComparison.OrdinalIgnoreCase)) Then Continue For
+                For Each b In dev.Descendants("Button").Where(Function(x) InputOf(x) = hid AndAlso Not OutputOf(x).StartsWith(Prefix)).ToList()
+                    LastRemoved.Add(id & " " & hid & " -> " & OutputOf(b))
+                    b.Remove()
+                Next
+            Next
         End Sub
 
         Private Shared Function OutputOf(button As XElement) As String
