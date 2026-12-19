@@ -206,7 +206,15 @@ Namespace Koch3DconnexionKeys
         Public Function CommandName(commandId As String) As String
             Dim n As String = Nothing
             If _names.TryGetValue(commandId, n) Then Return n
-            n = ""
+            n = RawName(commandId)
+            If n = "" Then n = Contexts.Readable(commandId)
+            _names(commandId) = n
+            Return n
+        End Function
+
+        ''' <summary>Alibre's own text for a resource id, or "" if it has none.</summary>
+        Private Function RawName(commandId As String) As String
+            Dim n = ""
             Try
                 If _parse Is Nothing Then
                     Dim t = FindType("com.alibre.utils.StringHelper")
@@ -219,10 +227,13 @@ Namespace Koch3DconnexionKeys
             Catch
             End Try
             n = If(n, "").Replace("&", "").Trim().TrimEnd("."c, "…"c).Trim()
-            If n = "" OrElse n = commandId Then n = Contexts.Readable(commandId)
-            _names(commandId) = n
+            If n = commandId OrElse n.StartsWith("<") Then n = ""
             Return n
         End Function
+
+        ' the same command in a right-click menu has an id of its own with its own text:
+        ' EDIT_PARTS_SUBASSEM_CANVAS_NEW_WINDOW = "Edit in Separate Window" (measured in a user's report 2026-12-18)
+        Private ReadOnly MenuVariants As String() = {"_CANVAS_NEW_WINDOW", "_CANVAS", "_CONTEXT", "_NEW_WINDOW", "_POPUP", "_MENU"}
 
         Private _byName As Dictionary(Of String, String)
 
@@ -231,10 +242,23 @@ Namespace Koch3DconnexionKeys
             If String.IsNullOrWhiteSpace(name) Then Return ""
             If _byName Is Nothing OrElse _byName.Count = 0 Then
                 _byName = New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
-                For Each id In AllCommandIds().OrderBy(Function(x) x, StringComparer.Ordinal)
+                Dim ids = AllCommandIds().OrderBy(Function(x) x, StringComparer.Ordinal).ToList()
+                For Each id In ids
                     Dim nm = CommandName(id)
                     If Not _byName.ContainsKey(nm) Then _byName(nm) = id
                 Next
+                ' names of the right-click menu versions ("Edit in Separate Window") lead to the same command
+                Dim extra As New List(Of String)
+                For Each id In ids
+                    For Each v In MenuVariants
+                        Dim nm = RawName(id & v)
+                        If nm <> "" AndAlso Not _byName.ContainsKey(nm) Then
+                            _byName(nm) = id
+                            extra.Add("'" & nm & "' = " & id)
+                        End If
+                    Next
+                Next
+                Log("Alibre shortcuts: " & _byName.Count & " command names; right-click menu names: " & String.Join(", ", extra.Take(40)))
             End If
             Dim r As String = Nothing
             Return If(_byName.TryGetValue(name.Replace("&", "").Trim().TrimEnd("."c, "…"c).Trim(), r), r, "")
