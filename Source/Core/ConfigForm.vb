@@ -266,7 +266,12 @@ Namespace Koch3DconnexionKeys
             ' the tick box in the badge's own colours - it belongs to the badges on the keys, without a number that makes
             ' you wonder what it counts (Henrik 2026-12-19)
             _useCount.BackColor = BadgeBack
-            _useCount.Padding = New Padding(Ui.Px(4), 0, Ui.Px(4), 0)
+            _useCount.Padding = New Padding(Ui.Px(4), Ui.Px(1), Ui.Px(4), Ui.Px(1))
+            AddHandler _useCount.Paint, Sub(snd, pe)
+                                            Using pen As New Pen(BadgeBorder)
+                                                pe.Graphics.DrawRectangle(pen, 0, 0, _useCount.Width - 1, _useCount.Height - 1)
+                                            End Using
+                                        End Sub
             Dim usageLink As New LinkLabel With {.Text = "Usage…", .AutoSize = True, .Location = New Point(Ui.Px(672), Ui.Px(164))}
             AddHandler usageLink.LinkClicked, Sub()
                                                   Using dlg As New UsageForm(_settings)
@@ -1360,21 +1365,23 @@ Namespace Koch3DconnexionKeys
         Friend Shared ReadOnly BadgeBack As Color = Color.FromArgb(&HE6, &HEE, &HF7)
         Friend Shared ReadOnly BadgeText As Color = Color.FromArgb(&H4A, &H64, &H82)
 
+        Friend Shared ReadOnly BadgeBorder As Color = Color.FromArgb(&H9F, &HB4, &HCC)
+
+        ' a small box with a thin border in the key's top right corner: "12×", or empty while the key is unused - so
+        ' every key shows where its count goes (Henrik 2026-12-19: "indikere med firkanter")
         Friend Shared Sub DrawBadge(g As Graphics, t As String, right As Integer, top As Integer)
             Using small As Font = Ui.F(7.0F)
-                Dim sz = TextRenderer.MeasureText(g, t, small, Size.Empty, TextFormatFlags.NoPadding)
-                Dim w = sz.Width + Ui.Px(8), h = sz.Height + Ui.Px(2)
+                Dim sz = TextRenderer.MeasureText(g, If(t = "", "00×", t), small, Size.Empty, TextFormatFlags.NoPadding)
+                Dim w = Math.Max(sz.Width + Ui.Px(8), Ui.Px(24)), h = sz.Height + Ui.Px(2)
                 Dim box As New Rectangle(right - w, top, w, h)
-                g.SmoothingMode = SmoothingMode.AntiAlias
-                Using path As New GraphicsPath(), bg As New SolidBrush(BadgeBack)
-                    Dim d = h
-                    path.AddArc(box.X, box.Y, d, d, 90, 180)
-                    path.AddArc(box.Right - d, box.Y, d, d, 270, 180)
-                    path.CloseFigure()
-                    g.FillPath(bg, path)
+                Using bg As New SolidBrush(If(t = "", Color.White, BadgeBack)), pen As New Pen(BadgeBorder)
+                    g.FillRectangle(bg, box)
+                    g.DrawRectangle(pen, box)
                 End Using
-                TextRenderer.DrawText(g, t, small, box, BadgeText,
-                                      TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+                If t <> "" Then
+                    TextRenderer.DrawText(g, t, small, box, BadgeText,
+                                          TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+                End If
             End Using
         End Sub
 
@@ -1397,8 +1404,8 @@ Namespace Koch3DconnexionKeys
             ' the use count as a small pale badge ("12×") in the key's top right corner - a different look from the red key
             ' number, and nothing at all for a key not used yet (Henrik 2026-12-19: "skal skilles meget bedre ad")
             Private Sub DrawUseCount(g As Graphics, f As KeyFunction, r As Rectangle)
-                Dim t = UseCountText(f)
-                If t <> "" Then DrawBadge(g, t, r.Right - Ui.Px(3), r.Y + Ui.Px(3))
+                If f Is Nothing OrElse Not _owner.Settings.ShowUseCount Then Return
+                DrawBadge(g, UseCountText(f), r.Right - Ui.Px(4), r.Y + Ui.Px(4))
             End Sub
 
             Private Shared Function RoundRect(r As Rectangle, radius As Integer) As GraphicsPath
