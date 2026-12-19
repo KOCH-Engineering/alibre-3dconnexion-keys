@@ -302,7 +302,7 @@ Namespace Koch3DconnexionKeys
             Dim titleColor = If(ticked > 0, NewColor, SystemColors.ControlText)
             Using f As New Font(_tabs.Font, If(ticked > 0 AndAlso ticked = items.Count, FontStyle.Bold, FontStyle.Regular))
                 TextRenderer.DrawText(e.Graphics, page.Text, f, e.Bounds, titleColor,
-                                      TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.SingleLine)
+                                      TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.SingleLine Or TextFormatFlags.NoPrefix)
             End Using
         End Sub
 
