@@ -92,6 +92,7 @@ Namespace Koch3DconnexionKeys
                 lv.Columns.Add("Command", 100)
                 lv.Columns.Add("Shortcut", 100)
                 lv.Columns.Add("Status", 100)
+                lv.Columns.Add("Same shortcut also on", 100)
                 AddHandler lv.ItemChecked, AddressOf OnItemChecked
                 AddHandler lv.Resize, Sub(s, e) FitColumns(CType(s, ListView))
                 page.Controls.Add(lv)
@@ -248,19 +249,17 @@ Namespace Koch3DconnexionKeys
                     li.SubItems.Add(If(e.Keys <> Keys.None, KeyStroke.FromKeys(e.Keys), "–"))
                     Dim status = ""
                     If e.GivenKeys <> Keys.None Then
-                        status = If(e.Checked, "in Alibre", "removed on Save")
+                        status = If(e.Checked, "In Alibre", "Removed")
                         If Not e.Checked Then li.ForeColor = RemoveColor
                     ElseIf e.Checked Then
-                        status = "new - added on Save"
+                        status = "New"
                         li.ForeColor = NewColor
-                    End If
-                    ' one command, one tick, one shortcut - say where else it applies (Henrik 2026-12-19)
-                    If e.Checked OrElse e.GivenKeys <> Keys.None Then
-                        Dim others = _tabEditors.Where(Function(t, j) j <> i AndAlso e.Editors.Any(Function(ed) t.Item2.Contains(ed))).Select(Function(t) t.Item1).ToList()
-                        If others.Count > 0 Then status &= "; also on " & String.Join(", ", others)
                     End If
                     li.UseItemStyleForSubItems = True
                     li.SubItems.Add(status)
+                    ' one command, one tick, one shortcut - its own column says where else it applies (Henrik 2026-12-19)
+                    Dim others = _tabEditors.Where(Function(t, j) j <> i AndAlso e.Editors.Any(Function(ed) t.Item2.Contains(ed))).Select(Function(t) t.Item1).ToList()
+                    li.SubItems.Add(String.Join(", ", others))
                     lv.Items.Add(li)
                 Next
                 FitColumns(lv)
@@ -284,7 +283,7 @@ Namespace Koch3DconnexionKeys
             Dim removes = _all.Where(Function(x) Not x.Checked AndAlso x.GivenKeys <> Keys.None).Count()
             UpdateButtons()
             _summary.Text = If(adds = 0 AndAlso removes = 0, "Nothing to save yet.",
-                               "Save will add " & adds & " and remove " & removes & " shortcut" & If(adds + removes = 1, "", "s") & " in Alibre.")
+                               "Save will add " & adds & " (New) and remove " & removes & " (Removed) shortcut" & If(adds + removes = 1, "", "s") & " in Alibre.")
         End Sub
 
         ' grey when there is nothing left to tick / untick on this tab (Henrik 2026-12-19)
@@ -298,9 +297,10 @@ Namespace Koch3DconnexionKeys
         Private Shared Sub FitColumns(lv As ListView)
             Dim w = lv.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 2
             If w < 150 Then Return
-            lv.Columns(0).Width = CInt(w * 0.38)
-            lv.Columns(1).Width = CInt(w * 0.2)
-            lv.Columns(2).Width = w - lv.Columns(0).Width - lv.Columns(1).Width
+            lv.Columns(0).Width = CInt(w * 0.34)
+            lv.Columns(1).Width = CInt(w * 0.18)
+            lv.Columns(2).Width = CInt(w * 0.1)
+            lv.Columns(3).Width = w - lv.Columns(0).Width - lv.Columns(1).Width - lv.Columns(2).Width
         End Sub
 
         ' ---------------------------------------------------------------- saving
