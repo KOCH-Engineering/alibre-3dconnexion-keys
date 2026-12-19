@@ -12,7 +12,28 @@ Namespace Koch3DconnexionKeys
 
     Public Module KeySound
 
+        Private _enabled As Boolean
+        ' made ready when turned on, so the first key press doesn't build the sound inside the keyboard hook
         Public Property Enabled As Boolean
+            Get
+                Return _enabled
+            End Get
+            Set(value As Boolean)
+                _enabled = value
+                If value Then Prepare()
+            End Set
+        End Property
+
+        Private Sub Prepare()
+            Try
+                If _player Is Nothing Then
+                    _player = New SoundPlayer(New MemoryStream(MakeClick()))
+                    _player.Load()
+                End If
+            Catch ex As Exception
+                Log("Click sound failed: " & ex.Message)
+            End Try
+        End Sub
 
         Private _player As SoundPlayer
         Public Log As Action(Of String) = Sub(x)
@@ -22,10 +43,8 @@ Namespace Koch3DconnexionKeys
         Public Sub Play()
             If Not Enabled Then Return
             Try
-                If _player Is Nothing Then
-                    _player = New SoundPlayer(New MemoryStream(MakeClick()))
-                    _player.Load()
-                End If
+                If _player Is Nothing Then Prepare()
+                If _player Is Nothing Then Return
                 _player.Play()          ' async - never holds up the key
                 If Not _logged Then
                     _logged = True

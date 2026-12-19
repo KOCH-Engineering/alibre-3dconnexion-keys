@@ -1615,7 +1615,11 @@ Namespace Koch3DconnexionKeys
                         Dim uc = UseCountText(f)
                         If uc <> "" Then
                             Using small As Font = Ui.F(7.0F)
-                                TextRenderer.DrawText(g, uc, small, New Point(CInt(tx + sz.Width) + Ui.Px(3), CInt(ty) + Ui.Px(2)), Color.FromArgb(&H4A, &H64, &H82))
+                                ' outside the name, away from the circle: left of it on the left side (it ran into the circle there)
+                                Dim us = TextRenderer.MeasureText(uc, small)
+                                Dim ux = If(cos < -0.2, tx - us.Width - Ui.Px(1), tx + sz.Width + Ui.Px(1))
+                                Dim uy = ty + (sz.Height - us.Height) / 2.0F
+                                TextRenderer.DrawText(g, uc, small, New Point(CInt(ux), CInt(uy)), Color.FromArgb(&H4A, &H64, &H82))
                             End Using
                         End If
                     Next
