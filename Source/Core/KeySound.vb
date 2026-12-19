@@ -15,6 +15,9 @@ Namespace Koch3DconnexionKeys
         Public Property Enabled As Boolean
 
         Private _player As SoundPlayer
+        Public Log As Action(Of String) = Sub(x)
+                                          End Sub
+        Private _logged As Boolean
 
         Public Sub Play()
             If Not Enabled Then Return
@@ -24,25 +27,30 @@ Namespace Koch3DconnexionKeys
                     _player.Load()
                 End If
                 _player.Play()          ' async - never holds up the key
-            Catch
+                If Not _logged Then
+                    _logged = True
+                    Log("Click sound played (" & _player.Stream.Length & " bytes)")
+                End If
+            Catch ex As Exception
+                Log("Click sound failed: " & ex.Message)
             End Try
         End Sub
 
         ' 44.1 kHz, 16-bit mono WAV, ~45 ms
         Private Function MakeClick() As Byte()
             Const rate = 44100
-            Dim n = CInt(rate * 0.045)
+            Dim n = CInt(rate * 0.06)
             Dim samples(n - 1) As Double
             Dim rnd As New Random(7)
             ' the click: bright, very short
-            AddHit(samples, rate, 0.0, 0.9, {3400.0, 5200.0, 7900.0}, 0.0011, rnd)
+            AddHit(samples, rate, 0.0, 1.0, {2900.0, 4600.0, 6800.0}, 0.003, rnd)
             ' the bottom-out: lower, softer
-            AddHit(samples, rate, 0.012, 0.45, {1600.0, 2700.0}, 0.0018, rnd)
+            AddHit(samples, rate, 0.014, 0.6, {1300.0, 2300.0}, 0.0045, rnd)
             Dim peak = 0.0
             For Each v In samples
                 peak = Math.Max(peak, Math.Abs(v))
             Next
-            Dim scale = If(peak > 0, 0.6 * 32767 / peak, 0)
+            Dim scale = If(peak > 0, 0.85 * 32767 / peak, 0)
             Using ms As New MemoryStream(), w As New BinaryWriter(ms)
                 Dim dataLen = n * 2
                 w.Write(Text.Encoding.ASCII.GetBytes("RIFF")) : w.Write(36 + dataLen)
