@@ -186,10 +186,14 @@ Namespace Koch3DconnexionKeys
                 Next
                 Overlaps(view, "radial", texts, problems)
             Else
-                ' per key: the number and the use count box apart and inside the key
+                For Each kv In drawn.Where(Function(d) d.Key.StartsWith("cut name "))
+                    problems.Add(view & ": " & kv.Key)
+                Next
+                ' per key: the number, icon and use count box apart and inside the key
                 For Each key In drawn.Where(Function(kv) kv.Key.StartsWith("key "))
                     Dim slot = key.Key.Substring(4)
-                    Dim parts = drawn.Where(Function(kv) kv.Key.EndsWith(" " & slot) AndAlso Not kv.Key.StartsWith("key ")).ToList()
+                    Dim parts = drawn.Where(Function(kv) kv.Key.EndsWith(" " & slot) AndAlso Not kv.Key.StartsWith("key ") AndAlso
+                                                         Not kv.Key.StartsWith("cut name ")).ToList()
                     For Each p In parts
                         If Not key.Value.Contains(p.Value) Then problems.Add(view & ": " & p.Key & " goes outside key " & slot)
                     Next

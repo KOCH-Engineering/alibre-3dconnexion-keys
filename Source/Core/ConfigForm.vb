@@ -1431,7 +1431,8 @@ Namespace Koch3DconnexionKeys
                 Return Usage.Count(_owner.ModeShown, f.Id) & "×"      ' also 0× - like the Usage window (Henrik 2026-12-19)
             End Function
 
-            Private Shared Sub DrawFittedName(g As Graphics, name As String, baseFont As Font, tr As Rectangle)
+            ''' <summary>Returns True when the name had to be cut.</summary>
+            Private Shared Function DrawFittedName(g As Graphics, name As String, baseFont As Font, tr As Rectangle) As Boolean
                 Const flags = TextFormatFlags.HorizontalCenter Or TextFormatFlags.Top Or TextFormatFlags.WordBreak
                 Dim size = baseFont.Size           ' pixels, like all fonts from Ui.F
                 Dim minSize = size * 7.0F / 8.0F
@@ -1443,12 +1444,12 @@ Namespace Koch3DconnexionKeys
                             Dim lines = Math.Max(1, tr.Height \ Math.Max(1, lineH))
                             Dim fit As New Rectangle(tr.X, tr.Y, tr.Width, Math.Min(tr.Height, lines * lineH))
                             TextRenderer.DrawText(g, name, f, fit, Color.Black, flags Or TextFormatFlags.EndEllipsis)
-                            Return
+                            Return need.Height > fit.Height
                         End If
                     End Using
                     size -= 0.5F
                 Loop
-            End Sub
+            End Function
 
             Private ReadOnly _owner As ConfigForm
 
@@ -1472,7 +1473,7 @@ Namespace Koch3DconnexionKeys
                 If _owner.KeyboardMode Then
                     ' Keyboard Pro: one row of 12 keys in three groups of 4
                     Dim kw = (Width - 2 * pad - 9 * gap - 2 * groupGap) \ 12
-                    Dim kh = Math.Min(Height - 2 * pad, kw + Ui.Px(18))
+                    Dim kh = Math.Min(Height - 2 * pad, kw + Ui.Px(32))     ' room for two lines of name under the icon and the use count box
                     Dim grp = i \ 4
                     Dim kx = pad + i * (kw + gap) + grp * (groupGap - gap)
                     Return New Rectangle(kx, (Height - kh) \ 2, kw, kh)
@@ -1526,7 +1527,8 @@ Namespace Koch3DconnexionKeys
                             End Using
                             Note("icon", ir)
                             Dim tr As New Rectangle(r.X + 2, ir.Bottom + Ui.Px(2), r.Width - 4, r.Bottom - ir.Bottom - Ui.Px(4))
-                            DrawFittedName(g, f.Name, nameFont, tr)
+                            ' a short name (one or two words) must never be cut - the layout check reports it
+                            If DrawFittedName(g, f.Name, nameFont, tr) AndAlso f.Name.Trim().Split(" "c).Length <= 2 Then Note("cut name '" & f.Name & "' on key", tr)
                             DrawUseCount(g, f, r)
                         End If
                     Next
