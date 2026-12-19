@@ -263,11 +263,11 @@ Namespace Koch3DconnexionKeys
                                                      _lcd.Invalidate()
                                                  End Sub
             Controls.Add(_useCount)
-            ' the same badge as on the keys, beside the tick box - so you see which is which (Henrik 2026-12-19)
-            Dim sample As New BadgeSample With {.Location = New Point(Ui.Px(640), Ui.Px(163)), .Size = New Size(Ui.Px(28), Ui.Px(16))}
-            AddHandler sample.Click, Sub() _useCount.Checked = Not _useCount.Checked
-            Controls.Add(sample)
-            Dim usageLink As New LinkLabel With {.Text = "Usage…", .AutoSize = True, .Location = New Point(Ui.Px(684), Ui.Px(164))}
+            ' the tick box in the badge's own colours - it belongs to the badges on the keys, without a number that makes
+            ' you wonder what it counts (Henrik 2026-12-19)
+            _useCount.BackColor = BadgeBack
+            _useCount.Padding = New Padding(Ui.Px(4), 0, Ui.Px(4), 0)
+            Dim usageLink As New LinkLabel With {.Text = "Usage…", .AutoSize = True, .Location = New Point(Ui.Px(672), Ui.Px(164))}
             AddHandler usageLink.LinkClicked, Sub()
                                                   Using dlg As New UsageForm(_settings)
                                                       dlg.ShowDialog(Me)
