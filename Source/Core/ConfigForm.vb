@@ -1356,19 +1356,38 @@ Namespace Koch3DconnexionKeys
             Inherits Control
             ' A long name ("Deactivate Sketch Mode") must never show a half-cut line: try a smaller font, then show only the
             ' lines that fit whole, the last one ending in "…"
-            ' the use count, small and grey in the key's top right corner - there, not shouting (Henrik 2026-12-19)
+            ' the use count as a small pale badge ("12×") in the key's top right corner - a different look from the red key
+            ' number, and nothing at all for a key not used yet (Henrik 2026-12-19: "skal skilles meget bedre ad")
             Private Sub DrawUseCount(g As Graphics, f As KeyFunction, r As Rectangle)
                 Dim t = UseCountText(f)
                 If t = "" Then Return
                 Using small As Font = Ui.F(7.0F)
-                    TextRenderer.DrawText(g, t, small, New Rectangle(r.Right - Ui.Px(44), r.Y + Ui.Px(2), Ui.Px(41), Ui.Px(12)), Color.Gray,
-                                          TextFormatFlags.Right Or TextFormatFlags.Top Or TextFormatFlags.SingleLine)
+                    Dim sz = TextRenderer.MeasureText(g, t, small, Size.Empty, TextFormatFlags.NoPadding)
+                    Dim w = sz.Width + Ui.Px(8), h = sz.Height + Ui.Px(2)
+                    Dim box As New Rectangle(r.Right - w - Ui.Px(3), r.Y + Ui.Px(3), w, h)
+                    Using path = RoundRect(box, h \ 2), bg As New SolidBrush(Color.FromArgb(&HE6, &HEE, &HF7))
+                        g.FillPath(bg, path)
+                    End Using
+                    TextRenderer.DrawText(g, t, small, box, Color.FromArgb(&H4A, &H64, &H82),
+                                          TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
                 End Using
             End Sub
 
+            Private Shared Function RoundRect(r As Rectangle, radius As Integer) As GraphicsPath
+                Dim p As New GraphicsPath()
+                Dim d = Math.Max(1, radius * 2)
+                p.AddArc(r.X, r.Y, d, d, 180, 90)
+                p.AddArc(r.Right - d, r.Y, d, d, 270, 90)
+                p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90)
+                p.AddArc(r.X, r.Bottom - d, d, d, 90, 90)
+                p.CloseFigure()
+                Return p
+            End Function
+
             Private Function UseCountText(f As KeyFunction) As String
                 If f Is Nothing OrElse Not _owner.Settings.ShowUseCount Then Return ""
-                Return CStr(Usage.Count(_owner.ModeShown, f.Id))
+                Dim n = Usage.Count(_owner.ModeShown, f.Id)
+                Return If(n > 0, n & "×", "")
             End Function
 
             Private Shared Sub DrawFittedName(g As Graphics, name As String, baseFont As Font, tr As Rectangle)
@@ -1561,7 +1580,7 @@ Namespace Koch3DconnexionKeys
                         Dim uc = UseCountText(f)
                         If uc <> "" Then
                             Using small As Font = Ui.F(7.0F)
-                                TextRenderer.DrawText(g, uc, small, New Point(CInt(tx + sz.Width) + Ui.Px(2), CInt(ty) + Ui.Px(2)), Color.Gray)
+                                TextRenderer.DrawText(g, uc, small, New Point(CInt(tx + sz.Width) + Ui.Px(3), CInt(ty) + Ui.Px(2)), Color.FromArgb(&H4A, &H64, &H82))
                             End Using
                         End If
                     Next
