@@ -56,6 +56,7 @@ Namespace Koch3DconnexionKeys
             _timer = New Timer With {.Interval = 500}
             AddHandler _timer.Tick, AddressOf OnTick
             _timer.Start()
+            WatchCoreFile()
             Try
                 Updater.Start("3Dconnexion Keys", "alibre-3dconnexion-keys", "KOCH-3Dconnexion-Keys-Setup-", Version, log, 50000, IO.Path.Combine(installFolder, "Koch3DconnexionKeys.ico"), _reloadIt)
             Catch
@@ -64,6 +65,73 @@ Namespace Koch3DconnexionKeys
 
         Private ReadOnly _reloadIt As Action
 
+        ' A new core installed while Alibre runs (installer /S /HOT, or by hand): reload it by itself - no need to
+        ' click "Reload add-on" (Henrik 2026-12-19). The file is compared by its hash, so a test build with the same
+        ' version number counts too. Not while one of the add-on's windows is open.
+        Private _coreHash As String = ""
+        Private _coreWatch As IO.FileSystemWatcher
+        Private _coreChangedAt As DateTime = DateTime.MinValue
+        Private _reloading As Boolean
+
+        Private ReadOnly Property CoreFile As String
+            Get
+                Return IO.Path.Combine(_installFolder, "Koch3DconnexionKeys.Core.dll")
+            End Get
+        End Property
+
+        Private Function HashOf(file As String) As String
+            Try
+                Using sha = Security.Cryptography.SHA256.Create(), fs = New IO.FileStream(file, IO.FileMode.Open, IO.FileAccess.Read, IO.FileShare.ReadWrite Or IO.FileShare.Delete)
+                    Return BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "")
+                End Using
+            Catch
+                Return ""
+            End Try
+        End Function
+
+        Private Sub WatchCoreFile()
+            If _reloadIt Is Nothing Then Return
+            Try
+                _coreHash = HashOf(CoreFile)
+                _coreWatch = New IO.FileSystemWatcher(_installFolder, "Koch3DconnexionKeys.Core.dll") With {
+                    .NotifyFilter = IO.NotifyFilters.LastWrite Or IO.NotifyFilters.Size Or IO.NotifyFilters.FileName}
+                Dim changed As IO.FileSystemEventHandler = Sub(s, e) _coreChangedAt = DateTime.Now
+                AddHandler _coreWatch.Changed, changed
+                AddHandler _coreWatch.Created, changed
+                AddHandler _coreWatch.Renamed, Sub(s, e) _coreChangedAt = DateTime.Now
+                _coreWatch.EnableRaisingEvents = True
+            Catch ex As Exception
+                _log("Watching the core file failed: " & ex.Message)
+            End Try
+        End Sub
+
+        ' from the timer: 2 s after the last change, when no window of the add-on is open
+        Private Sub ReloadIfCoreChanged()
+            If _reloading OrElse _coreChangedAt = DateTime.MinValue OrElse _reloadIt Is Nothing Then Return
+            If (DateTime.Now - _coreChangedAt).TotalSeconds < 2 Then Return
+            For Each f As Form In Application.OpenForms
+                If f.GetType().Assembly Is GetType(Plugin).Assembly AndAlso f.Visible Then Return
+            Next
+            _coreChangedAt = DateTime.MinValue
+            Dim now = HashOf(CoreFile)
+            If now = "" OrElse now = _coreHash Then Return
+            _reloading = True
+            _log("A new core was installed - reloading by itself")
+            Dim reload = _reloadIt
+            ' not from inside this core's own timer tick: the reload disposes this core
+            Dim t As New Timer With {.Interval = 50}
+            AddHandler t.Tick, Sub()
+                                   t.Stop()
+                                   t.Dispose()
+                                   Try
+                                       reload()
+                                   Catch ex As Exception
+                                       _log("Reload failed: " & ex.Message)
+                                   End Try
+                               End Sub
+            t.Start()
+        End Sub
+
         Private _designTicks As Integer
         Private _sketchLogged As Boolean?
         Private _sketchStateLogged As String = ""
@@ -71,6 +139,8 @@ Namespace Koch3DconnexionKeys
         Private _prewarmed As Boolean
 
         Private Sub OnTick(sender As Object, e As EventArgs)
+            ReloadIfCoreChanged()
+            If _reloading Then Return
             Dim ctx As String = ""
             Try
                 ctx = _getContext()
@@ -409,6 +479,10 @@ Namespace Koch3DconnexionKeys
             End Try
             _timer.Stop()
             _timer.Dispose()
+            Try
+                If _coreWatch IsNot Nothing Then _coreWatch.Dispose()
+            Catch
+            End Try
             Application.RemoveMessageFilter(_runner)
             _runner.Remove()
         End Sub
