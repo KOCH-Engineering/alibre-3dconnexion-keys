@@ -11,7 +11,7 @@ The rule for everything: **the add-on does what the user would do with the mouse
 
 - **More devices - wait until a user with one asks and can test** (Henrik 2026-12-17). Measured in 3DxWare's Base.xml: SpaceMouse Pro / Pro Wireless already get the radial menu (MENU = V3DK_MENU); their keys 1-4 are V3DK_1..V3DK_4 (not bound - idea: the first 4 keys of the SpaceMouse layout per mode; 3DxWare shows them on its Virtual LCD). CadMouse Pro / Wireless: radial button V2DK_RADIALMENU (not bound - idea: the same radial menu).
 
-- **Export Parts and Send to Slicer:** the same self-reload when a new core is installed (watch the .Core.dll, compare its hash, reload 2 s later when none of the add-on's windows is open), and the "Reload add-on" menu item out at their next loader change (Henrik 2026-12-19).
+- **Export Parts and Send to Slicer:** the same self-reload when a new core is installed (watch the .Core.dll, compare its hash, reload 2 s later when none of the add-on's windows is open) - wait and do it together with their next loader change, which also takes the "Reload add-on" menu item out (Henrik 2026-12-19).
 
 ## Done
 
