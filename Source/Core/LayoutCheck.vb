@@ -144,35 +144,24 @@ Namespace Koch3DconnexionKeys
             Return (TypeOf c Is Panel AndAlso Not c.HasChildren) OrElse (TypeOf c Is Label AndAlso String.IsNullOrEmpty(c.Text))
         End Function
 
+        ' Does the control's text fit? Asked of the control itself (GetPreferredSize), which knows its own padding, border,
+        ' check box and image - measuring the text alone reported 240 false alarms on the first run.
         Private Shared Function ClippedText(c As Control) As String
             Dim t = c.Text
             If String.IsNullOrEmpty(t) Then Return ""
             If Not (TypeOf c Is Label OrElse TypeOf c Is ButtonBase) Then Return ""
-            t = t.Replace("&&", "&")
-            Dim flags = TextFormatFlags.NoPrefix Or TextFormatFlags.WordBreak
-            Dim inner = c.ClientSize
-            Dim avail As Size
-            If TypeOf c Is CheckBox OrElse TypeOf c Is RadioButton Then
-                avail = New Size(inner.Width - Ui.Px(18), inner.Height)
-            ElseIf TypeOf c Is ButtonBase Then
-                Dim b = CType(c, ButtonBase)
-                Dim imgW = If(b.Image IsNot Nothing AndAlso (b.TextImageRelation = TextImageRelation.ImageBeforeText OrElse
-                                                            b.TextImageRelation = TextImageRelation.TextBeforeImage), b.Image.Width + Ui.Px(4), 0)
-                avail = New Size(inner.Width - Ui.Px(8) - imgW, inner.Height - Ui.Px(4))
-            Else
-                avail = New Size(inner.Width - c.Padding.Horizontal, inner.Height - c.Padding.Vertical)
-            End If
-            If avail.Width <= 0 OrElse avail.Height <= 0 Then Return "no room for its text '" & ShortText(t) & "'"
-            Dim oneLine = TextRenderer.MeasureText(t, c.Font, New Size(Integer.MaxValue, Integer.MaxValue), TextFormatFlags.NoPrefix Or TextFormatFlags.SingleLine)
-            Dim wrapped = TextRenderer.MeasureText(t, c.Font, New Size(avail.Width, Integer.MaxValue), flags)
             Dim lbl = TryCast(c, Label)
-            If lbl IsNot Nothing AndAlso lbl.AutoEllipsis AndAlso oneLine.Width > avail.Width + 1 AndAlso wrapped.Height > avail.Height + 1 Then
-                Return "text cut with '…': '" & ShortText(t) & "' needs " & oneLine.Width & " px, has " & avail.Width
+            ' an auto-size control grows with its text - unless a maximum size holds it back
+            If c.AutoSize AndAlso c.MaximumSize.Width = 0 AndAlso c.MaximumSize.Height = 0 Then Return ""
+            Dim oneLine = c.GetPreferredSize(Size.Empty)
+            If oneLine.Width <= c.Width + 1 AndAlso oneLine.Height <= c.Height + 1 Then Return ""
+            ' wider than one line: fine if it wraps into the height it has (labels wrap, buttons and check boxes too)
+            Dim wrapped = c.GetPreferredSize(New Size(c.Width, 0))
+            If wrapped.Width <= c.Width + 1 AndAlso wrapped.Height <= c.Height + 1 Then Return ""
+            If lbl IsNot Nothing AndAlso lbl.AutoEllipsis Then
+                Return "text cut with '…': '" & ShortText(t) & "' needs " & oneLine.Width & " px, has " & c.Width
             End If
-            If wrapped.Height > avail.Height + 1 OrElse (wrapped.Width > avail.Width + 1) Then
-                Return "text clipped: '" & ShortText(t) & "' needs " & wrapped.Width & "×" & wrapped.Height & " px, has " & avail.Width & "×" & avail.Height
-            End If
-            Return ""
+            Return "text clipped: '" & ShortText(t) & "' needs " & wrapped.Width & "×" & wrapped.Height & " px, has " & c.Width & "×" & c.Height
         End Function
 
         ' ---- what the preview drew itself

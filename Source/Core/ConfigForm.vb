@@ -1517,10 +1517,15 @@ Namespace Koch3DconnexionKeys
                                                   TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
                         Else
                             Dim isz = Ui.Px(If(_owner.KeyboardMode, 22, 28))
+                            ' the Keyboard Pro keys are narrow: with the use count box in the corner, the icon goes below it
+                            ' (it covered the icon - found by the layout check's picture, 2026-12-19)
+                            Dim iy = r.Y + Ui.Px(If(_owner.KeyboardMode AndAlso _owner.Settings.ShowUseCount, 19, 12))
+                            Dim ir As New Rectangle(r.X + (r.Width - isz) \ 2, iy, isz, isz)
                             Using icon = _owner.IconFor(f, isz)
-                                g.DrawImage(icon, New Rectangle(r.X + (r.Width - isz) \ 2, r.Y + Ui.Px(12), isz, isz))
+                                g.DrawImage(icon, ir)
                             End Using
-                            Dim tr As New Rectangle(r.X + 2, r.Y + Ui.Px(14) + isz, r.Width - 4, r.Height - Ui.Px(16) - isz)
+                            Note("icon", ir)
+                            Dim tr As New Rectangle(r.X + 2, ir.Bottom + Ui.Px(2), r.Width - 4, r.Bottom - ir.Bottom - Ui.Px(4))
                             DrawFittedName(g, f.Name, nameFont, tr)
                             DrawUseCount(g, f, r)
                         End If
