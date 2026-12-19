@@ -35,6 +35,7 @@ add-on's log (`%LOCALAPPDATA%\Alibre AddOns\Koch3DconnexionKeys\addon.log`) wher
 - [ ] Names as on the ribbon ("Deactivate Sketch", not "Deactivate Sketch Mode").
 
 ## Display
+- [ ] **Layout check first:** in *3Dconnexion keys…* press **Ctrl+Shift+L** – it must say *0 problem(s)*. It checks every device page, 8/4 slots and use count on/off: clipped texts, overlaps, radial texts in the circle, cut short names, and that turning the use count on moves nothing. Look at the pictures in `%LOCALAPPDATA%\Alibre AddOns\Koch3DconnexionKeys\layout-check` too. Every new kind of layout error found by eye becomes a rule in `LayoutCheck.vb`.
 - [ ] LCD preview: no half-cut names (key 12 "Deactivate Sketch").
 - [ ] With larger Windows text scaling (125 %/150 %): slot numbers 5–8 and "SpaceMouse Enterprise" are not clipped (bolsover).
 - [ ] Settings at 100 %, 125 % and 150 % display scaling, radial menu shown, with and without *Radial menu 2*: *8 slots / 4 slots*, "Boss Extrude" at the top of the wheel, the profile line and all buttons are whole (0.13.1).
@@ -44,7 +45,7 @@ add-on's log (`%LOCALAPPDATA%\Alibre AddOns\Koch3DconnexionKeys\addon.log`) wher
 
 ## Files
 - [ ] Switching part ↔ sketch many times: no "file is being used by another process" in the log, no 3DxSmartUI error.
-- [ ] *Report a problem* creates the zip and shows where it is.
+- [ ] *Report a problem → Send report* sends it (report number shown, e-mail arrives with the zip); without internet the e-mail way is offered.
 
 ## Sheet Metal and Weldment (0.13)
 - [ ] Settings: three top tabs (Part & Assembly / Sheet Metal / Weldment); Part & Assembly looks as before.

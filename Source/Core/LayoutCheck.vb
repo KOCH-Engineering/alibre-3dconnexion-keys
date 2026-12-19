@@ -48,6 +48,7 @@ Namespace Koch3DconnexionKeys
                     If Not size0.ContainsKey(SizeKey) AndAlso RadialMode Then size0(SizeKey) = _settings.RadialSizeFor(SizeKey)
                     For Each slots In If(RadialMode, {8, 4}, {0})
                         If slots > 0 Then ShowRadialSize(slots)
+                        Dim without As List(Of KeyValuePair(Of String, RectangleF)) = Nothing
                         For Each uc In {False, True}
                             _useCount.Checked = uc         ' its handler repaints the preview
                             Dim name = {"enterprise", "keyboard", "radial", "radial2"}(d) &
@@ -56,6 +57,7 @@ Namespace Koch3DconnexionKeys
                             _lcd.Refresh()
                             CheckView(name, problems)
                             views += 1
+                            If uc Then NothingMoves(name, without, _lcd.Drawn.ToList(), problems) Else without = _lcd.Drawn.ToList()
                         Next
                     Next
                 Next
@@ -200,6 +202,22 @@ Namespace Koch3DconnexionKeys
                     Overlaps(view, "key " & slot, parts, problems)
                 Next
             End If
+        End Sub
+
+        ' Turning the use count on may only add the counts - nothing else may move (Henrik 2026-12-19: the Keyboard Pro icon
+        ' jumped down when the count was turned on - "amatøragtigt")
+        Private Shared Sub NothingMoves(view As String, before As List(Of KeyValuePair(Of String, RectangleF)),
+                                        after As List(Of KeyValuePair(Of String, RectangleF)), problems As List(Of String))
+            If before Is Nothing Then Return
+            Dim added = {"badge ", "count "}
+            For Each a In after.Where(Function(kv) Not added.Any(Function(x) kv.Key.StartsWith(x)))
+                Dim b = before.Where(Function(kv) kv.Key = a.Key).Select(Function(kv) kv.Value).DefaultIfEmpty(RectangleF.Empty).First()
+                If b.IsEmpty Then Continue For
+                If Math.Abs(a.Value.X - b.X) > 0.5 OrElse Math.Abs(a.Value.Y - b.Y) > 0.5 OrElse
+                   Math.Abs(a.Value.Width - b.Width) > 0.5 OrElse Math.Abs(a.Value.Height - b.Height) > 0.5 Then
+                    problems.Add(view & ": " & a.Key & " moves when the use count is turned on (" & Rect(b) & " -> " & Rect(a.Value) & ")")
+                End If
+            Next
         End Sub
 
         Private Shared Sub Overlaps(view As String, where As String, items As List(Of KeyValuePair(Of String, RectangleF)), problems As List(Of String))
