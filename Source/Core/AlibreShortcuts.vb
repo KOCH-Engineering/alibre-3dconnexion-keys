@@ -16,6 +16,7 @@ Option Strict Off
 Imports System.Collections
 Imports System.Collections.Generic
 Imports System.Linq
+Imports System.IO
 Imports System.Windows.Forms
 
 Namespace Koch3DconnexionKeys
@@ -289,6 +290,71 @@ Namespace Koch3DconnexionKeys
             Next
             If n > 0 AndAlso saveNow Then Save()
             Return n
+        End Function
+
+        ' what the add-on gave, so it can take exactly that back: command id <TAB> keys
+        Private ReadOnly Property GivenFile As String
+            Get
+                Return Path.Combine(Settings.Folder, "alibre-shortcuts.txt")
+            End Get
+        End Property
+
+        ''' <summary>The shortcuts the add-on has given (command id -> keys), as saved.</summary>
+        Public Function Given() As Dictionary(Of String, Keys)
+            Dim result As New Dictionary(Of String, Keys)(StringComparer.OrdinalIgnoreCase)
+            Try
+                If File.Exists(GivenFile) Then
+                    For Each line In File.ReadAllLines(GivenFile)
+                        Dim p = line.Split(ControlChars.Tab)
+                        Dim n As Integer
+                        If p.Length = 2 AndAlso Integer.TryParse(p(1), n) Then result(p(0)) = CType(n, Keys)
+                    Next
+                End If
+            Catch
+            End Try
+            Return result
+        End Function
+
+        Private Sub SaveGiven(given As Dictionary(Of String, Keys))
+            Try
+                Directory.CreateDirectory(Settings.Folder)
+                File.WriteAllLines(GivenFile, given.Select(Function(kv) kv.Key & ControlChars.Tab & CInt(kv.Value)))
+            Catch ex As Exception
+                Log("Alibre shortcuts: could not save the list of given shortcuts: " & ex.Message)
+            End Try
+        End Sub
+
+        ''' <summary>Remember a shortcut the add-on gave.</summary>
+        Public Sub RememberGiven(commandId As String, k As Keys)
+            Dim g = Given()
+            g(commandId) = k
+            SaveGiven(g)
+        End Sub
+
+        ''' <summary>Take back the shortcuts the add-on gave - only where they are still the same keys (one the user
+        ''' changed in Alibre since is left alone). Returns how many commands lost theirs.</summary>
+        Public Function RemoveGiven() As Integer
+            Dim profile = UserProfile()
+            If profile Is Nothing Then Return 0
+            Dim g = Given()
+            Dim removed = 0
+            For Each kv In g.ToList()
+                Dim any = False
+                For Each ed In EditorsFor(kv.Key)
+                    Dim tbl = Table(profile, ed)
+                    If tbl Is Nothing OrElse KeysIn(tbl, kv.Key) <> kv.Value Then Continue For
+                    Dim copy = tbl.Clone()
+                    copy.setValue(kv.Key, 0)
+                    profile.setValue(ed & "\SHORTCUTS", CObj(copy))
+                    any = True
+                Next
+                If any Then removed += 1
+                Log("Alibre shortcuts: removed " & KeyStroke.FromKeys(kv.Value) & " from " & kv.Key & If(any, "", " (not there any more, or changed by you - left alone)"))
+                g.Remove(kv.Key)
+            Next
+            SaveGiven(g)
+            If removed > 0 Then Save()
+            Return removed
         End Function
 
         ''' <summary>Write Alibre's profile now, as its Options window does on OK.</summary>

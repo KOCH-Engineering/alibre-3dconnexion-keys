@@ -98,6 +98,13 @@ Namespace Koch3DconnexionKeys
             _count = New Label With {.Location = New Point(Ui.Px(12), Ui.Px(552)), .AutoSize = True, .ForeColor = Color.DimGray,
                                      .Anchor = AnchorStyles.Bottom Or AnchorStyles.Left}
             Controls.Add(_count)
+            ' take back what the add-on gave (Henrik 2026-12-19)
+            Dim given = AlibreShortcuts.Given().Count
+            Dim undo As New Button With {.Text = "Remove the " & given & " shortcuts 3Dconnexion Keys gave…", .AutoSize = True,
+                                         .Location = New Point(Ui.Px(470), Ui.Px(556)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Left,
+                                         .Enabled = given > 0}
+            AddHandler undo.Click, AddressOf OnRemoveGiven
+            Controls.Add(undo)
             Dim cancel As New Button With {.Text = "Cancel", .Size = New Size(Ui.Px(90), Ui.Px(30)),
                                            .Location = New Point(Ui.Px(788), Ui.Px(556)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right}
             AddHandler cancel.Click, Sub() Close()
@@ -293,6 +300,21 @@ Namespace Koch3DconnexionKeys
             FillRight()
         End Sub
 
+        Private Sub OnRemoveGiven(sender As Object, e As EventArgs)
+            Dim g = AlibreShortcuts.Given()
+            Dim list = String.Join(vbCrLf, g.Take(25).Select(Function(kv) "   " & AlibreShortcuts.CommandName(kv.Key) & "  –  " & KeyStroke.FromKeys(kv.Value))) &
+                       If(g.Count > 25, vbCrLf & "   … and " & (g.Count - 25) & " more", "")
+            If MessageBox.Show(Me, "Remove these shortcuts from Alibre again?" & vbCrLf & vbCrLf & list & vbCrLf & vbCrLf &
+                               "Only the ones 3Dconnexion Keys gave. One you have changed in Alibre since is left alone.",
+                               Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then Return
+            Cursor = Cursors.WaitCursor
+            Dim n = AlibreShortcuts.RemoveGiven()
+            Cursor = Cursors.Default
+            MessageBox.Show(Me, n & " shortcut(s) removed from Alibre.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information)
+            DialogResult = DialogResult.OK
+            Close()
+        End Sub
+
         Private Sub OnSave(sender As Object, e As EventArgs)
             If _chosen.Count = 0 Then
                 Close()
@@ -303,6 +325,7 @@ Namespace Koch3DconnexionKeys
             For Each x In _chosen
                 Try
                     Dim n = AlibreShortcuts.Assign(x.Id, x.Keys, False)
+                    If n > 0 Then AlibreShortcuts.RememberGiven(x.Id, x.Keys)
                     AlibreShortcuts.Log("Alibre shortcuts: " & x.Id & " ('" & x.Name & "') -> " & KeyStroke.FromKeys(x.Keys) & " in " & n & " editor(s)")
                     If n > 0 Then done += 1
                 Catch ex As Exception
