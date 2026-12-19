@@ -161,8 +161,8 @@ Tip: combinations with `Ctrl+Alt+Shift` are rarely used by Windows or other prog
 
 Some Alibre commands have no button on the ribbon – they are only in a right-click menu, like **Edit in Separate Window** in an assembly. A key can't click them. But Alibre lets you give any command a keyboard shortcut (Alibre's **System Options → Keyboard Shortcuts**), and a key can press a shortcut. The add-on does that for you:
 
-1. In the settings, click **Alibre shortcuts…**.
-2. The tabs are like the settings window: *Part & Assembly*, *Sheet Metal*, *Weldment*, *Drawing*. Each lists the commands with no ribbon button and no shortcut. Use **Search** to find one – it tells you which tab it is on.
+1. Open **Add-on → 3Dconnexion Keys → 3Dconnexion keys…** and click **Alibre shortcuts…** at the bottom.
+2. The tabs are like the main window: *Part & Assembly*, *Sheet Metal*, *Weldment*, *Drawing*. Each lists the commands with no ribbon button and no shortcut. Use **Search** to find one – it tells you which tab it is on.
 3. **Tick** the commands you want. Each gets a free shortcut (`Ctrl+Alt+Shift` + a letter, digit or F1–F12), shown at once. A command on several tabs gets the same shortcut on all of them (*Same shortcut also on*).
 4. Click **Save**. Nothing changes in Alibre before that. The line at the bottom says how many will be added and removed.
 

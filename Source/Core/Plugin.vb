@@ -168,7 +168,7 @@ Namespace Koch3DconnexionKeys
                                                     String.Join(vbCrLf, missing.Take(15).Select(Function(kv) "   " & AlibreShortcuts.CommandName(kv.Key) & "  –  " & KeyStroke.FromKeys(kv.Value))) &
                                                     If(missing.Count > 15, vbCrLf & "   …", "") & vbCrLf & vbCrLf &
                                                     "Keys with these commands do nothing without them. Give them back?" & vbCrLf &
-                                                    "(No: they are forgotten - give them again in Settings > Alibre shortcuts if you want.)",
+                                                    "(No: they are forgotten - give them again in 3Dconnexion keys… > Alibre shortcuts… if you want.)",
                                                     "3Dconnexion Keys", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
                             If r = DialogResult.Yes Then
                                 _log("Alibre shortcuts: gave " & AlibreShortcuts.Restore(missing) & " back")
