@@ -1090,7 +1090,8 @@ Namespace Koch3DconnexionKeys
             Next
             If Not onSave Then
                 ' the full window: every command without a shortcut, those on your keys already proposed (Henrik 2026-12-18)
-                Using dlg As New ShortcutsForm(plan.Select(Function(p) p.Item2))
+                ' ShortcutsTabsForm: tabs with tick boxes (try-out 2026-12-19); ShortcutsForm: the left/right window, kept to go back to
+                Using dlg As New ShortcutsTabsForm(plan.Select(Function(p) p.Item2))
                     dlg.ShowDialog(Me)
                 End Using
                 _alibreKeys.Clear()
@@ -1114,6 +1115,7 @@ Namespace Koch3DconnexionKeys
             For Each p In plan
                 Try
                     Dim n = AlibreShortcuts.Assign(p.Item2, p.Item3)
+                    If n > 0 Then AlibreShortcuts.RememberGiven(p.Item2, p.Item3)
                     AlibreShortcuts.Log("Alibre shortcuts: " & p.Item2 & " ('" & p.Item1 & "') -> " & KeyStroke.FromKeys(p.Item3) & " in " & n & " editor(s)")
                     If n > 0 Then done.Add(p.Item1 & "  –  " & KeyStroke.FromKeys(p.Item3))
                 Catch ex As Exception

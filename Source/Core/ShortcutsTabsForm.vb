@@ -1,0 +1,308 @@
+' KOCH 3Dconnexion Keys - Alibre shortcuts, one list per kind of window with tick boxes (try-out, 2026-12-19)
+' (c) 2026 KOCH Engineering - MIT License
+'
+' What you see is what Alibre gets: ticked = the command has a keyboard shortcut in Alibre, or gets one when you
+' save. Untick one the add-on gave and it is removed when you save. Tabs like the settings window: Part & Assembly,
+' Sheet Metal, Weldment, Drawing - a command in several editors is on several tabs with the same tick.
+' Henrik 2026-12-19: the left/right window had too much hidden logic. The old window (ShortcutsForm) is kept so
+' we can go back to it.
+
+Imports System.Collections.Generic
+Imports System.Drawing
+Imports System.Linq
+Imports System.Windows.Forms
+
+Namespace Koch3DconnexionKeys
+
+    Public Class ShortcutsTabsForm
+        Inherits Form
+
+        Private Class Entry
+            Public Name As String
+            Public Id As String
+            Public Editors As New List(Of String)
+            Public HasButton As Boolean
+            Public GivenKeys As Keys            ' in Alibre now, given by the add-on (None = not given)
+            Public Checked As Boolean
+            Public Keys As Keys                 ' shown: the given ones, or the ones proposed
+        End Class
+
+        ' tab -> the Alibre editors it shows
+        Private ReadOnly _tabEditors As New List(Of Tuple(Of String, String()))() From {
+            Tuple.Create("Part & Assembly", {"Design Part Browser", "Design Assembly Browser"}),
+            Tuple.Create("Sheet Metal", {"Design Sheet Metal Browser"}),
+            Tuple.Create("Weldment", {"Weldments Browser"}),
+            Tuple.Create("Drawing", {"Drawing Browser"})}
+
+        Private ReadOnly _all As New List(Of Entry)
+        Private ReadOnly _taken As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _tabs As TabControl
+        Private ReadOnly _lists As New List(Of ListView)
+        Private ReadOnly _filter As TextBox
+        Private ReadOnly _onlyNoButton As CheckBox
+        Private ReadOnly _summary As Label
+        Private _filling As Boolean
+
+        Private Shared ReadOnly NewColor As Color = Color.FromArgb(&H18, &H5F, &HA5)
+        Private Shared ReadOnly RemoveColor As Color = Color.FromArgb(&HB4, &H3C, &H3C)
+
+        Public Sub New(preselect As IEnumerable(Of String))
+            Text = "Alibre shortcuts"
+            Font = Ui.F(9.0F)
+            FormBorderStyle = FormBorderStyle.Sizable
+            MinimizeBox = False
+            StartPosition = FormStartPosition.CenterParent
+            ShowInTaskbar = False
+            AutoScaleMode = AutoScaleMode.None
+            ClientSize = New Size(Ui.Px(760), Ui.Px(600))
+            MinimumSize = New Size(Ui.Px(600), Ui.Px(420))
+            BackColor = Color.White
+
+            Cursor = Cursors.WaitCursor
+            Collect()
+            Cursor = Cursors.Default
+
+            Controls.Add(New Label With {
+                .Location = New Point(Ui.Px(12), Ui.Px(10)), .Size = New Size(Ui.Px(736), Ui.Px(36)),
+                .Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right,
+                .Text = "Tick a command to give it a keyboard shortcut in Alibre - then a key can run it." & vbCrLf &
+                        "Untick to take it away again. Nothing changes in Alibre until you click Save."})
+            Controls.Add(New Label With {.Text = "Search", .Location = New Point(Ui.Px(12), Ui.Px(58)), .AutoSize = True})
+            _filter = New TextBox With {.Location = New Point(Ui.Px(64), Ui.Px(54)), .Size = New Size(Ui.Px(200), Ui.Px(24))}
+            AddHandler _filter.TextChanged, Sub() FillAll()
+            Controls.Add(_filter)
+            _onlyNoButton = New CheckBox With {.Text = "Only commands without a ribbon button", .Checked = True,
+                                               .Location = New Point(Ui.Px(280), Ui.Px(56)), .AutoSize = True}
+            AddHandler _onlyNoButton.CheckedChanged, Sub() FillAll()
+            Controls.Add(_onlyNoButton)
+
+            _tabs = New TabControl With {.Location = New Point(Ui.Px(12), Ui.Px(86)), .Size = New Size(Ui.Px(736), Ui.Px(452)),
+                                         .Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right}
+            For Each t In _tabEditors
+                Dim page As New TabPage(t.Item1) With {.Tag = t.Item2, .BackColor = Color.White}
+                Dim lv As New ListView With {.View = View.Details, .CheckBoxes = True, .FullRowSelect = True, .Dock = DockStyle.Fill,
+                                             .HeaderStyle = ColumnHeaderStyle.Nonclickable, .MultiSelect = False, .BorderStyle = BorderStyle.None}
+                lv.Columns.Add("Command", 100)
+                lv.Columns.Add("Shortcut", 100)
+                lv.Columns.Add("Status", 100)
+                AddHandler lv.ItemChecked, AddressOf OnItemChecked
+                AddHandler lv.Resize, Sub(s, e) FitColumns(CType(s, ListView))
+                page.Controls.Add(lv)
+                _tabs.TabPages.Add(page)
+                _lists.Add(lv)
+            Next
+            Controls.Add(_tabs)
+
+            Dim checkAll As New Button With {.Text = "Tick all on this tab", .Size = New Size(Ui.Px(140), Ui.Px(30)),
+                                             .Location = New Point(Ui.Px(12), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Left}
+            AddHandler checkAll.Click, Sub() SetAllOnTab(True)
+            Controls.Add(checkAll)
+            Dim uncheckAll As New Button With {.Text = "Untick all on this tab", .Size = New Size(Ui.Px(150), Ui.Px(30)),
+                                               .Location = New Point(Ui.Px(158), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Left}
+            AddHandler uncheckAll.Click, Sub() SetAllOnTab(False)
+            Controls.Add(uncheckAll)
+
+            _summary = New Label With {.Location = New Point(Ui.Px(12), Ui.Px(582)), .AutoSize = True, .ForeColor = Color.DimGray,
+                                       .Anchor = AnchorStyles.Bottom Or AnchorStyles.Left}
+            Controls.Add(_summary)
+
+            Dim cancel As New Button With {.Text = "Cancel", .Size = New Size(Ui.Px(90), Ui.Px(30)),
+                                           .Location = New Point(Ui.Px(508), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right}
+            AddHandler cancel.Click, Sub() Close()
+            Controls.Add(cancel)
+            CancelButton = cancel
+            Dim save As New Button With {.Text = "Save", .Size = New Size(Ui.Px(144), Ui.Px(30)),
+                                         .Location = New Point(Ui.Px(604), Ui.Px(548)), .Anchor = AnchorStyles.Bottom Or AnchorStyles.Right,
+                                         .BackColor = NewColor, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            save.FlatAppearance.BorderColor = save.BackColor
+            AddHandler save.Click, AddressOf OnSave
+            Controls.Add(save)
+            ClientSize = New Size(ClientSize.Width, Ui.Px(608))
+
+            ' commands on your keys that need a shortcut: ticked straight away
+            If preselect IsNot Nothing Then
+                For Each id In preselect
+                    Dim e = _all.FirstOrDefault(Function(x) String.Equals(x.Id, id, StringComparison.OrdinalIgnoreCase))
+                    If e IsNot Nothing AndAlso Not e.Checked Then SetChecked(e, True)
+                Next
+            End If
+            FillAll()
+        End Sub
+
+        ' ---------------------------------------------------------------- what is there
+
+        Private Sub Collect()
+            Dim found = AlibreCommands.Scan()
+            Dim onRibbon As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+            Dim hasKeys As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+            For Each c In found
+                If c.Shortcut <> "" Then
+                    _taken.Add(c.Shortcut)
+                    hasKeys.Add(c.Id)
+                    hasKeys.Add(c.Caption)
+                End If
+                If c.Page = "" Then Continue For
+                onRibbon.Add(c.Id)
+                onRibbon.Add(c.Caption)
+                For Each it In c.Items
+                    Dim t = AlibreCommands.TagOf(it)
+                    If t <> "" Then onRibbon.Add(t)
+                Next
+            Next
+            Dim given = AlibreShortcuts.Given()
+            Dim keyEditors = _tabEditors.SelectMany(Function(t) t.Item2).ToList()
+            For Each id In AlibreShortcuts.AllCommandIds()
+                Dim eds = AlibreShortcuts.EditorsFor(id).Where(Function(ed) keyEditors.Contains(ed)).ToList()
+                If eds.Count = 0 Then Continue For
+                Dim name = AlibreShortcuts.CommandName(id)
+                Dim now = AlibreShortcuts.Lookup(id)
+                Dim gk As Keys = Keys.None
+                Dim isGiven = given.TryGetValue(id, gk) AndAlso now <> "" AndAlso
+                              String.Equals(now, KeyStroke.FromKeys(gk), StringComparison.OrdinalIgnoreCase)
+                ' a shortcut someone else gave (you, Alibre) - never touched, not shown
+                If now <> "" AndAlso Not isGiven Then Continue For
+                If Not isGiven AndAlso (hasKeys.Contains(id) OrElse hasKeys.Contains(name)) Then Continue For
+                Dim button = onRibbon.Contains(id) OrElse onRibbon.Contains(name) OrElse ModeMemory.SeenAnywhere(name)
+                _all.Add(New Entry With {.Name = name, .Id = id, .Editors = eds, .HasButton = button,
+                                         .GivenKeys = If(isGiven, gk, Keys.None), .Checked = isGiven, .Keys = If(isGiven, gk, Keys.None)})
+            Next
+            AlibreShortcuts.Log("Alibre shortcuts window: " & _all.Count & " commands, " & _all.Where(Function(x) Not x.HasButton).Count() &
+                                " without a ribbon button, " & _all.Where(Function(x) x.Checked).Count() & " with a shortcut the add-on gave")
+        End Sub
+
+        ' ---------------------------------------------------------------- ticking
+
+        Private Function NextFree() As Keys
+            For Each k In AlibreShortcuts.Pool()
+                If _all.Any(Function(x) x.Keys = k AndAlso (x.Checked OrElse x.GivenKeys <> Keys.None)) Then Continue For
+                If _taken.Contains(KeyStroke.FromKeys(k)) Then Continue For
+                If AlibreShortcuts.InUse(k) AndAlso Not _all.Any(Function(x) x.GivenKeys = k) Then Continue For
+                Return k
+            Next
+            Return Keys.None
+        End Function
+
+        Private Function SetChecked(e As Entry, turnOn As Boolean) As Boolean
+            If turnOn = e.Checked Then Return True
+            If turnOn Then
+                If e.Keys = Keys.None Then
+                    Dim k = NextFree()
+                    If k = Keys.None Then Return False
+                    e.Keys = k
+                End If
+                e.Checked = True
+            Else
+                e.Checked = False
+                If e.GivenKeys = Keys.None Then e.Keys = Keys.None      ' a new one: its keys go back to the pool
+            End If
+            Return True
+        End Function
+
+        Private Sub OnItemChecked(sender As Object, ev As ItemCheckedEventArgs)
+            If _filling Then Return
+            Dim e = CType(ev.Item.Tag, Entry)
+            If Not SetChecked(e, ev.Item.Checked) Then
+                MessageBox.Show(Me, "No more free shortcuts in the add-on's set. Give this one a shortcut in Alibre's Keyboard Shortcuts.",
+                                Text, MessageBoxButtons.OK, MessageBoxIcon.Information)
+            End If
+            ' not while the list is still inside its own event
+            BeginInvoke(New MethodInvoker(AddressOf FillAll))
+        End Sub
+
+        Private Sub SetAllOnTab(turnOn As Boolean)
+            Dim lv = _lists(_tabs.SelectedIndex)
+            Dim full = False
+            For Each li As ListViewItem In lv.Items
+                If Not SetChecked(CType(li.Tag, Entry), turnOn) Then full = True
+            Next
+            If full Then MessageBox.Show(Me, "No more free shortcuts in the add-on's set - not all could be ticked.",
+                                         Text, MessageBoxButtons.OK, MessageBoxIcon.Information)
+            FillAll()
+        End Sub
+
+        ' ---------------------------------------------------------------- showing
+
+        Private Sub FillAll()
+            _filling = True
+            Dim q = _filter.Text.Trim()
+            For i = 0 To _lists.Count - 1
+                Dim lv = _lists(i)
+                Dim eds = _tabEditors(i).Item2
+                Dim top = If(lv.TopItem IsNot Nothing, lv.TopItem.Index, 0)
+                lv.BeginUpdate()
+                lv.Items.Clear()
+                Dim shown = _all.Where(Function(x) x.Editors.Any(Function(ed) eds.Contains(ed))) _
+                                .Where(Function(x) Not _onlyNoButton.Checked OrElse Not x.HasButton OrElse x.Checked OrElse x.GivenKeys <> Keys.None) _
+                                .Where(Function(x) q = "" OrElse x.Name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0) _
+                                .OrderBy(Function(x) x.Name, StringComparer.CurrentCultureIgnoreCase).ToList()
+                For Each e In shown
+                    Dim li As New ListViewItem(e.Name) With {.Tag = e, .Checked = e.Checked}
+                    li.SubItems.Add(If(e.Keys <> Keys.None, KeyStroke.FromKeys(e.Keys), "–"))
+                    Dim status = ""
+                    If e.GivenKeys <> Keys.None Then
+                        status = If(e.Checked, "in Alibre", "removed when you save")
+                        If Not e.Checked Then li.ForeColor = RemoveColor
+                    ElseIf e.Checked Then
+                        status = "new - added when you save"
+                        li.ForeColor = NewColor
+                    End If
+                    li.UseItemStyleForSubItems = True
+                    li.SubItems.Add(status)
+                    lv.Items.Add(li)
+                Next
+                FitColumns(lv)
+                lv.EndUpdate()
+                If lv.Items.Count > 0 Then lv.TopItem = lv.Items(Math.Min(top, lv.Items.Count - 1))
+                Dim ticked = shown.Where(Function(x) x.Checked).Count()
+                _tabs.TabPages(i).Text = _tabEditors(i).Item1 & If(ticked > 0, " (" & ticked & " ✓)", "")
+            Next
+            _filling = False
+            Dim adds = _all.Where(Function(x) x.Checked AndAlso x.GivenKeys = Keys.None).Count()
+            Dim removes = _all.Where(Function(x) Not x.Checked AndAlso x.GivenKeys <> Keys.None).Count()
+            _summary.Text = If(adds = 0 AndAlso removes = 0, "Nothing to save yet.",
+                               "Save will add " & adds & " and remove " & removes & " shortcut" & If(adds + removes = 1, "", "s") & " in Alibre.")
+        End Sub
+
+        Private Shared Sub FitColumns(lv As ListView)
+            Dim w = lv.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 2
+            If w < 150 Then Return
+            lv.Columns(0).Width = CInt(w * 0.5)
+            lv.Columns(1).Width = CInt(w * 0.22)
+            lv.Columns(2).Width = w - lv.Columns(0).Width - lv.Columns(1).Width
+        End Sub
+
+        ' ---------------------------------------------------------------- saving
+
+        Private Sub OnSave(sender As Object, ev As EventArgs)
+            Dim adds = _all.Where(Function(x) x.Checked AndAlso x.GivenKeys = Keys.None).ToList()
+            Dim removes = _all.Where(Function(x) Not x.Checked AndAlso x.GivenKeys <> Keys.None).Select(Function(x) x.Id).ToList()
+            If adds.Count = 0 AndAlso removes.Count = 0 Then
+                Close()
+                Return
+            End If
+            Cursor = Cursors.WaitCursor
+            Dim removed = If(removes.Count > 0, AlibreShortcuts.RemoveGiven(removes), 0)
+            Dim added = 0
+            For Each x In adds
+                Try
+                    Dim n = AlibreShortcuts.Assign(x.Id, x.Keys, False)
+                    AlibreShortcuts.Log("Alibre shortcuts: " & x.Id & " ('" & x.Name & "') -> " & KeyStroke.FromKeys(x.Keys) & " in " & n & " editor(s)")
+                    If n > 0 Then
+                        AlibreShortcuts.RememberGiven(x.Id, x.Keys)
+                        added += 1
+                    End If
+                Catch ex As Exception
+                    AlibreShortcuts.Log("Alibre shortcuts: " & x.Id & " failed: " & ex.Message)
+                End Try
+            Next
+            If added > 0 Then AlibreShortcuts.Save()
+            Cursor = Cursors.Default
+            MessageBox.Show(Me, "Saved in Alibre: " & added & " shortcut" & If(added = 1, "", "s") & " added, " & removed & " removed.",
+                            Text, MessageBoxButtons.OK, MessageBoxIcon.Information)
+            DialogResult = DialogResult.OK
+            Close()
+        End Sub
+
+    End Class
+
+End Namespace

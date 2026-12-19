@@ -334,11 +334,17 @@ Namespace Koch3DconnexionKeys
         ''' <summary>Take back the shortcuts the add-on gave - only where they are still the same keys (one the user
         ''' changed in Alibre since is left alone). Returns how many commands lost theirs.</summary>
         Public Function RemoveGiven() As Integer
+            Return RemoveGiven(Nothing)
+        End Function
+
+        ''' <summary>As RemoveGiven(), for these commands only (Nothing = all the add-on gave).</summary>
+        Public Function RemoveGiven(only As ICollection(Of String)) As Integer
             Dim profile = UserProfile()
             If profile Is Nothing Then Return 0
             Dim g = Given()
             Dim removed = 0
             For Each kv In g.ToList()
+                If only IsNot Nothing AndAlso Not only.Contains(kv.Key) Then Continue For
                 Dim any = False
                 For Each ed In EditorsFor(kv.Key)
                     Dim tbl = Table(profile, ed)
