@@ -170,4 +170,4 @@ Alibre and Alibre Design are trademarks of Alibre, LLC. 3Dconnexion, SpaceMouse 
 
 ## Support
 
-This project is free and open source. If it saves you time and you'd like to say thanks, you can [♥ sponsor KOCH Engineering](https://github.com/sponsors/KOCH-Engineering) on GitHub – once or monthly. Thank you!
+This project is free and open source. If it saves you time and you'd like to say thanks, you can [♥ sponsor KOCH Engineering](https://github.com/sponsors/KOCH-Engineering?frequency=one-time) on GitHub – thank you!
