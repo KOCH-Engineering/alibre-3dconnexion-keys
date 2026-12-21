@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.1 (not released yet)
+- In a German, French … Alibre, the built-in functions (Boss Extrude, Fillet, Undo … on the keys and radial menu from the start) now take the names from your Alibre's ribbon. Names you gave yourself are kept.
+- Report a problem: more of the report is anonymized when *Hide file names* is ticked.
+
 ## 0.15.0 – 2026-12-21
 - **Simpler menu:** *Add-on → 3Dconnexion Keys* now has **Settings…** (was *3Dconnexion keys…*) and **About…**. *Reload add-on* is gone – the add-on has reloaded itself after every update since 0.13.2, so it was no longer needed.
 - Shorter tooltips on the menu, and "3Dconnexion Keys" written the same way everywhere.

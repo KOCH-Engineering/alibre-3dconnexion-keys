@@ -31,7 +31,7 @@ Alibre Design has no native 3Dconnexion integration for these keys, so the add-o
 - **Opens on the mode you are in**, with a green dot showing it. The window is not modal – keep working in Alibre while it is open.
 - **Clear a key or slot** with ✕, the Delete key, or *Clear* in the list.
 - **No manual macros.** The add-on creates the 3DxWare macros, button actions (name + icon) and key assignments for you – nothing to set up in the 3Dconnexion app.
-- **Every Alibre command in one list.** The add-on reads Alibre's ribbon at runtime, roughly 1,300 commands with their real Alibre icons.
+- **Every Alibre command in one list.** The add-on reads Alibre's ribbon at runtime, over 900 commands with their real Alibre icons.
 - **Type to search** in every key picker. Functions already used on another key are highlighted.
 - **Report a problem** from the About window: a zip with the log and settings – file names and your user name hidden – sent with one click on **Send report**. Nothing is sent before you click it.
 - **Custom icons:** use Alibre's, generate a coloured initials tile, or pick your own PNG/JPG.

@@ -162,8 +162,13 @@ Namespace Koch3DconnexionKeys
                 If _designTicks >= 10 Then
                     _prewarmed = True
                     Try
-                        Dim n = AlibreCommands.ScanCached().Count
-                        _log("Pre-read " & n & " Alibre commands: " & String.Join("; ", AlibreCommands.LastReport.Where(Function(l) l.StartsWith("Scan took") OrElse l.StartsWith("Commands found"))))
+                        Dim found = AlibreCommands.ScanCached()
+                        _log("Pre-read " & found.Count & " Alibre commands: " & String.Join("; ", AlibreCommands.LastReport.Where(Function(l) l.StartsWith("Scan took") OrElse l.StartsWith("Commands found"))))
+                        Dim renamed = BuiltInNames.Localize(_settings, found)
+                        If renamed > 0 Then
+                            _settings.Save()
+                            _log("Names: " & renamed & " built-in functions now have the names of your Alibre's language")
+                        End If
                     Catch ex As Exception
                         _log("Pre-read failed: " & ex.Message)
                     End Try

@@ -1,0 +1,54 @@
+' KOCH 3Dconnexion Keys - the built-in functions take the names of the user's Alibre
+' (c) 2026 KOCH Engineering (Henrik J. Koch, Denmark) - MIT License
+'
+' The built-in functions (Boss Extrude, Fillet, Undo ... on the keys and radial menu from the start) come with
+' English names. In a German, French ... Alibre the commands from the ribbon have that language's names, so the
+' display mixed the two (noticed in a German review, 2026-12-21). When Alibre is not English, a built-in function
+' that still has its English name gets the name of the same command on the user's ribbon. A name the user gave is
+' kept. The command is found by its Alibre command id, or else by the keyboard shortcut both have.
+
+Imports System.Collections.Generic
+Imports System.Linq
+
+Namespace Koch3DconnexionKeys
+
+    Friend Module BuiltInNames
+
+        ' the English names the built-in functions are shipped with (defaults\settings.xml)
+        Private ReadOnly English As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase) From {
+            {"f_boss_extrude", "Boss Extrude"}, {"f_cut_extrude", "Cut Extrude"}, {"f_fillet", "Fillet"},
+            {"f_chamfer", "Chamfer"}, {"f_regenerate", "Regenerate All"}, {"f_toggle_refs", "Toggle References"},
+            {"f_new_part", "New Part"}, {"f_undo", "Undo"}, {"f_redo", "Redo"}, {"f_select_all", "Select All"},
+            {"f_save", "Save"}, {"f_copy", "Copy"}, {"f_paste", "Paste"}, {"f_delete", "Delete"},
+            {"f_show_ref_geometry", "Show Reference Geometry"}}
+
+        ''' <summary>True when the ribbon shows Alibre's English names.</summary>
+        Private Function AlibreIsEnglish(found As IEnumerable(Of FoundCommand)) As Boolean
+            Dim probe = {"Fillet", "Chamfer", "Revolve", "Undo", "Mirror", "Extrude"}
+            Return found.Any(Function(c) probe.Contains(c.Caption, StringComparer.Ordinal))
+        End Function
+
+        ''' <summary>Renames built-in functions to the ribbon's names in a non-English Alibre. Returns how many.</summary>
+        Public Function Localize(settings As Settings, found As List(Of FoundCommand)) As Integer
+            If found Is Nothing OrElse found.Count < 50 OrElse AlibreIsEnglish(found) Then Return 0
+            Dim byId = found.Where(Function(c) c.Id <> "" AndAlso c.Caption <> "").GroupBy(Function(c) c.Id, StringComparer.OrdinalIgnoreCase).ToDictionary(Function(g) g.Key, Function(g) g.First(), StringComparer.OrdinalIgnoreCase)
+            Dim byKeys = found.Where(Function(c) c.Shortcut <> "" AndAlso c.Caption <> "").GroupBy(Function(c) c.Shortcut.Trim(), StringComparer.OrdinalIgnoreCase).ToDictionary(Function(g) g.Key, Function(g) g.First(), StringComparer.OrdinalIgnoreCase)
+            Dim n = 0
+            For Each f In settings.Functions
+                Dim eng As String = Nothing
+                If Not English.TryGetValue(f.Id, eng) OrElse f.Name <> eng Then Continue For   ' not built-in, or renamed by the user
+                Dim c As FoundCommand = Nothing
+                If Not (f.Command <> "" AndAlso byId.TryGetValue(f.Command, c)) Then
+                    If String.IsNullOrWhiteSpace(f.Shortcut) OrElse Not byKeys.TryGetValue(f.Shortcut.Trim(), c) Then Continue For
+                End If
+                If c.Caption = f.Name Then Continue For
+                f.Name = c.Caption
+                If f.Command = "" Then f.Command = c.Id
+                n += 1
+            Next
+            Return n
+        End Function
+
+    End Module
+
+End Namespace

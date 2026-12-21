@@ -453,6 +453,7 @@ Namespace Koch3DconnexionKeys
                     _alibre.Add(kf)
                     _alibreImages(kf) = c
                 Next
+                renamed += BuiltInNames.Localize(_settings, found)
                 If renamed > 0 Then Diag.Log("Names: " & renamed & " of your functions now use the name on Alibre's ribbon")
             Catch ex As Exception
                 Diag.Log("Scan failed: " & ex.ToString())
