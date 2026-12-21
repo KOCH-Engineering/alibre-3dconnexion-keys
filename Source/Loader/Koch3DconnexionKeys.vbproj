@@ -14,7 +14,8 @@
     <AssemblyTitle>KOCH 3Dconnexion Keys</AssemblyTitle>
     <Authors>KOCH Engineering</Authors>
     <Company>KOCH Engineering</Company>
-    <Copyright>(c) 2026 KOCH Engineering</Copyright>
+    <Copyright Condition="$([System.DateTime]::Now.Year) == 2026">(c) 2026 KOCH Engineering</Copyright>
+    <Copyright Condition="$([System.DateTime]::Now.Year) != 2026">(c) 2026-$([System.DateTime]::Now.Year) KOCH Engineering</Copyright>
     <Description>3Dconnexion Keys (SpaceMouse Enterprise, Keyboard Pro) for Alibre Design - loader.</Description>
   </PropertyGroup>
 

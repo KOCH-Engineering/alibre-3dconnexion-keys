@@ -15,6 +15,13 @@ Unicode true
 Var Hot   ; 1 = /HOT: update while Alibre Design runs (only the core; the loader must be unchanged)
 
 !define APPNAME   "KOCH 3Dconnexion Keys (Alibre add-on)"
+; copyright years: first published 2026, up to the year this installer is built
+!define /date BUILDYEAR "%Y"
+!if ${BUILDYEAR} == 2026
+  !define CYEARS "2026"
+!else
+  !define CYEARS "2026-${BUILDYEAR}"
+!endif
 !define VERSION   "0.15.0"
 !define PUBLISHER "KOCH Engineering"
 !define ADDONID   "{C79D2D04-31E5-4887-83CC-6B2F46C2E768}"
@@ -40,14 +47,14 @@ VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "CompanyName" "${PUBLISHER}"
 VIAddVersionKey "FileDescription" "Installer for ${APPNAME}"
 VIAddVersionKey "FileVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "(c) 2026 ${PUBLISHER}"
+VIAddVersionKey "LegalCopyright" "(c) ${CYEARS} ${PUBLISHER}"
 VIAddVersionKey "Comments" "Developed by ${PUBLISHER} (Henrik J. Koch, Denmark)"
 
 !define MUI_ICON   "${LOADER}\${NAME}.ico"
 !define MUI_UNICON "${LOADER}\${NAME}.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "KOCH 3Dconnexion Keys for Alibre Design"
-!define MUI_WELCOMEPAGE_TEXT "KOCH Engineering - Henrik J. Koch - Denmark - © 2026$\r$\nBuilt with Claude (Anthropic).$\r$\n$\r$\nChoose what the 12 LCD keys of a 3Dconnexion SpaceMouse Enterprise, the 12 keys of a Keyboard Pro and a radial menu on the MENU button of any SpaceMouse do in Alibre Design - with names, icons and one layout per Part, Assembly, Sketch, Drawing, Sheet Metal and Weldment.$\r$\n$\r$\nUpdating: Alibre may stay open - see the release notes.$\r$\n$\r$\nRequires Alibre Design (64-bit) and 3Dconnexion 3DxWare 10.$\r$\n$\r$\nPlease close Alibre Design before you continue."
+!define MUI_WELCOMEPAGE_TEXT "KOCH Engineering - Henrik J. Koch - Denmark - © ${CYEARS}$\r$\nBuilt with Claude (Anthropic).$\r$\n$\r$\nChoose what the 12 LCD keys of a 3Dconnexion SpaceMouse Enterprise, the 12 keys of a Keyboard Pro and a radial menu on the MENU button of any SpaceMouse do in Alibre Design - with names, icons and one layout per Part, Assembly, Sketch, Drawing, Sheet Metal and Weldment.$\r$\n$\r$\nLater updates: About... > Update in the add-on.$\r$\n$\r$\nRequires Alibre Design (64-bit) and 3Dconnexion 3DxWare 10.$\r$\n$\r$\nPlease close Alibre Design before you continue."
 !define MUI_FINISHPAGE_TEXT "KOCH 3Dconnexion Keys is installed. Thank you for using a tool from KOCH Engineering.$\r$\n$\r$\nStart Alibre Design and click Add-on > 3Dconnexion Keys > Settings..."
 !define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\README.txt"
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "Show README"
