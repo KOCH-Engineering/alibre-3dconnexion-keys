@@ -6,6 +6,10 @@
 ' display mixed the two (noticed in a German review, 2026-12-21). When Alibre is not English, a built-in function
 ' that still has its English name gets the name of the same command on the user's ribbon. A name the user gave is
 ' kept. The command is found by its Alibre command id, or else by the keyboard shortcut both have.
+'
+' Each built-in function is also tied to its Alibre command from the start, so the command list shows it once:
+' before, a German Alibre listed both "Undo" (built-in) and "Rückgängig" (from the ribbon) - the two were only tied
+' together through the keyboard shortcut, and that did not always match (German review, 2026-12-21).
 
 Imports System.Collections.Generic
 Imports System.Linq
@@ -21,6 +25,28 @@ Namespace Koch3DconnexionKeys
             {"f_new_part", "New Part"}, {"f_undo", "Undo"}, {"f_redo", "Redo"}, {"f_select_all", "Select All"},
             {"f_save", "Save"}, {"f_copy", "Copy"}, {"f_paste", "Paste"}, {"f_delete", "Delete"},
             {"f_show_ref_geometry", "Show Reference Geometry"}}
+
+        ' Alibre's command id for each built-in function (as Alibre Design 29 has them)
+        Private ReadOnly CommandOf As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase) From {
+            {"f_boss_extrude", "BOSS_EXTRUDE"}, {"f_cut_extrude", "CUT_EXTRUDE"}, {"f_fillet", "FILLET_EDGE"},
+            {"f_chamfer", "CHAMFER_EDGE"}, {"f_toggle_refs", "TOGGLE_ALLREFS"}, {"f_undo", "UNDO"}, {"f_redo", "REDO"},
+            {"f_select_all", "SELECTALL"}, {"f_save", "SAVE_DESIGN"}, {"f_copy", "COPY"}, {"f_paste", "PASTE"},
+            {"f_edit_separate", "EDIT_PARTS_SUBASSEM"}}
+
+        ''' <summary>Ties built-in functions without an Alibre command to theirs, when this Alibre has it. Returns how many.</summary>
+        Public Function TieToAlibre(settings As Settings, found As List(Of FoundCommand)) As Integer
+            If found Is Nothing OrElse found.Count = 0 Then Return 0
+            Dim ids As New HashSet(Of String)(found.Where(Function(c) c.Id <> "").Select(Function(c) c.Id), StringComparer.OrdinalIgnoreCase)
+            Dim n = 0
+            For Each f In settings.Functions
+                Dim cmd As String = Nothing
+                If String.IsNullOrWhiteSpace(f.Command) AndAlso CommandOf.TryGetValue(f.Id, cmd) AndAlso ids.Contains(cmd) Then
+                    f.Command = cmd
+                    n += 1
+                End If
+            Next
+            Return n
+        End Function
 
         ''' <summary>True when the ribbon shows Alibre's English names.</summary>
         Private Function AlibreIsEnglish(found As IEnumerable(Of FoundCommand)) As Boolean

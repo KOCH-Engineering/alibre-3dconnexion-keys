@@ -416,6 +416,7 @@ Namespace Koch3DconnexionKeys
                         If c.Id <> "" AndAlso Not _placeOfCommand.ContainsKey(c.Id) Then _placeOfCommand(c.Id) = c.Page
                     End If
                 Next
+                BuiltInNames.TieToAlibre(_settings, found)     ' built-in functions tied to their Alibre command: listed once
                 ' the same command under another name - e.g. the built-in "Boss Extrude" (Ctrl+Alt+B) is Alibre's
                 ' "Extrude Boss": keep one, and tie the built-in one to Alibre's command (its ribbon place and icon)
                 Dim byShortcut As New Dictionary(Of String, KeyFunction)(StringComparer.OrdinalIgnoreCase)

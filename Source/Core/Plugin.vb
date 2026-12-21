@@ -164,7 +164,9 @@ Namespace Koch3DconnexionKeys
                     Try
                         Dim found = AlibreCommands.ScanCached()
                         _log("Pre-read " & found.Count & " Alibre commands: " & String.Join("; ", AlibreCommands.LastReport.Where(Function(l) l.StartsWith("Scan took") OrElse l.StartsWith("Commands found"))))
+                        Dim linked = BuiltInNames.TieToAlibre(_settings, found)
                         Dim renamed = BuiltInNames.Localize(_settings, found)
+                        If linked > 0 AndAlso renamed = 0 Then _settings.Save()
                         If renamed > 0 Then
                             _settings.Save()
                             _log("Names: " & renamed & " built-in functions now have the names of your Alibre's language")
