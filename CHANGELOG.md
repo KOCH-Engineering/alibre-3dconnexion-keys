@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0 – 2026-12-21
+- **Simpler menu:** *Add-on → 3Dconnexion Keys* now has **Settings…** (was *3Dconnexion keys…*) and **About…**. *Reload add-on* is gone – the add-on has reloaded itself after every update since 0.13.2, so it was no longer needed.
+- Shorter tooltips on the menu, and "3Dconnexion Keys" written the same way everywhere.
+- **Updating:** this version changes the part Alibre loads at start, so it is installed **when you close Alibre Design** – click **Update**, finish your work and close Alibre; Windows asks for permission once.
+
 ## 0.14.3 – 2026-12-21
 - **Radial menu:** with *Show use count* on, the count of a slot on the left side no longer runs into the circle.
 - **Keyboard Pro preview:** keys are a little taller, so names get two lines, and the icon stays in one place when you turn *Show use count* on or off.

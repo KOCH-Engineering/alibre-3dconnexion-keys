@@ -8,7 +8,7 @@ This guide covers everything in the **3Dconnexion keys** dialog. For installatio
 
 ## 1. Opening the dialog
 
-In Alibre Design, choose **Add-on → 3Dconnexion Keys → 3Dconnexion keys…**
+In Alibre Design, choose **Add-on → 3Dconnexion Keys → Settings…**
 
 ![Add-on tab](ribbon.png)
 
@@ -16,12 +16,12 @@ The **3Dconnexion Keys** menu has these entries:
 
 | Entry | What it does |
 |---|---|
-| **3Dconnexion keys…** | Opens the dialog described below |
-| **Reload add-on** | Loads a newly installed version without restarting Alibre (used after `install.cmd` while Alibre is open) |
+| **Settings…** | Opens the 3Dconnexion Keys window described below |
+| **About…** | Version, updates, project page and *Report a problem…* |
 
 <img src="dialog.png" width="560" alt="Dialog overview">
 
-The window is **not modal**: you can keep working in Alibre while it is open – go in and out of a sketch, open another document, take screenshots. It has its own button on the Windows taskbar, and choosing **3Dconnexion keys…** again brings the open window forward. Your changes only take effect when you click **Save to devices**.
+The window is **not modal**: you can keep working in Alibre while it is open – go in and out of a sketch, open another document, take screenshots. It has its own button on the Windows taskbar, and choosing **Settings…** again brings the open window forward. Your changes only take effect when you click **Save to devices**.
 
 > **You never have to make macros in the 3Dconnexion settings yourself.**
 > When you choose a function for a key and click **Save to devices**, the add-on creates everything 3DxWare needs on its own: a **macro** with the function's keyboard shortcut, a **button action** with its name and icon, and the **key assignment** on your SpaceMouse Enterprise or Keyboard Pro. It does this for every context (Part, Assembly, Sketch, Drawing) and swaps them automatically when you change window in Alibre. You will see these entries in the 3Dconnexion app as macros and actions whose names start with **KOCH_** – leave them alone; the add-on keeps them up to date and removes them again when you uninstall.
@@ -145,7 +145,7 @@ The 3DxWare driver can only send **keystrokes** to Alibre. So the add-on gives e
 ### 3.2 Giving a function a shortcut (only needed for your own functions)
 
 1. In Alibre, open the keyboard-shortcut customisation (under **Preferences / Customize**, depending on your version) and assign a free combination, e.g. `Ctrl+Alt+Shift+1`.
-2. In **3Dconnexion keys… → Edit functions…**, select the function, click the **Keyboard shortcut** box and **press the same keys**.
+2. In **Settings… → Edit functions…**, select the function, click the **Keyboard shortcut** box and **press the same keys**.
 3. Click **Close**, then **Save to devices**.
 
 Tip: combinations with `Ctrl+Alt+Shift` are rarely used by Windows or other programs.
@@ -172,7 +172,7 @@ Some Alibre commands have no button on the ribbon – they are only in a right-c
 
 **The window:**
 
-1. Open **Add-on → 3Dconnexion Keys → 3Dconnexion keys…** and click **Alibre shortcuts…** at the bottom.
+1. Open **Add-on → 3Dconnexion Keys → Settings…** and click **Alibre shortcuts…** at the bottom.
 2. The tabs are like the main window: *Part & Assembly*, *Sheet Metal*, *Weldment*, *Drawing*. Each lists the commands with no ribbon button and no shortcut. Use **Search** to find one – it tells you which tab it is on.
 3. Commands on your keys that need a shortcut are **already ticked** for you.
 4. **Tick** the commands you want. Each gets a free shortcut (`Ctrl+Alt+Shift` + a letter, digit or F1–F12), shown at once. **Tick all on this tab** does it for every command in the list at once – search first to tick only the matches. A command on several tabs gets the same shortcut on all of them (*Same shortcut also on*).

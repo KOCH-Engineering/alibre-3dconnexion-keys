@@ -300,7 +300,7 @@ Namespace Koch3DconnexionKeys
                     Case RunAction.ClickHidden
                         AlibreCommands.Click(item)
                         _log("Ran hidden menu item '" & f.Name & "'" & where)
-                        Toast.Show(f.Name & " is only in Alibre's right-click menu – give it a shortcut: 3Dconnexion keys… > Alibre shortcuts…")
+                        Toast.Show(f.Name & " is only in Alibre's right-click menu – give it a shortcut: 3Dconnexion Keys > Settings… > Alibre shortcuts…")
                     Case Else
                         _log("'" & f.Name & "' is not available" & where)
                         Toast.Show(f.Name & " is not available here")

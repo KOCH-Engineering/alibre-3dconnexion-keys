@@ -74,7 +74,7 @@ Namespace Koch3DconnexionKeys
         Private _lastMode As String = ""
 
         ' A new core installed while Alibre runs (installer /S /HOT, or by hand): reload it by itself - no need to
-        ' click "Reload add-on" (Henrik 2026-12-19). The file is compared by its hash, so a test build with the same
+        ' click a reload menu item (Henrik 2026-12-19; the item was removed in 0.15.0). The file is compared by its hash, so a test build with the same
         ' version number counts too. Not while one of the add-on's windows is open.
         Private _coreHash As String = ""
         Private _coreWatch As IO.FileSystemWatcher
@@ -178,7 +178,7 @@ Namespace Koch3DconnexionKeys
                                                     String.Join(vbCrLf, missing.Take(15).Select(Function(kv) "   " & AlibreShortcuts.CommandName(kv.Key) & "  –  " & KeyStroke.FromKeys(kv.Value))) &
                                                     If(missing.Count > 15, vbCrLf & "   …", "") & vbCrLf & vbCrLf &
                                                     "Keys with these commands do nothing without them. Give them back?" & vbCrLf &
-                                                    "(No: they are forgotten - give them again in 3Dconnexion keys… > Alibre shortcuts… if you want.)",
+                                                    "(No: they are forgotten - give them again in 3Dconnexion Keys > Settings… > Alibre shortcuts… if you want.)",
                                                     "3Dconnexion Keys", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
                             If r = DialogResult.Yes Then
                                 _log("Alibre shortcuts: gave " & AlibreShortcuts.Restore(missing) & " back")

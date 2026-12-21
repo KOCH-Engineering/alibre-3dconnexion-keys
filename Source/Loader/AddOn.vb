@@ -3,7 +3,7 @@
 '
 ' This small DLL is what Alibre loads and locks. It reads Koch3DconnexionKeys.Core.dll into memory
 ' (so that file is never locked) and hands it the active Alibre context. After installing a new
-' core, "Reload" in the menu picks it up without restarting Alibre Design.
+' core, the core notices it and reloads itself without restarting Alibre Design.
 
 Option Strict Off
 
@@ -47,7 +47,6 @@ Namespace AlibreAddOnAssembly
 
         Private Const ROOT_ID As Integer = 5800
         Private Const CMD_CONFIG As Integer = 5801
-        Private Const CMD_RELOAD As Integer = 5802
         Private Const CMD_ABOUT As Integer = 5803
 
         Private ReadOnly _root As IADRoot
@@ -152,25 +151,23 @@ Namespace AlibreAddOnAssembly
 
         Public Function SubMenuItems(menuId As Integer) As Array Implements IAlibreAddOn.SubMenuItems
             If menuId <> ROOT_ID Then Return Nothing
-            Return New Integer() {CMD_CONFIG, CMD_ABOUT, CMD_RELOAD}
+            Return New Integer() {CMD_CONFIG, CMD_ABOUT}
         End Function
 
         Public Function MenuItemText(menuId As Integer) As String Implements IAlibreAddOn.MenuItemText
             Select Case menuId
                 Case ROOT_ID : Return "3Dconnexion Keys"
-                Case CMD_CONFIG : Return "3Dconnexion keys…"
+                Case CMD_CONFIG : Return "Settings…"
                 Case CMD_ABOUT : Return "About…"
-                Case CMD_RELOAD : Return "Reload add-on"
                 Case Else : Return String.Empty
             End Select
         End Function
 
         Public Function MenuItemToolTip(menuId As Integer) As String Implements IAlibreAddOn.MenuItemToolTip
             Select Case menuId
-                Case CMD_CONFIG : Return "Choose the functions on the keys of your SpaceMouse Enterprise and Keyboard Pro"
+                Case CMD_CONFIG : Return "Choose what your SpaceMouse keys do"
                 Case CMD_ABOUT : Return "KOCH Engineering · Henrik J. Koch · Denmark"
-                Case CMD_RELOAD : Return "Load a newly installed version without restarting Alibre Design"
-                Case Else : Return "KOCH 3Dconnexion Keys"
+                Case Else : Return "KOCH Engineering"
             End Select
         End Function
 
@@ -194,23 +191,16 @@ Namespace AlibreAddOnAssembly
                     Case CMD_CONFIG, CMD_ABOUT
                         If _core Is Nothing Then LoadCore()
                         If _core Is Nothing Then
-                            MessageBox.Show(owner, "The 3Dconnexion keys add-on could not start. See the log:" & vbCrLf & Log.FilePath, "3Dconnexion keys")
+                            MessageBox.Show(owner, "The 3Dconnexion Keys add-on could not start. See the log:" & vbCrLf & Log.FilePath, "3Dconnexion Keys")
                         ElseIf menuId = CMD_ABOUT Then
                             _core.ShowAbout(owner)
                         Else
                             _core.ShowConfig(owner)
                         End If
-                    Case CMD_RELOAD
-                        Dim before = _coreVersion
-                        UnloadCore()
-                        LoadCore()
-                        Log.Write("Reloaded core " & before & " -> " & _coreVersion)
-                        MessageBox.Show(owner, If(_core Is Nothing, "Reload failed - see the log:" & vbCrLf & Log.FilePath,
-                                                  "3Dconnexion keys add-on reloaded (version " & _coreVersion & ")."), "3Dconnexion keys")
                 End Select
             Catch ex As Exception
                 Log.Write("Command " & menuId & " failed: " & ex.ToString())
-                MessageBox.Show(owner, "Something went wrong: " & ex.Message & vbCrLf & vbCrLf & "Log: " & Log.FilePath, "3Dconnexion keys")
+                MessageBox.Show(owner, "Something went wrong: " & ex.Message & vbCrLf & vbCrLf & "Log: " & Log.FilePath, "3Dconnexion Keys")
             End Try
             Return Nothing
         End Function

@@ -52,7 +52,7 @@ Alibre Design has no native 3Dconnexion integration for these keys, so the add-o
 
 1. Download `KOCH-3Dconnexion-Keys-Setup-x.y.z.zip` from **[Releases](../../releases)** and unzip it.
 2. Close Alibre Design and run `KOCH-3Dconnexion-Keys-Setup-x.y.z.exe` (Yes / Next / I Agree / Finish).
-3. Start Alibre Design and click **Add-on → 3Dconnexion Keys → 3Dconnexion keys…**
+3. Start Alibre Design and click **Add-on → 3Dconnexion Keys → Settings…**
 
 ![Add-on tab](docs/ribbon.png)
 
@@ -65,13 +65,13 @@ The installer is not code-signed, so Windows SmartScreen may say *"Windows prote
 1. Install the [.NET SDK](https://dotnet.microsoft.com/download) (5.0 or newer).
 2. Clone this repository, **close Alibre Design**, double-click **`install.cmd`** and answer **Yes**.
    It builds against your newest Alibre installation, installs to `C:\ProgramData\Alibre AddOns\Koch3DconnexionKeys` and registers the add-on (log: `install.log`).
-3. Later updates: run `install.cmd` while Alibre is open – only the core is replaced – then click **Add-on → 3Dconnexion Keys → Reload add-on**. `uninstall.cmd` removes a source install.
+3. Later updates: run `install.cmd` while Alibre is open – only the core is replaced, and the add-on reloads itself. `uninstall.cmd` removes a source install.
 
 To build the installer, install [NSIS](https://nsis.sourceforge.io/) and run `makensis installer\setup.nsi` after building both projects in Release.
 
 ## Quick start
 
-1. Open a part in Alibre and go to **Add-on → 3Dconnexion Keys → 3Dconnexion keys…**
+1. Open a part in Alibre and go to **Add-on → 3Dconnexion Keys → Settings…**
 2. Pick a context tab (**Part**, **Assembly**, **Sketch** or **Drawing**) and a device (**SpaceMouse Enterprise** or **Keyboard Pro**).
 3. Click a key in the preview, or a picker below it, type part of a command name (e.g. `fillet`), and press **Enter**.
 4. Click **Save to devices**. The add-on creates the macros and key assignments in 3DxWare for you, and the LCD updates within a second or two.
@@ -111,7 +111,7 @@ Alibre Design ──(AlibreX API: active window type)──► KOCH 3Dconnexion 
       └─► SpaceMouse Enterprise LCD (HIDButton_13…24) · Keyboard Pro (V3DX_F1…F12)
 ```
 
-- **Loader / Core:** Alibre locks the add-on DLL while it runs, so `Koch3DconnexionKeys.dll` is only a small loader. It reads `Koch3DconnexionKeys.Core.dll` into memory and can swap it at runtime (**Reload add-on**).
+- **Loader / Core:** Alibre locks the add-on DLL while it runs, so `Koch3DconnexionKeys.dll` is only a small loader. It reads `Koch3DconnexionKeys.Core.dll` into memory and swaps it at runtime: when a new core is installed, it reloads itself.
 - **Context:** a 500 ms timer asks AlibreX for the top-most session (part, assembly or drawing). Whether a sketch is being edited is read from the ribbon (the contextual *2D Sketch* tab). Only an Alibre design window in front counts. When the context changes, the add-on writes that context's layout to the profile.
 - **Modes:** after two seconds in a mode the add-on notes the visible ribbon tabs and the clickable commands (`modes2.txt`), and builds the function lists from that.
 - **Profile:** only entries whose IDs start with `KOCH_` are added or removed. Everything else in your 3DxWare profile is left as it is.
