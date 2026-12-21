@@ -262,6 +262,8 @@ Close Alibre and uninstall from **Windows Settings → Apps → KOCH 3Dconnexion
 
 The report is a zip file with a short system summary (versions of the add-on, Alibre, Windows), the add-on's log, its settings, what it learned about the modes, the use count, the keyboard shortcuts it gave in Alibre, and the 3Dconnexion profile for Alibre. A copy is kept in Documents\KOCH Engineering reports – open it if you want to see exactly what was sent.
 
+**Why a log?** It lets us follow, step by step and with exact times, what happened on your PC – which key you pressed, what Alibre showed, what the add-on did – so we can see exactly where it went wrong, even on a setup we have never seen. That is all it is used for. It stays on your PC until you send a report.
+
 **Nothing is sent before you click Send report.** The report is only used to find the problem, is not shared with anyone and is deleted from the server after 90 days. If sending fails (no internet), the add-on offers the e-mail way instead: your e-mail program opens and you attach the zip file yourself.
 
 Please don't post logs in the forum or on GitHub – they are public.
