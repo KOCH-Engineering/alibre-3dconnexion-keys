@@ -36,6 +36,9 @@ a{color:#f7931e}a:hover{color:#ffb35c}
 .mode0,.mode1,.mode2{animation:modes 12s step-end infinite}.mode1{animation-delay:-8s}.mode2{animation-delay:-4s}
 @keyframes modes{0%{visibility:visible}33.333%{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.mode0,.mode1,.mode2{animation:none}.mode1,.mode2{visibility:hidden}}
+.settle{animation:settle linear both;animation-timeline:view();animation-range:entry 10% cover 50%}
+@keyframes settle{from{transform:rotate(-6deg) translateY(60px) scale(.94);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.settle{animation:none}}
 </style>
 </head>
 <body>
@@ -64,7 +67,7 @@ a{color:#f7931e}a:hover{color:#ffb35c}
 </div>
 </div>
 </header>
-<section style="max-width: 1100px; margin: 0 auto; padding: 20px 32px 40px; display: flex; justify-content: center"><figure class="rv" style="margin: 0; width: min(100%, 520px); background: #f6f4ee; border-radius: 10px; padding: 18px 18px 12px; transform: rotate(-2deg); box-shadow: 0 40px 90px rgba(0,0,0,.55); position: relative"><img src="img/sketch.jpg" alt="Sketch of a SpaceMouse Enterprise whose display shows the Alibre Part keys set up by 3Dconnexion Keys: Extrude, Cut, Fillet, Chamfer, Hole, Mirror, Undo, Check Part, Wrap, Draft, Equation Editor, Activate 2D Sketch" style="display: block; width: 100%; height: auto; border-radius: 4px"><figcaption style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 10px; color: #555a63; font-size: 13px"><span>Your Alibre keys on the display – set up in a minute.</span><img src="img/koch-logo.png" alt="KOCH Engineering" style="height: 26px; width: auto; mix-blend-mode: multiply"></figcaption></figure></section>
+<section style="max-width: 1100px; margin: 0 auto; padding: 20px 32px 40px; display: flex; justify-content: center"><figure class="settle" style="margin: 0; width: min(100%, 520px); background: #f6f4ee; border-radius: 10px; padding: 18px 18px 12px; box-shadow: 0 40px 90px rgba(0,0,0,.55); position: relative"><img src="img/sketch.jpg" alt="Sketch of a SpaceMouse Enterprise whose display shows the Alibre Part keys set up by 3Dconnexion Keys: Extrude, Cut, Fillet, Chamfer, Hole, Mirror, Undo, Check Part, Wrap, Draft, Equation Editor, Activate 2D Sketch" style="display: block; width: 100%; height: auto; border-radius: 4px"><figcaption style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 10px; color: #555a63; font-size: 13px"><span>Your Alibre keys on the display – set up in a minute.</span><img src="img/koch-logo.png" alt="KOCH Engineering" style="height: 26px; width: auto; mix-blend-mode: multiply"></figcaption></figure></section>
 
 
 <section style="max-width: 1100px; margin: 0 auto; padding: 40px 32px 120px">
