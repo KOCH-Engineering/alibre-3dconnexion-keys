@@ -358,11 +358,37 @@ Namespace Koch3DconnexionKeys
 
         Private Const Exts As String = "ad_prt|ad_asm|ad_drw|ad_smp|ad_pkg|ad_bom|stl|3mf|obj|amf|step|stp|iges|igs|sat|sab|x_t|dxf|dwg|pdf|gcode|bgcode"
 
-        ''' <summary>Replaces the Windows user and computer name, file names of designs and exports, and the
-        ''' document names in Alibre window titles. The same name always gets the same alias.</summary>
+        ' Where the KOCH add-ons write the name of a part, assembly or drawing in their logs. Each pattern's first group
+        ' is a name; every name found is then replaced everywhere in the report (also inside folder paths).
+        Private Shared ReadOnly NamePatterns As String() = {
+            "(?<=['""])([^'""\r\n]+?)(?= - Alibre Design)",                                  ' window title: 'Bracket - Alibre Design Expert V29.1'
+            "\b(?:Assembly|Part|Drawing|Sheet Metal|Weldment|Sketch) '([^'\r\n]+)'",          ' Assembly 'Bracket set': ...
+            "(?m)^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d {3,}(.+?) \(\d+x\)",                ' indented part list: "    Bracket (2x)"
+            "Reading parts through AlibreX \(([^)\r\n]+)\)",
+            "STL units: (.+?) (?:was written in|- part )",
+            "STL units check of (.+?) failed",
+            "Export of (.+?) failed",
+            "Skipped \(suppressed/hidden\): ([^\r\n]+)"}
+
+        ''' <summary>Replaces the Windows user and computer name, the names of parts, assemblies and drawings (in the
+        ''' log lines above and in Alibre window titles) and file names of designs and exports. The same name always gets
+        ''' the same alias.</summary>
         Private Function Anonymize(s As String) As String
-            ' Alibre window titles: 'Part name - Alibre Design Expert V29.1'
-            s = Regex.Replace(s, "(?<=['""])([^'""\r\n]+?)(?= - Alibre Design)", Function(m) FileAlias(m.Value))
+            ' names of parts, assemblies and drawings, wherever the log mentions them
+            Dim names As New HashSet(Of String)(StringComparer.Ordinal)
+            For Each pat In NamePatterns
+                For Each m As Match In Regex.Matches(s, pat)
+                    For Each n In m.Groups(1).Value.Split({", "}, StringSplitOptions.RemoveEmptyEntries)
+                        n = Regex.Replace(n.Trim(), "<\d+>$", "")                 ' "Bracket<1>" = instance 1 of Bracket
+                        n = Regex.Replace(n, "\.(" & Exts & ")$", "", RegexOptions.IgnoreCase)
+                        If n.Length >= 3 AndAlso Not n.StartsWith("<file ") Then names.Add(n)
+                    Next
+                Next
+            Next
+            For Each n In names.OrderByDescending(Function(x) x.Length)
+                If String.Equals(n, "Home", StringComparison.OrdinalIgnoreCase) Then Continue For   ' Alibre's start window
+                s = Regex.Replace(s, "(?<![\w-])" & Regex.Escape(n) & "(?![\w-])", FileAlias(n).Replace("$", "$$"))
+            Next
             ' file names with a design or export extension, after a path separator, quote, '=' or the line start
             s = Regex.Replace(s, "(?im)(?<=[\\/'""=]|^|\t)[^\\/:*?""<>|\r\n'\t]+?\.(" & Exts & ")\b",
                               Function(m) FileAlias(Path.GetFileNameWithoutExtension(m.Value)) & Path.GetExtension(m.Value))
