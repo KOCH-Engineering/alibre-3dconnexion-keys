@@ -1,8 +1,12 @@
 # Changelog
 
-## 0.14.3 (not released yet)
-
-- Privacy: when a key arrives while another program is in front, the log now holds only that program's name, never its window title.
+## 0.14.3 – 2026-12-21
+- **Privacy:** when a SpaceMouse key arrives while another program is in front, the log now holds only that program's name (e.g. *chrome*), never its window title. Alibre's own window titles are logged as before – and hidden in a problem report when *Hide file names* is ticked.
+- **Radial menu:** with *Show use count* on, the count of a slot on the left side no longer runs into the circle (reported in the forum).
+- **Keyboard Pro preview:** keys are a little taller, so names get two lines, and the icon stays in one place when you turn *Show use count* on or off.
+- **Click sound** is made ready as soon as you turn it on, so the very first key press clicks at once.
+- **Layout check** for testers: *Ctrl+Shift+L* in the 3Dconnexion keys window checks every device view for clipped texts and overlapping parts and saves a picture of each view.
+- The About window's Sponsor link opens on *One-time*.
 
 ## 0.14.2 – 2026-12-19
 - **Fixed: a radial menu could be hidden by an old 3DxWare setting.** If you had once given a button of your SpaceMouse its own action in 3DxWare's settings for Alibre – e.g. a radial menu of your own on the right button of a SpaceMouse Compact – that setting won, and the add-on's radial menu never showed (reported in the forum). When the add-on puts a radial menu on the MENU button or the right button, it now removes such an old setting for that button, as you would in 3DxWare. Your 3DxWare profile is still backed up before every change.
