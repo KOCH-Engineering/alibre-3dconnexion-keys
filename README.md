@@ -6,7 +6,7 @@
 
 **Designed and engineered by [KOCH Engineering](https://www.linkedin.com/in/henrikjkoch/) (Henrik J. Koch, Denmark) – coded with help from Claude (Anthropic).**
 
-🌐 **[See what it does](https://koch-engineering.github.io/alibre-3dconnexion-keys/)** – the project page · 📄 [Tech sheet (PDF)](docs/KOCH-3Dconnexion-Keys-Tech-Sheet.pdf)
+🌐 **[See what it does](https://koch-engineering.github.io/alibre-3dconnexion-keys/)** – the project page · 📄 [Tech sheet (PDF)](https://koch-engineering.github.io/alibre-3dconnexion-keys/KOCH-3Dconnexion-Keys-Tech-Sheet.pdf)
 
 💬 **Questions, ideas or bugs?** Join the discussion in the [Alibre forum](https://www.alibre.com/forum/index.php?threads/three-free-add-ons-for-alibre-design-%E2%80%93-export-parts-send-to-prusaslicer-3dconnexion-keys.27260/) or open a GitHub issue.
 
