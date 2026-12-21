@@ -2,7 +2,7 @@
 
 ## 0.14.3 – 2026-12-21
 - **Privacy:** when a SpaceMouse key arrives while another program is in front, the log now holds only that program's name (e.g. *chrome*), never its window title. Alibre's own window titles are logged as before – and hidden in a problem report when *Hide file names* is ticked.
-- **Radial menu:** with *Show use count* on, the count of a slot on the left side no longer runs into the circle (reported in the forum).
+- **Radial menu:** with *Show use count* on, the count of a slot on the left side no longer runs into the circle.
 - **Keyboard Pro preview:** keys are a little taller, so names get two lines, and the icon stays in one place when you turn *Show use count* on or off.
 - **Click sound** is made ready as soon as you turn it on, so the very first key press clicks at once.
 - **Layout check** for testers: *Ctrl+Shift+L* in the 3Dconnexion keys window checks every device view for clipped texts and overlapping parts and saves a picture of each view.
