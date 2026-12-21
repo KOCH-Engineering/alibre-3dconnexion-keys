@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.3 (not released yet)
+
+- Privacy: when a key arrives while another program is in front, the log now holds only that program's name, never its window title.
+
 ## 0.14.2 – 2026-12-19
 - **Fixed: a radial menu could be hidden by an old 3DxWare setting.** If you had once given a button of your SpaceMouse its own action in 3DxWare's settings for Alibre – e.g. a radial menu of your own on the right button of a SpaceMouse Compact – that setting won, and the add-on's radial menu never showed (reported in the forum). When the add-on puts a radial menu on the MENU button or the right button, it now removes such an old setting for that button, as you would in 3DxWare. Your 3DxWare profile is still backed up before every change.
 - The About window links to the new [project page](https://koch-engineering.github.io/alibre-3dconnexion-keys/) and to [GitHub Sponsors](https://github.com/sponsors/KOCH-Engineering).

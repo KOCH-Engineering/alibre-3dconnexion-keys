@@ -162,9 +162,12 @@ Namespace Koch3DconnexionKeys
                 Dim h = GetForegroundWindow()
                 Dim pid As Integer
                 GetWindowThreadProcessId(h, pid)
-                Dim t As New Text.StringBuilder(256)
-                GetWindowText(h, t, 256)
                 Using p = Diagnostics.Process.GetProcessById(pid)
+                    ' Only Alibre's own window titles are logged; for any other program just its name, so the log
+                    ' (and a problem report) never holds what the user has open elsewhere.
+                    If pid <> Diagnostics.Process.GetCurrentProcess().Id Then Return p.ProcessName & " (title not logged)"
+                    Dim t As New Text.StringBuilder(256)
+                    GetWindowText(h, t, 256)
                     Return p.ProcessName & " '" & t.ToString() & "'"
                 End Using
             Catch ex As Exception
