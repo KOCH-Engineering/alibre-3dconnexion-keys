@@ -5,7 +5,6 @@
 - **Keyboard Pro preview:** keys are a little taller, so names get two lines, and the icon stays in one place when you turn *Show use count* on or off.
 - **Click sound** is made ready as soon as you turn it on, so the very first key press clicks at once.
 - **Layout check** for testers: *Ctrl+Shift+L* in the 3Dconnexion keys window checks every device view for clipped texts and overlapping parts and saves a picture of each view.
-- The About window's Sponsor link opens on *One-time*.
 - The log notes only the name of a program other than Alibre, not its window title.
 
 ## 0.14.2 – 2026-12-19
