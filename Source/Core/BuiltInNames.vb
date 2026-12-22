@@ -48,16 +48,20 @@ Namespace Koch3DconnexionKeys
             Return n
         End Function
 
-        ''' <summary>One entry per Alibre command: a copy of a built-in function made from the ribbon (alibre_UNDO next to
-        ''' the built-in Undo) is folded into the built-in one - its keys point to it, and it gets the ribbon's icon if it
-        ''' had none. Henrik's list showed Undo and Select All twice (2026-12-22). Returns how many were folded in.</summary>
+        ''' <summary>One entry per Alibre command and name: a copy of a built-in function made from the ribbon with the same
+        ''' name (alibre_UNDO next to the built-in Undo) is folded into the built-in one - its keys point to it, and it gets
+        ''' the ribbon's icon. Henrik's list showed Undo and Select All twice (2026-12-22). Returns how many were folded in.</summary>
         Public Function MergeCopies(settings As Settings) As Integer
             Dim n = 0
             For Each kept In settings.Functions.Where(Function(f) CommandOf.ContainsKey(f.Id) AndAlso Not String.IsNullOrWhiteSpace(f.Command)).ToList()
+                ' only a copy with the same name: one under another name ("Extrude" next to "Boss Extrude") is a choice the
+                ' user can see and tell apart - folding it in would change the name on their keys (Henrik 2026-12-22)
                 Dim copies = settings.Functions.Where(Function(f) f IsNot kept AndAlso f.Id.StartsWith("alibre_", StringComparison.OrdinalIgnoreCase) AndAlso
-                                                          String.Equals(f.Command, kept.Command, StringComparison.OrdinalIgnoreCase)).ToList()
+                                                          String.Equals(f.Command, kept.Command, StringComparison.OrdinalIgnoreCase) AndAlso
+                                                          String.Equals(f.Name.Trim(), kept.Name.Trim(), StringComparison.OrdinalIgnoreCase)).ToList()
                 For Each c In copies
-                    If String.IsNullOrWhiteSpace(kept.Icon) AndAlso Not String.IsNullOrWhiteSpace(c.Icon) Then kept.Icon = c.Icon
+                    ' Alibre's own icon (sharp, from the ribbon) is better than the add-on's old drawing of it
+                    If Not String.IsNullOrWhiteSpace(c.Icon) Then kept.Icon = c.Icon
                     For Each ids In settings.Layouts.Values
                         For i = 0 To ids.Length - 1
                             If String.Equals(ids(i), c.Id, StringComparison.OrdinalIgnoreCase) Then ids(i) = kept.Id
