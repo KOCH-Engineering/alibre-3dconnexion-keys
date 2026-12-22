@@ -107,23 +107,36 @@ Namespace Koch3DconnexionKeys
         End Function
 
         ''' <summary>Renames built-in functions to the ribbon's names in a non-English Alibre. Returns how many.</summary>
+        ''' <summary>Why the last Localize changed nothing (for the log - a German Alibre showed no names, 2026-12-22).</summary>
+        Public Property LastWhy As String = ""
+
         Public Function Localize(settings As Settings, found As List(Of FoundCommand)) As Integer
-            If found Is Nothing OrElse found.Count < 50 OrElse AlibreIsEnglish(found) Then Return 0
+            LastWhy = ""
+            If found Is Nothing OrElse found.Count < 50 Then LastWhy = "too few commands (" & If(found Is Nothing, 0, found.Count) & ")" : Return 0
+            Dim probe = {"Fillet", "Chamfer", "Revolve", "Undo", "Mirror", "Extrude"}
+            Dim hits = found.Where(Function(c) probe.Contains(c.Caption, StringComparer.Ordinal)).Select(Function(c) c.Caption & "=" & c.Id).Distinct().Take(6).ToList()
+            If hits.Count > 0 Then LastWhy = "Alibre looks English (ribbon has " & String.Join(", ", hits) & ")" : Return 0
             Dim byId = found.Where(Function(c) c.Id <> "" AndAlso c.Caption <> "").GroupBy(Function(c) c.Id, StringComparer.OrdinalIgnoreCase).ToDictionary(Function(g) g.Key, Function(g) g.First(), StringComparer.OrdinalIgnoreCase)
             Dim byKeys = found.Where(Function(c) c.Shortcut <> "" AndAlso c.Caption <> "").GroupBy(Function(c) c.Shortcut.Trim(), StringComparer.OrdinalIgnoreCase).ToDictionary(Function(g) g.Key, Function(g) g.First(), StringComparer.OrdinalIgnoreCase)
             Dim n = 0
+            Dim notes As New List(Of String)
             For Each f In settings.Functions
                 Dim eng As String = Nothing
-                If Not English.TryGetValue(f.Id, eng) OrElse f.Name <> eng Then Continue For   ' not built-in, or renamed by the user
+                If Not English.TryGetValue(f.Id, eng) Then Continue For
+                If f.Name <> eng Then notes.Add(f.Id & ": named '" & f.Name & "'") : Continue For   ' renamed by the user
                 Dim c As FoundCommand = Nothing
                 If Not (f.Command <> "" AndAlso byId.TryGetValue(f.Command, c)) Then
-                    If String.IsNullOrWhiteSpace(f.Shortcut) OrElse Not byKeys.TryGetValue(f.Shortcut.Trim(), c) Then Continue For
+                    If String.IsNullOrWhiteSpace(f.Shortcut) OrElse Not byKeys.TryGetValue(f.Shortcut.Trim(), c) Then
+                        notes.Add(f.Id & ": command '" & f.Command & "' / keys '" & f.Shortcut & "' not on the ribbon")
+                        Continue For
+                    End If
                 End If
-                If c.Caption = f.Name Then Continue For
+                If c.Caption = f.Name Then notes.Add(f.Id & ": ribbon says '" & c.Caption & "' too") : Continue For
                 f.Name = c.Caption
                 If f.Command = "" Then f.Command = c.Id
                 n += 1
             Next
+            If n = 0 Then LastWhy = "nothing matched: " & String.Join("; ", notes.Take(12))
             Return n
         End Function
 

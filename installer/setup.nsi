@@ -22,7 +22,7 @@ Var Hot   ; 1 = /HOT: update while Alibre Design runs (only the core; the loader
 !else
   !define CYEARS "2026-${BUILDYEAR}"
 !endif
-!define VERSION   "0.15.1"
+!define VERSION   "0.15.2"
 !define PUBLISHER "KOCH Engineering"
 !define ADDONID   "{C79D2D04-31E5-4887-83CC-6B2F46C2E768}"
 !define NAME      "Koch3DconnexionKeys"

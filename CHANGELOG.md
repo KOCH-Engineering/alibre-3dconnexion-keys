@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.2 – test build (not released)
+- The log says why a non-English Alibre's ribbon names were not taken (to find out with a German Alibre).
+- Report a problem: the "Thank you – sent" message comes on top of Alibre and names the folder of the copy.
+- A clearer message when an update needs Alibre closed; the installer never waits unseen while Alibre runs.
+
 ## 0.15.1 – 2026-12-22
 - In a German, French … Alibre, the built-in functions (Boss Extrude, Fillet, Undo … on the keys and radial menu from the start) now take the names from your Alibre's ribbon. Names you gave yourself are kept.
 - The command list shows each built-in function once – a German Alibre listed both *Undo* and *Rückgängig*, and some lists had *Undo* and *Select All* twice. Keys that used the second copy now use the built-in function.
