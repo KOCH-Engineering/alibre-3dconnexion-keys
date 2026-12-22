@@ -112,11 +112,13 @@ Namespace Koch3DconnexionKeys
         Private Function EnglishHits(found As IEnumerable(Of FoundCommand), ByRef looked As Integer) As List(Of String)
             Dim ids As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
             Dim hits As New List(Of String)
+            Dim hitIds As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
             For Each c In found
                 Dim eng As String = Nothing
                 If c.Id = "" OrElse c.Caption = "" OrElse Not EnglishCaption.TryGetValue(c.Id, eng) Then Continue For
                 ids.Add(c.Id)
-                If eng.Split("|"c).Contains(c.Caption.Trim(), StringComparer.Ordinal) AndAlso Not hits.Contains(c.Caption & "=" & c.Id) Then hits.Add(c.Caption & "=" & c.Id)
+                ' one per command - Alibre has some ids in two spellings (Copy and COPY)
+                If eng.Split("|"c).Contains(c.Caption.Trim(), StringComparer.Ordinal) AndAlso hitIds.Add(c.Id) Then hits.Add(c.Caption & "=" & c.Id.ToUpperInvariant())
             Next
             looked = ids.Count
             Return hits
