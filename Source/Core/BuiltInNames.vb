@@ -48,6 +48,33 @@ Namespace Koch3DconnexionKeys
             Return n
         End Function
 
+        ''' <summary>One entry per Alibre command: a copy of a built-in function made from the ribbon (alibre_UNDO next to
+        ''' the built-in Undo) is folded into the built-in one - its keys point to it, and it gets the ribbon's icon if it
+        ''' had none. Henrik's list showed Undo and Select All twice (2026-12-22). Returns how many were folded in.</summary>
+        Public Function MergeCopies(settings As Settings) As Integer
+            Dim n = 0
+            For Each kept In settings.Functions.Where(Function(f) CommandOf.ContainsKey(f.Id) AndAlso Not String.IsNullOrWhiteSpace(f.Command)).ToList()
+                Dim copies = settings.Functions.Where(Function(f) f IsNot kept AndAlso f.Id.StartsWith("alibre_", StringComparison.OrdinalIgnoreCase) AndAlso
+                                                          String.Equals(f.Command, kept.Command, StringComparison.OrdinalIgnoreCase)).ToList()
+                For Each c In copies
+                    If String.IsNullOrWhiteSpace(kept.Icon) AndAlso Not String.IsNullOrWhiteSpace(c.Icon) Then kept.Icon = c.Icon
+                    For Each ids In settings.Layouts.Values
+                        For i = 0 To ids.Length - 1
+                            If String.Equals(ids(i), c.Id, StringComparison.OrdinalIgnoreCase) Then ids(i) = kept.Id
+                        Next
+                    Next
+                    settings.Functions.Remove(c)
+                    n += 1
+                Next
+            Next
+            Return n
+        End Function
+
+        ''' <summary>The built-in function for an Alibre command, if there is one (so no copy of it is made).</summary>
+        Public Function BuiltInFor(settings As Settings, command As String) As KeyFunction
+            Return settings.Functions.FirstOrDefault(Function(f) CommandOf.ContainsKey(f.Id) AndAlso String.Equals(f.Command, command, StringComparison.OrdinalIgnoreCase))
+        End Function
+
         ''' <summary>True when the ribbon shows Alibre's English names.</summary>
         Private Function AlibreIsEnglish(found As IEnumerable(Of FoundCommand)) As Boolean
             Dim probe = {"Fillet", "Chamfer", "Revolve", "Undo", "Mirror", "Extrude"}

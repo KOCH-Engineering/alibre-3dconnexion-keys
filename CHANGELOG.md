@@ -2,7 +2,7 @@
 
 ## 0.15.1 (not released yet)
 - In a German, French … Alibre, the built-in functions (Boss Extrude, Fillet, Undo … on the keys and radial menu from the start) now take the names from your Alibre's ribbon. Names you gave yourself are kept.
-- The command list shows each built-in function once – a German Alibre listed both *Undo* and *Rückgängig*.
+- The command list shows each built-in function once – a German Alibre listed both *Undo* and *Rückgängig*, and some lists had *Undo* and *Select All* twice. Keys that used the second copy now use the built-in function.
 - Report a problem: more of the report is anonymized when *Hide file names* is ticked.
 
 ## 0.15.0 – 2026-12-21

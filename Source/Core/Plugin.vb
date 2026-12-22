@@ -164,7 +164,7 @@ Namespace Koch3DconnexionKeys
                     Try
                         Dim found = AlibreCommands.ScanCached()
                         _log("Pre-read " & found.Count & " Alibre commands: " & String.Join("; ", AlibreCommands.LastReport.Where(Function(l) l.StartsWith("Scan took") OrElse l.StartsWith("Commands found"))))
-                        Dim linked = BuiltInNames.TieToAlibre(_settings, found)
+                        Dim linked = BuiltInNames.TieToAlibre(_settings, found) + BuiltInNames.MergeCopies(_settings)
                         Dim renamed = BuiltInNames.Localize(_settings, found)
                         If linked > 0 AndAlso renamed = 0 Then _settings.Save()
                         If renamed > 0 Then
@@ -317,6 +317,8 @@ Namespace Koch3DconnexionKeys
                 For Each fc In cmds.Take(Contexts.KeyCount)
                     Dim id = "alibre_" & fc.Id
                     Dim f = _settings.Find(id)
+                    If f Is Nothing Then f = BuiltInNames.BuiltInFor(_settings, fc.Id)   ' e.g. Undo: the built-in one, not a copy
+                    If f IsNot Nothing Then id = f.Id
                     If f Is Nothing Then
                         f = New KeyFunction With {.Id = id, .Name = fc.Caption, .Command = fc.Id, .Category = kind}
                         Try
