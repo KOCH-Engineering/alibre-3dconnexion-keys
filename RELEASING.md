@@ -14,3 +14,4 @@
 - When the real release is out, delete the pre-release (and its tag).
 
 - Changes to the built-in names (BuiltInNames.vb): run tests/BuiltInNames first - English must stay English, German must be renamed.
+- A build goes to Henrik (or a tester) only when it is tested here first (tests/, the built DLL on real data) - or when its point is a new log line that tells us something we could not find out here.
