@@ -75,6 +75,27 @@ Namespace Koch3DconnexionKeys
             Return settings.Functions.FirstOrDefault(Function(f) CommandOf.ContainsKey(f.Id) AndAlso String.Equals(f.Command, command, StringComparison.OrdinalIgnoreCase))
         End Function
 
+        ''' <summary>Functions taken from Alibre's ribbon keep the ribbon's current name ("Sketch Fillet" -> "Fillet").
+        ''' Done here on the add-on's own settings and saved - before, only the 3Dconnexion keys window did it, on its
+        ''' copy, so after Close without saving the same rename came again every time (2026-12-22). Returns how many.</summary>
+        Public Function SyncRibbonNames(settings As Settings, found As List(Of FoundCommand)) As Integer
+            If found Is Nothing Then Return 0
+            Dim byCommand As New Dictionary(Of String, KeyFunction)(StringComparer.OrdinalIgnoreCase)
+            For Each f In settings.Functions
+                If Not String.IsNullOrWhiteSpace(f.Command) AndAlso Not byCommand.ContainsKey(f.Command) Then byCommand(f.Command) = f
+            Next
+            Dim n = 0
+            For Each c In found
+                Dim mine As KeyFunction = Nothing
+                If c.Id <> "" AndAlso c.Page <> "" AndAlso c.Caption <> "" AndAlso byCommand.TryGetValue(c.Id, mine) AndAlso
+                   mine.Id.StartsWith("alibre_", StringComparison.OrdinalIgnoreCase) AndAlso mine.Name <> c.Caption Then
+                    mine.Name = c.Caption
+                    n += 1
+                End If
+            Next
+            Return n
+        End Function
+
         ''' <summary>True when the ribbon shows Alibre's English names.</summary>
         Private Function AlibreIsEnglish(found As IEnumerable(Of FoundCommand)) As Boolean
             Dim probe = {"Fillet", "Chamfer", "Revolve", "Undo", "Mirror", "Extrude"}

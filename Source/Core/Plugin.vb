@@ -166,6 +166,11 @@ Namespace Koch3DconnexionKeys
                         _log("Pre-read " & found.Count & " Alibre commands: " & String.Join("; ", AlibreCommands.LastReport.Where(Function(l) l.StartsWith("Scan took") OrElse l.StartsWith("Commands found"))))
                         Dim linked = BuiltInNames.TieToAlibre(_settings, found) + BuiltInNames.MergeCopies(_settings)
                         Dim renamed = BuiltInNames.Localize(_settings, found)
+                        Dim synced = BuiltInNames.SyncRibbonNames(_settings, found)
+                        If synced > 0 Then
+                            _settings.Save()
+                            _log("Names: " & synced & " of your functions now use the name on Alibre's ribbon")
+                        End If
                         If linked > 0 AndAlso renamed = 0 Then _settings.Save()
                         If renamed > 0 Then
                             _settings.Save()
