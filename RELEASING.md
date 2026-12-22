@@ -12,3 +12,5 @@
 - The test build's version is not used again: the real release after it gets the next number (0.15.2 test -> 0.15.3),
   so a tester gets the real release by the normal update.
 - When the real release is out, delete the pre-release (and its tag).
+
+- Changes to the built-in names (BuiltInNames.vb): run tests/BuiltInNames first - English must stay English, German must be renamed.
