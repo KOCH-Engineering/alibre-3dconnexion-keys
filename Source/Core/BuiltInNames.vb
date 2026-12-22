@@ -100,24 +100,43 @@ Namespace Koch3DconnexionKeys
             Return n
         End Function
 
-        ''' <summary>True when the ribbon shows Alibre's English names.</summary>
-        Private Function AlibreIsEnglish(found As IEnumerable(Of FoundCommand)) As Boolean
-            Dim probe = {"Fillet", "Chamfer", "Revolve", "Undo", "Mirror", "Extrude"}
-            Return found.Any(Function(c) probe.Contains(c.Caption, StringComparer.Ordinal))
+        ' The probe looks only at the commands the built-in functions use. A German Alibre 29 leaves some sketch
+        ' commands in English on its ribbon (Chamfer = SKETCH_CHAMFER, Fillet = SKETCH_FILLET, Mirror = MIRROR_SKETCH),
+        ' so "any English caption anywhere" took a German Alibre for an English one (seen 2026-12-22).
+        Private ReadOnly EnglishCaption As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase) From {
+            {"UNDO", "Undo"}, {"REDO", "Redo"}, {"COPY", "Copy"}, {"PASTE", "Paste"}, {"SELECTALL", "Select All"},
+            {"FILLET_EDGE", "Fillet|Fillet Edge"}, {"CHAMFER_EDGE", "Chamfer|Chamfer Edge"}, {"SAVE_DESIGN", "Save"},
+            {"BOSS_EXTRUDE", "Extrude|Extrude Boss|Boss Extrude"}, {"CUT_EXTRUDE", "Extrude|Extrude Cut|Cut Extrude"}}
+
+        ''' <summary>English names among the built-in functions' commands, as "Name=ID", and how many commands were looked at.</summary>
+        Private Function EnglishHits(found As IEnumerable(Of FoundCommand), ByRef looked As Integer) As List(Of String)
+            Dim ids As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+            Dim hits As New List(Of String)
+            For Each c In found
+                Dim eng As String = Nothing
+                If c.Id = "" OrElse c.Caption = "" OrElse Not EnglishCaption.TryGetValue(c.Id, eng) Then Continue For
+                ids.Add(c.Id)
+                If eng.Split("|"c).Contains(c.Caption.Trim(), StringComparer.Ordinal) AndAlso Not hits.Contains(c.Caption & "=" & c.Id) Then hits.Add(c.Caption & "=" & c.Id)
+            Next
+            looked = ids.Count
+            Return hits
         End Function
 
-        ''' <summary>Renames built-in functions to the ribbon's names in a non-English Alibre. Returns how many.</summary>
         ''' <summary>Why the last Localize changed nothing (for the log - a German Alibre showed no names, 2026-12-22).</summary>
         Public Property LastWhy As String = ""
 
+        ''' <summary>Renames built-in functions to the ribbon's names in a non-English Alibre. Returns how many.</summary>
         Public Function Localize(settings As Settings, found As List(Of FoundCommand)) As Integer
             LastWhy = ""
             If found Is Nothing OrElse found.Count < 50 Then LastWhy = "too few commands (" & If(found Is Nothing, 0, found.Count) & ")" : Return 0
-            Dim probe = {"Fillet", "Chamfer", "Revolve", "Undo", "Mirror", "Extrude"}
-            Dim hits = found.Where(Function(c) probe.Contains(c.Caption, StringComparer.Ordinal)).Select(Function(c) c.Caption & "=" & c.Id).Distinct().Take(6).ToList()
-            If hits.Count > 0 Then LastWhy = "Alibre looks English (ribbon has " & String.Join(", ", hits) & ")" : Return 0
-            Dim byId = found.Where(Function(c) c.Id <> "" AndAlso c.Caption <> "").GroupBy(Function(c) c.Id, StringComparer.OrdinalIgnoreCase).ToDictionary(Function(g) g.Key, Function(g) g.First(), StringComparer.OrdinalIgnoreCase)
-            Dim byKeys = found.Where(Function(c) c.Shortcut <> "" AndAlso c.Caption <> "").GroupBy(Function(c) c.Shortcut.Trim(), StringComparer.OrdinalIgnoreCase).ToDictionary(Function(g) g.Key, Function(g) g.First(), StringComparer.OrdinalIgnoreCase)
+            Dim looked = 0
+            Dim hits = EnglishHits(found, looked)
+            ' English when at least half of the commands looked at have their English caption
+            If looked = 0 OrElse hits.Count * 2 >= looked Then LastWhy = "Alibre looks English (" & hits.Count & " of " & looked & " English: " & String.Join(", ", hits.Take(6)) & ")" : Return 0
+            ' a real caption - never the command id itself
+            Dim named = found.Where(Function(c) c.Id <> "" AndAlso c.Caption <> "" AndAlso Not String.Equals(c.Caption, c.Id, StringComparison.OrdinalIgnoreCase)).ToList()
+            Dim byId = named.GroupBy(Function(c) c.Id, StringComparer.OrdinalIgnoreCase).ToDictionary(Function(g) g.Key, Function(g) g.First(), StringComparer.OrdinalIgnoreCase)
+            Dim byKeys = named.Where(Function(c) c.Shortcut <> "" AndAlso c.Caption <> "").GroupBy(Function(c) c.Shortcut.Trim(), StringComparer.OrdinalIgnoreCase).ToDictionary(Function(g) g.Key, Function(g) g.First(), StringComparer.OrdinalIgnoreCase)
             Dim n = 0
             Dim notes As New List(Of String)
             For Each f In settings.Functions
