@@ -6,7 +6,7 @@ Runs the **built** Core DLL on two command lists and prints what it decides:
 - a German Alibre: made up from what a German Alibre 29 showed (2026-12-22) - the built-in commands in German,
   a few sketch commands left in English (Chamfer, Fillet, Mirror), one command id in a second spelling (Copy)
 
-Expected: English -> renamed 0, "10 of 10 English"; German -> all 10 renamed.
+Expected: English list -> renamed 0 (with "enu", and with the setting not readable); German list -> all 10 renamed (with "deu", and not readable).
 
     dotnet build -c Release <Core build args>     (Source/Core)
     cd tests/BuiltInNames

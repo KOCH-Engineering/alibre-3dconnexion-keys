@@ -124,17 +124,43 @@ Namespace Koch3DconnexionKeys
             Return hits
         End Function
 
+        ''' <summary>Alibre's own language setting (Tools - Options - General - Select Language), as Alibre keeps it:
+        ''' a three-letter code such as "enu" (English), "deu" (German), "fra" (French). Read with Alibre's own
+        ''' com.alibre.executive.locale.Localizer.getPreferredLocale(), which reads
+        ''' HKCU\Software\Alibre, Inc.\Alibre Design\&lt;version&gt;\PreferredLocale. "" when it cannot be read.
+        ''' Windows' own language is not used: a Danish Windows can run an English Alibre.</summary>
+        Public Function AlibreLanguage() As String
+            Try
+                For Each a In AppDomain.CurrentDomain.GetAssemblies()
+                    Dim t = a.GetType("com.alibre.executive.locale.Localizer", False)
+                    If t Is Nothing Then Continue For
+                    Dim m = t.GetMethod("getPreferredLocale", Reflection.BindingFlags.Public Or Reflection.BindingFlags.Static)
+                    If m Is Nothing Then Return ""
+                    Return If(TryCast(m.Invoke(Nothing, Nothing), String), "").Trim().ToLowerInvariant()
+                Next
+            Catch
+            End Try
+            Return ""
+        End Function
+
         ''' <summary>Why the last Localize changed nothing (for the log - a German Alibre showed no names, 2026-12-22).</summary>
         Public Property LastWhy As String = ""
 
-        ''' <summary>Renames built-in functions to the ribbon's names in a non-English Alibre. Returns how many.</summary>
-        Public Function Localize(settings As Settings, found As List(Of FoundCommand)) As Integer
+        ''' <summary>Renames built-in functions to the ribbon's names in a non-English Alibre. Returns how many.
+        ''' English or not is Alibre's own language setting. Only if that cannot be read, the ribbon decides: English
+        ''' when at least half of the built-in functions' commands have their English name there. language: for the
+        ''' test (tests/BuiltInNames); Nothing = ask Alibre.</summary>
+        Public Function Localize(settings As Settings, found As List(Of FoundCommand), Optional language As String = Nothing) As Integer
             LastWhy = ""
             If found Is Nothing OrElse found.Count < 50 Then LastWhy = "too few commands (" & If(found Is Nothing, 0, found.Count) & ")" : Return 0
-            Dim looked = 0
-            Dim hits = EnglishHits(found, looked)
-            ' English when at least half of the commands looked at have their English caption
-            If looked = 0 OrElse hits.Count * 2 >= looked Then LastWhy = "Alibre looks English (" & hits.Count & " of " & looked & " English: " & String.Join(", ", hits.Take(6)) & ")" : Return 0
+            If language Is Nothing Then language = AlibreLanguage()
+            If language <> "" Then
+                If language.StartsWith("en", StringComparison.OrdinalIgnoreCase) Then LastWhy = "Alibre is English (Alibre's language setting: " & language & ")" : Return 0
+            Else
+                Dim looked = 0
+                Dim hits = EnglishHits(found, looked)
+                If looked = 0 OrElse hits.Count * 2 >= looked Then LastWhy = "Alibre looks English (language setting not readable; " & hits.Count & " of " & looked & " built-in commands English on the ribbon)" : Return 0
+            End If
             ' a real caption - never the command id itself
             Dim named = found.Where(Function(c) c.Id <> "" AndAlso c.Caption <> "" AndAlso Not String.Equals(c.Caption, c.Id, StringComparison.OrdinalIgnoreCase)).ToList()
             Dim byId = named.GroupBy(Function(c) c.Id, StringComparer.OrdinalIgnoreCase).ToDictionary(Function(g) g.Key, Function(g) g.First(), StringComparer.OrdinalIgnoreCase)
@@ -157,7 +183,7 @@ Namespace Koch3DconnexionKeys
                 If f.Command = "" Then f.Command = c.Id
                 n += 1
             Next
-            If n = 0 Then LastWhy = "nothing matched: " & String.Join("; ", notes.Take(12))
+            If n = 0 Then LastWhy = "Alibre language '" & language & "', but nothing matched: " & String.Join("; ", notes.Take(12))
             Return n
         End Function
 

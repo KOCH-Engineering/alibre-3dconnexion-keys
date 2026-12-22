@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.15.3 – 2026-12-22
-- In a German Alibre, the built-in functions now really take the names from the ribbon. Alibre leaves a few sketch commands in English on a German ribbon, and 0.15.1 took that for an English Alibre.
+- In a German Alibre, the built-in functions now really take the names from the ribbon. The add-on now goes by Alibre's own language setting – 0.15.1 guessed from the ribbon, and a few sketch commands Alibre leaves in English made it guess wrong.
 - Report a problem: the "Thank you – sent" message comes on top of Alibre and names the folder of the copy. The add-on's log notes whether a report was sent.
 - A clearer message when an update needs Alibre closed; the installer never waits unseen while Alibre runs.
 
