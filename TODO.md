@@ -27,3 +27,14 @@ The rule for everything: **the add-on does what the user would do with the mouse
 
 - **Names of ribbon functions without a stored copy** (Henrik 2026-12-22): today a function taken from Alibre's ribbon stores the ribbon's name, and a check at start renames it when Alibre has renamed the command. Cleaner: store a name only when the user typed one, and always show Alibre's current name otherwise. Touches every user's settings – a version of its own, with a migration and tests.
 - **Colour palette helper** (idea, Henrik 2026-12-22): Alibre's palettes Gray / Blue / Dark Mode / Deuteranopia / Protanopia / Tritanopia are hard to choose by name. Show the same small example (selected face, preselected edge, error) in each palette side by side, let the user pick where they see the difference best, and set that palette. Not a diagnosis. First find where Alibre stores the palette: compare `%APPDATA%\Alibre Design\default user\User.NET.profile_29` before and after switching (written when Alibre closes; a copy from before is on Henrik's device in the session's snap folder), otherwise the registry.
+
+## Problem reports - next round (Henrik 2026-12-22/23, all four add-ons; build with the step log already in main)
+- **Upload the new server/report/index.php** to koch-engineering.com/report/ (Simply.com) - it keeps data/requests.log
+  and accepts KOCH Tools.
+- **Keep and send again** (like a space probe): a report that could not be sent stays in a "not sent" folder and is
+  sent again by itself at the next Alibre start; the log says "sent on second try". No e-mail program needed.
+- **The server sees how far a send got, also one that never finished:** before the upload the add-on sends a small
+  "hello" (report number made by the add-on, product, version, size) -> requests.log "started, expects x KB";
+  then the upload -> "received x KB"; then "saved / mail sent". "started" without "received" = it broke off on the way.
+  The server also logs PHP's own upload error (e.g. UPLOAD_ERR_PARTIAL = the connection broke during the upload).
+  Maybe send in pieces (e.g. 64 KB) so the log shows "piece 3 of 7" - only if reports get big.
