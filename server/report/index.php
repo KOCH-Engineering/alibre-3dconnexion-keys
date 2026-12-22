@@ -1,5 +1,5 @@
 <?php
-// KOCH Engineering - receives problem reports from the KOCH Alibre add-ons (3Dconnexion Keys, Export Parts, Send to Slicer)
+// KOCH Engineering - receives problem reports from the KOCH Alibre add-ons (3Dconnexion Keys, Export Parts, Send to Slicer, KOCH Tools)
 //
 // The add-on sends a report only when the user clicks "Send report". This script checks the upload, keeps the zip in
 // data/ (not reachable from the web) and e-mails it to KOCH Engineering. Reports older than 90 days are deleted.
@@ -10,13 +10,25 @@ const FROM_ADDR = 'mail@koch-engineering.com';      // an address on the domain,
 const MAX_BYTES = 10 * 1024 * 1024;
 const PER_HOUR  = 5;                                  // reports per sender per hour
 const KEEP_DAYS = 90;
-const PRODUCTS  = ['3Dconnexion Keys', 'Export Parts', 'Send to Slicer'];
+const PRODUCTS  = ['3Dconnexion Keys', 'Export Parts', 'Send to Slicer', 'KOCH Tools'];
 
 date_default_timezone_set('Europe/Copenhagen');
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
+// One line per request in data/requests.log, so it shows whether an add-on reached the server at all and where it
+// stopped (a report from Parallels on a Mac vanished, 2026-12-21). No IP address, no e-mail, no text from the user.
+function step(string $what): void {
+    $log = __DIR__ . '/data/requests.log';
+    if (!is_dir(dirname($log))) return;
+    if (is_file($log) && filesize($log) > 1024 * 1024) @rename($log, "$log.old");
+    $p = preg_replace('/[^0-9A-Za-z .-]/', '', mb_substr((string)($_POST['product'] ?? ''), 0, 30));
+    $v = preg_replace('/[^0-9.]/', '', mb_substr((string)($_POST['version'] ?? ''), 0, 15));
+    @file_put_contents($log, date('Y-m-d H:i:s') . '  ' . ($p !== '' ? "$p $v: " : '') . $what . "\n", FILE_APPEND | LOCK_EX);
+}
+
 function done(int $code, array $a): void {
+    step($code . ' ' . ($a['ok'] ? 'saved as ' . $a['id'] . ', mail ' . ($a['mailed'] ? 'sent' : 'NOT sent') : $a['error']));
     http_response_code($code);
     echo json_encode($a);
     exit;
@@ -27,18 +39,20 @@ function one_line(string $s, int $max): string {
     return mb_substr(trim($s), 0, $max);
 }
 
+// storage, closed to the web
+$data = __DIR__ . '/data';
+if (!is_dir($data)) mkdir($data, 0700, true);
+if (!is_file("$data/.htaccess")) file_put_contents("$data/.htaccess", "Require all denied\nDeny from all\n");
+if (!is_dir("$data/rate")) mkdir("$data/rate", 0700);
+
+step('request: ' . ($_SERVER['REQUEST_METHOD'] ?? '?') . ', ' . (int)($_SERVER['CONTENT_LENGTH'] ?? 0) . ' bytes');
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     done(405, ['ok' => false, 'error' => 'This address receives problem reports from the KOCH Engineering add-ons for Alibre Design.']);
 }
 if (($_SERVER['HTTP_X_KOCH_REPORT'] ?? '') !== '1') {
     done(403, ['ok' => false, 'error' => 'Not a report.']);
 }
-
-// storage, closed to the web
-$data = __DIR__ . '/data';
-if (!is_dir($data)) mkdir($data, 0700, true);
-if (!is_file("$data/.htaccess")) file_put_contents("$data/.htaccess", "Require all denied\nDeny from all\n");
-if (!is_dir("$data/rate")) mkdir("$data/rate", 0700);
 
 // old reports and rate files go
 foreach (glob("$data/*.zip") ?: [] as $f) if (filemtime($f) < time() - KEEP_DAYS * 86400) @unlink($f);

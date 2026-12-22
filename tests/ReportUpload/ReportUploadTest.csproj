@@ -1,0 +1,2 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><NoWarn>MSB3277</NoWarn></PropertyGroup>
+<ItemGroup><Reference Include="Koch3DconnexionKeys.Core"><HintPath>../../Source/Core/bin/Release/net48/Koch3DconnexionKeys.Core.dll</HintPath></Reference></ItemGroup></Project>
