@@ -38,3 +38,7 @@ The rule for everything: **the add-on does what the user would do with the mouse
   then the upload -> "received x KB"; then "saved / mail sent". "started" without "received" = it broke off on the way.
   The server also logs PHP's own upload error (e.g. UPLOAD_ERR_PARTIAL = the connection broke during the upload).
   Maybe send in pieces (e.g. 64 KB) so the log shows "piece 3 of 7" - only if reports get big.
+- **Status page only Henrik can see** (Henrik 2026-12-23): koch-engineering.com/report/status.php behind a password
+  (HTTP login set up at Simply.com, or a password in a file outside the web folder). Shows, newest first: sends that
+  started but never finished, finished reports (number, add-on, version, size, mail sent or not, download of the
+  zip) and the last lines of requests.log. Only reads data/ - changes nothing. Not linked from anywhere, not indexed.
