@@ -57,6 +57,13 @@ function md(string $t): string {
     return $out . ($inList ? '</ul>' : '');
 }
 
+$age = function (?string $iso): string {   // 2026-12-19 (4 days ago)
+    if (!$iso) return '';
+    $t = strtotime($iso);
+    $d = (int)floor((strtotime('today') - strtotime(date('Y-m-d', $t))) / 86400);
+    return date('Y-m-d', $t) . ' (' . ($d === 0 ? 'today' : ($d === 1 ? 'yesterday' : "$d days ago")) . ')';
+};
+
 $when = function (?string $iso): string {
     if (!$iso) return '';
     $t = strtotime($iso);
@@ -100,7 +107,7 @@ foreach (ADDONS as $name => $repo) {
         $body = trim((string)$x['body']);
         $b .= '<details class="rel"' . ($all ? ' open' : '') . '><summary><b>' . h($x['tag_name']) . '</b>'
             . ($x['prerelease'] ? ' <span class="bad">pre-release</span>' : '')
-            . ' <span class="dim">' . date('Y-m-d', strtotime($x['published_at'])) . '</span> &nbsp;' . h($first($body)) . '</summary>'
+            . ' <span class="dim">' . $age($x['published_at']) . '</span> &nbsp;' . h($first($body)) . '</summary>'
             . '<div class="notes">' . ($body !== '' ? md($body) : '<span class="dim">no text</span>')
             . '<small class="dim"><a href="' . h($x['html_url']) . '">On GitHub</a> · Files: ' . h(implode(', ', array_map(fn($a) => $a['name'], $x['assets'] ?? []))) . '</small></div></details>';
     }
