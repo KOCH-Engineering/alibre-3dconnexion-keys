@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.4 – 2026-12-23
+- Report a problem: a report that cannot be sent right away is kept and sent by itself the next time Alibre Design starts – no e-mail program needed. The add-on's log notes each step of sending.
+
 ## 0.15.3 – 2026-12-22
 - In a German Alibre, the built-in functions now really take the names from the ribbon. The add-on now goes by Alibre's own language setting – 0.15.1 guessed from the ribbon, and a few sketch commands Alibre leaves in English made it guess wrong.
 - Report a problem: the "Thank you – sent" message comes on top of Alibre and names the folder of the copy. The add-on's log notes whether a report was sent.

@@ -68,6 +68,10 @@ Namespace Koch3DconnexionKeys
                 Updater.Start("3Dconnexion Keys", "alibre-3dconnexion-keys", "KOCH-3Dconnexion-Keys-Setup-", Version, log, 50000, IO.Path.Combine(installFolder, "Koch3DconnexionKeys.ico"), _reloadIt)
             Catch
             End Try
+            Try
+                ReportUpload.SendKeptLater("3Dconnexion Keys", log, 90000)   ' reports that could not be sent before
+            Catch
+            End Try
         End Sub
 
         Private ReadOnly _reloadIt As Action

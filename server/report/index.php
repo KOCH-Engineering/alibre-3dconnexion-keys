@@ -28,7 +28,7 @@ function step(string $what): void {
 }
 
 function done(int $code, array $a): void {
-    step($code . ' ' . ($a['ok'] ? 'saved as ' . $a['id'] . ', mail ' . ($a['mailed'] ? 'sent' : 'NOT sent') : $a['error']));
+    step($code . ' ' . (!$a['ok'] ? $a['error'] : (isset($a['hello']) ? $a['note'] : 'saved as ' . $a['id'] . ', mail ' . ($a['mailed'] ? 'sent' : 'NOT sent'))));
     http_response_code($code);
     echo json_encode($a);
     exit;
@@ -54,9 +54,28 @@ if (($_SERVER['HTTP_X_KOCH_REPORT'] ?? '') !== '1') {
     done(403, ['ok' => false, 'error' => 'Not a report.']);
 }
 
-// old reports and rate files go
-foreach (glob("$data/*.zip") ?: [] as $f) if (filemtime($f) < time() - KEEP_DAYS * 86400) @unlink($f);
+// old reports, their notes and rate files go
+if (!is_dir("$data/pending")) mkdir("$data/pending", 0700);
+foreach (array_merge(glob("$data/*.zip") ?: [], glob("$data/*.json") ?: [], glob("$data/pending/*.json") ?: []) as $f)
+    if (filemtime($f) < time() - KEEP_DAYS * 86400) @unlink($f);
 foreach (glob("$data/rate/*") ?: [] as $f) if (filemtime($f) < time() - 7200) @unlink($f);
+
+// The add-on's report number: made by the add-on, so the "hello" and the upload can be matched
+$rid = preg_match('/^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$/', $_POST['rid'] ?? '') ? $_POST['rid'] : '';
+
+// "hello" before the upload: a small request that says a report is coming. It is logged and kept in data/pending
+// until the report arrives - so a send that breaks off on the way still shows (status.php).
+if (($_POST['action'] ?? '') === 'hello') {
+    if ($rid === '') done(400, ['ok' => false, 'error' => 'No report number.']);
+    if (count(glob("$data/pending/*.json") ?: []) >= 500) done(429, ['ok' => false, 'error' => 'Too many unfinished reports.']);
+    $size = max(0, (int)($_POST['size'] ?? 0));
+    file_put_contents("$data/pending/$rid.json", json_encode([
+        'id' => $rid, 'time' => date('Y-m-d H:i:s'),
+        'product' => in_array($_POST['product'] ?? '', PRODUCTS, true) ? $_POST['product'] : 'unknown add-on',
+        'version' => preg_match('/^[0-9][0-9.]{0,14}$/', $_POST['version'] ?? '') ? $_POST['version'] : '?',
+        'size' => $size]));
+    done(200, ['ok' => true, 'hello' => $rid, 'note' => 'started ' . $rid . ', expects ' . round($size / 1024, 1) . ' KB']);
+}
 
 // rate limit per sender (the IP address is only kept as a hash, for two hours)
 $rate = "$data/rate/" . hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . date('YmdH'));
@@ -65,7 +84,15 @@ if ($count >= PER_HOUR) done(429, ['ok' => false, 'error' => 'Too many reports f
 
 // the file
 $up = $_FILES['report'] ?? null;
-if (!$up || $up['error'] !== UPLOAD_ERR_OK) done(400, ['ok' => false, 'error' => 'No report file received.']);
+if (!$up) done(400, ['ok' => false, 'error' => 'No report file received.' . ($rid !== '' ? " ($rid)" : '')]);
+if ($up['error'] !== UPLOAD_ERR_OK) {
+    $why = [UPLOAD_ERR_INI_SIZE => 'larger than the server allows', UPLOAD_ERR_FORM_SIZE => 'too large',
+            UPLOAD_ERR_PARTIAL => 'only part of it arrived - the connection broke during the upload',
+            UPLOAD_ERR_NO_FILE => 'no file in the upload', UPLOAD_ERR_NO_TMP_DIR => 'server has no temp folder',
+            UPLOAD_ERR_CANT_WRITE => 'server could not write it', UPLOAD_ERR_EXTENSION => 'stopped by a PHP extension'];
+    done(400, ['ok' => false, 'error' => 'The report file did not arrive whole: ' . ($why[$up['error']] ?? 'error ' . $up['error']) . ($rid !== '' ? " ($rid)" : '')]);
+}
+step('received ' . ($rid !== '' ? "$rid, " : '') . round($up['size'] / 1024, 1) . ' KB');
 if ($up['size'] <= 0 || $up['size'] > MAX_BYTES) done(413, ['ok' => false, 'error' => 'The report is too large.']);
 $head = file_get_contents($up['tmp_name'], false, null, 0, 4);
 if ($head !== "PK\x03\x04") done(415, ['ok' => false, 'error' => 'The report is not a zip file.']);
@@ -78,7 +105,7 @@ $note    = mb_substr(str_replace("\r", '', (string)($_POST['note'] ?? '')), 0, 4
 $alibre  = one_line((string)($_POST['alibre'] ?? ''), 120);
 $windows = one_line((string)($_POST['windows'] ?? ''), 120);
 
-$id = date('Ymd-His') . '-' . bin2hex(random_bytes(3));
+$id = ($rid !== '' && !is_file("$data/$rid.zip")) ? $rid : date('Ymd-His') . '-' . bin2hex(random_bytes(3));
 $file = "$data/$id.zip";
 if (!move_uploaded_file($up['tmp_name'], $file)) done(500, ['ok' => false, 'error' => 'The report could not be saved.']);
 file_put_contents($rate, (string)($count + 1));
@@ -103,6 +130,12 @@ $msg = "--$b\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Enco
      . "Content-Disposition: attachment; filename=\"$name\"\r\n\r\n"
      . chunk_split(base64_encode(file_get_contents($file))) . "--$b--\r\n";
 $sent = @mail(TO_ADDR, '=?UTF-8?B?' . base64_encode($subject) . '?=', $msg, $headers, '-f' . FROM_ADDR);
+
+// what status.php shows; the unfinished mark goes
+file_put_contents("$data/$id.json", json_encode(['id' => $id, 'time' => date('Y-m-d H:i:s'), 'product' => $product,
+    'version' => $version, 'size' => (int)$up['size'], 'mailed' => (bool)$sent, 'email' => $email,
+    'alibre' => $alibre, 'windows' => $windows, 'note' => mb_substr($note, 0, 600)]));
+if ($rid !== '') @unlink("$data/pending/$rid.json");
 
 // the report is saved either way; the mail is the notice
 done(200, ['ok' => true, 'id' => $id, 'mailed' => (bool)$sent]);
