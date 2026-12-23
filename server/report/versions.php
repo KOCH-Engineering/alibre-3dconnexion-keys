@@ -102,8 +102,11 @@ $first = function (string $t): string {   // the release text's first point, as 
 $b .= '<p>' . ($all ? '<a class="btn" href="versions.php">Close all</a>' : '<a class="btn" href="?open=all">Open all</a>') . '</p>';
 foreach (ADDONS as $name => $repo) {
     $rel = array_values(array_filter($cache['repos'][$repo]['data'] ?? [], fn($x) => !$x['draft']));
-    $b .= '<h2>' . h($name) . ' - ' . count($rel) . ' releases</h2>';
-    if (!$rel) { $b .= '<p class="dim">None.</p>'; continue; }
+    // the add-on itself folds too: one line with its newest version, open it for the releases
+    $top = array_values(array_filter($rel, fn($x) => !$x['prerelease']))[0] ?? null;
+    $b .= '<details class="app"' . ($all ? ' open' : '') . '><summary><b>' . h($name) . '</b> <span class="dim">· ' . count($rel) . ' releases'
+        . ($top ? ' · newest ' . h($top['tag_name']) . ', ' . $age($top['published_at']) : '') . '</span></summary>';
+    if (!$rel) { $b .= '<p class="dim">None.</p></details>'; continue; }
     foreach ($rel as $x) {
         $body = trim((string)$x['body']);
         $b .= '<details class="rel"' . ($all ? ' open' : '') . '><summary><span class="c1"><b>' . h($x['tag_name']) . '</b>'
@@ -112,7 +115,8 @@ foreach (ADDONS as $name => $repo) {
             . '<div class="notes">' . ($body !== '' ? md($body) : '<span class="dim">no text</span>')
             . '<small class="dim"><a href="' . h($x['html_url']) . '">On GitHub</a> · Files: ' . h(implode(', ', array_map(fn($a) => $a['name'], $x['assets'] ?? []))) . '</small></div></details>';
     }
+    $b .= '</details>';
 }
 
 // this page's own look: one line per release in fixed columns (version, date, first line), opened for the text
-page('Versions', $b, '.rel{background:#fff;border:1px solid #ddd;border-top:0}.rel:first-of-type{border-top:1px solid #ddd}.rel summary{padding:7px 10px;cursor:pointer;display:flex;align-items:baseline;list-style:none}.rel summary::before{content:"\25B8";width:16px;flex:none;color:#6e6e73}.rel[open] summary::before{content:"\25BE"}.rel summary::-webkit-details-marker{display:none}.rel .c1{flex:none;min-width:72px;white-space:nowrap}.rel .c2{flex:none;width:178px}.rel .c3{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rel[open] summary{background:#f7f7f7}.rel[open] .c3{white-space:normal}.rel .notes{padding:8px 14px 10px 276px}');
+page('Versions', $b, '.app{margin:14px 0 0}.app>summary{font-size:16px;padding:6px 0;cursor:pointer;list-style:none}.app>summary::before{content:"\\25B8  ";color:#6e6e73}.app[open]>summary::before{content:"\\25BE  "}.app>summary::-webkit-details-marker{display:none}.app[open]>summary{margin-bottom:6px}.rel{background:#fff;border:1px solid #ddd;border-top:0}.rel:first-of-type{border-top:1px solid #ddd}.rel summary{padding:7px 10px;cursor:pointer;display:flex;align-items:baseline;list-style:none}.rel summary::before{content:"\25B8";width:16px;flex:none;color:#6e6e73}.rel[open] summary::before{content:"\25BE"}.rel summary::-webkit-details-marker{display:none}.rel .c1{flex:none;min-width:72px;white-space:nowrap}.rel .c2{flex:none;width:192px}.rel .c3{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rel[open] summary{background:#f7f7f7}.rel[open] .c3{white-space:normal}.rel .notes{padding:8px 14px 10px 290px}');
