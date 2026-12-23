@@ -47,6 +47,16 @@ if (!is_dir("$data/rate")) mkdir("$data/rate", 0700);
 
 step('request: ' . ($_SERVER['REQUEST_METHOD'] ?? '?') . ', ' . (int)($_SERVER['CONTENT_LENGTH'] ?? 0) . ' bytes');
 
+// GET ?files: the scripts' short SHA-256, so it can be checked from outside which files are up to date.
+// Only hashes of the scripts (they are public on GitHub) - nothing about reports.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && isset($_GET['files'])) {
+    $out = [];
+    foreach (glob(__DIR__ . '/*.php') ?: [] as $f) $out[basename($f)] = substr(hash_file('sha256', $f), 0, 12);
+    ksort($out);
+    echo json_encode(['files' => $out]);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     done(405, ['ok' => false, 'error' => 'This address receives problem reports from the KOCH Engineering add-ons for Alibre Design.']);
 }
