@@ -1,10 +1,14 @@
 <?php
-// KOCH Engineering - private page: the add-ons' versions and when they were released. Only for Henrik (login: auth.php).
+// KOCH Engineering - public page: the add-ons' versions, when they were released and what each brought.
+// Open to anyone (share the link). Logged in (status.php), Henrik also sees pre-releases, unreleased add-ons,
+// reminders and the menu. Only the reports and logs (status.php) need the login.
 //
 // Asks GitHub itself (the releases the add-ons' own update check reads), kept 15 minutes in data/versions-cache.json
 // so GitHub's limit for unsigned requests (60 an hour) is never near. Changes nothing.
 
-require __DIR__ . '/auth.php';
+$public = true;
+require __DIR__ . '/common.php';
+$in = logged_in();
 
 const ADDONS = ['3Dconnexion Keys' => 'alibre-3dconnexion-keys', 'Export Parts' => 'alibre-export-parts',
                 'Send to Slicer' => 'alibre-send-to-slicer', 'KOCH Tools' => 'alibre-koch-tools'];
@@ -31,7 +35,7 @@ function github(string $path): array {
 
 $cacheFile = "$data/versions-cache.json";
 $cache = is_file($cacheFile) ? json_decode((string)file_get_contents($cacheFile), true) : null;
-$fresh = isset($_GET['fresh']);
+$fresh = isset($_GET['fresh']) && ($in || time() - ($cache['at'] ?? 0) > 60);   // others at most once a minute
 if (!$cache || $fresh || time() - ($cache['at'] ?? 0) > CACHE_MIN * 60) {
     $new = ['at' => time(), 'repos' => []];
     foreach (ADDONS as $name => $repo) $new['repos'][$repo] = github("$repo/releases?per_page=100");
@@ -72,23 +76,24 @@ $when = function (?string $iso): string {
     return date('Y-m-d H:i', $t) . ' <small>(' . ($d === 0 ? 'today' : ($d === 1 ? 'yesterday' : "$d days ago")) . ')</small>';
 };
 
-$b = '<div class="top"><div><h1>Versions</h1><small>From GitHub ' . date('Y-m-d H:i', $cache['at'])
-   . ' · asked again every ' . CACHE_MIN . ' minutes · <a href="?fresh=1">ask now</a></small></div><div>' . menu('versions.php') . '</div></div>';
+$b = '<div class="top"><div><h1>KOCH Engineering add-ons for Alibre Design - versions</h1><small>From GitHub ' . date('Y-m-d H:i', $cache['at'])
+   . ' · asked again every ' . CACHE_MIN . ' minutes · <a href="?fresh=1">ask now</a></small></div><div>' . ($in ? menu('versions.php') : '') . '</div></div>';
 
 // overview: what users are offered
-$b .= '<h2>What the add-ons offer as update now</h2><table><tr><th>Add-on</th><th>Version</th><th>Released</th><th>Note</th></tr>';
+$b .= '<h2>' . ($in ? 'What the add-ons offer as update now' : 'Current versions') . '</h2><table><tr><th>Add-on</th><th>Version</th><th>Released</th>' . ($in ? '<th>Note</th>' : '') . '</tr>';
 foreach (ADDONS as $name => $repo) {
     $r = $cache['repos'][$repo] ?? [];
     $rel = array_values(array_filter($r['data'] ?? [], fn($x) => !$x['draft']));
     $latest = array_values(array_filter($rel, fn($x) => !$x['prerelease']))[0] ?? null;
-    $pre = array_filter($rel, fn($x) => $x['prerelease']);
+    if (!$latest && !$in) continue;   // not released yet: only for Henrik
+    $pre = $in ? array_filter($rel, fn($x) => $x['prerelease']) : [];
     $notes = [];
     if (isset($r['error'])) $notes[] = '<span class="bad">' . h($r['error']) . '</span>';
     if (isset($r['stale'])) $notes[] = '<span class="bad">GitHub did not answer (' . h($r['stale']) . ') - older data</span>';
     if ($pre) $notes[] = '<span class="bad">pre-release still there: ' . h(implode(', ', array_map(fn($x) => $x['tag_name'], $pre))) . ' - delete it and its tag after the real release</span>';
     $b .= '<tr><td><b>' . h($name) . '</b><br><small><a href="https://github.com/KOCH-Engineering/' . h($repo) . '/releases">' . h($repo) . '</a></small></td>'
         . '<td>' . ($latest ? '<a href="' . h($latest['html_url']) . '">' . h($latest['tag_name']) . '</a>' : '<span class="dim">not released yet</span>') . '</td>'
-        . '<td>' . ($latest ? $when($latest['published_at']) : '') . '</td><td>' . implode('<br>', $notes) . '</td></tr>';
+        . '<td>' . ($latest ? $when($latest['published_at']) : '') . '</td>' . ($in ? '<td>' . implode('<br>', $notes) . '</td>' : '') . '</tr>';
 }
 $b .= '</table>';
 
@@ -101,7 +106,8 @@ $first = function (string $t): string {   // the release text's first point, as 
 };
 $b .= '<p>' . ($all ? '<a class="btn" href="versions.php">Close all</a>' : '<a class="btn" href="?open=all">Open all</a>') . '</p>';
 foreach (ADDONS as $name => $repo) {
-    $rel = array_values(array_filter($cache['repos'][$repo]['data'] ?? [], fn($x) => !$x['draft']));
+    $rel = array_values(array_filter($cache['repos'][$repo]['data'] ?? [], fn($x) => !$x['draft'] && ($in || !$x['prerelease'])));
+    if (!$rel && !$in) continue;
     // the add-on itself folds too: one line with its newest version, open it for the releases
     $top = array_values(array_filter($rel, fn($x) => !$x['prerelease']))[0] ?? null;
     $b .= '<details class="app"' . ($all ? ' open' : '') . '><summary><b>' . h($name) . '</b> <span class="dim">· ' . count($rel) . ' releases'
@@ -119,4 +125,4 @@ foreach (ADDONS as $name => $repo) {
 }
 
 // this page's own look: one line per release in fixed columns (version, date, first line), opened for the text
-page('Versions', $b, '.app{margin:14px 0 0}.app>summary{font-size:16px;padding:6px 0;cursor:pointer;list-style:none}.app>summary::before{content:"\\25B8  ";color:#6e6e73}.app[open]>summary::before{content:"\\25BE  "}.app>summary::-webkit-details-marker{display:none}.app[open]>summary{margin-bottom:6px}.rel{background:#fff;border:1px solid #ddd;border-top:0}.rel:first-of-type{border-top:1px solid #ddd}.rel summary{padding:7px 10px;cursor:pointer;display:flex;align-items:baseline;list-style:none}.rel summary::before{content:"\25B8";width:16px;flex:none;color:#6e6e73}.rel[open] summary::before{content:"\25BE"}.rel summary::-webkit-details-marker{display:none}.rel .c1{flex:none;min-width:72px;white-space:nowrap}.rel .c2{flex:none;width:192px}.rel .c3{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rel[open] summary{background:#f7f7f7}.rel[open] .c3{white-space:normal}.rel .notes{padding:8px 14px 10px 290px}');
+page('KOCH Engineering add-ons - versions', $b, '.app{margin:14px 0 0}.app>summary{font-size:16px;padding:6px 0;cursor:pointer;list-style:none}.app>summary::before{content:"\\25B8  ";color:#6e6e73}.app[open]>summary::before{content:"\\25BE  "}.app>summary::-webkit-details-marker{display:none}.app[open]>summary{margin-bottom:6px}.rel{background:#fff;border:1px solid #ddd;border-top:0}.rel:first-of-type{border-top:1px solid #ddd}.rel summary{padding:7px 10px;cursor:pointer;display:flex;align-items:baseline;list-style:none}.rel summary::before{content:"\25B8";width:16px;flex:none;color:#6e6e73}.rel[open] summary::before{content:"\25BE"}.rel summary::-webkit-details-marker{display:none}.rel .c1{flex:none;min-width:72px;white-space:nowrap}.rel .c2{flex:none;width:192px}.rel .c3{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rel[open] summary{background:#f7f7f7}.rel[open] .c3{white-space:normal}.rel .notes{padding:8px 14px 10px 290px}');

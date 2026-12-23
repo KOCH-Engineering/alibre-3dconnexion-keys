@@ -5,7 +5,7 @@
 // It only reads data/ - it changes and deletes nothing. Not linked from anywhere; noindex.
 
 const KEEP_DAYS = 90;
-require __DIR__ . '/auth.php';
+require __DIR__ . '/auth.php';   // reports and logs: login
 
 // downloads
 $idRe = '/^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$/';
