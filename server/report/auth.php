@@ -26,7 +26,7 @@ session_name('kochstatus');
 session_start();
 
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
-function page(string $title, string $body): void {
+function page(string $title, string $body, string $css = ''): void {   // $css: the page's own styles
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
        . '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' . h($title) . '</title><style>'
        . 'body{font:14px/1.45 system-ui,Segoe UI,sans-serif;margin:24px;color:#1d1d1f;background:#fafafa}'
@@ -35,8 +35,8 @@ function page(string $title, string $body): void {
        . 'th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #eee;vertical-align:top}th{background:#f2f2f2;font-weight:600}'
        . 'a.btn,button{display:inline-block;padding:4px 10px;border:1px solid #c45a00;border-radius:4px;color:#c45a00;background:#fff;'
        . 'text-decoration:none;font:inherit;cursor:pointer}pre{background:#fff;border:1px solid #ddd;padding:10px;overflow:auto;font-size:12px}'
-       . '.bad{color:#b00020;font-weight:600}.ok{color:#1b7f3a}input{font:inherit;padding:5px 8px}.top{display:flex;justify-content:space-between}.on{background:#c45a00;color:#fff}.rel{background:#fff;border:1px solid #ddd;border-top:0}.rel:first-of-type{border-top:1px solid #ddd}.rel summary{padding:7px 10px;cursor:pointer;display:flex;align-items:baseline;list-style:none}.rel summary::before{content:"\25B8";width:16px;flex:none;color:#6e6e73}.rel[open] summary::before{content:"\25BE"}.rel summary::-webkit-details-marker{display:none}.rel .c1{flex:none;min-width:72px;white-space:nowrap;padding-right:6px}.rel .c2{flex:none;width:178px}.rel .c3{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rel[open] summary{background:#f7f7f7}.rel[open] .c3{white-space:normal}.rel .notes{padding:8px 14px 10px 276px}.notes p{margin:0 0 6px}.notes ul{margin:0 0 6px;padding-left:20px}code{background:#f2f2f2;padding:0 3px}'
-       . '</style></head><body>' . $body . '</body></html>';
+       . '.bad{color:#b00020;font-weight:600}.ok{color:#1b7f3a}input{font:inherit;padding:5px 8px}.top{display:flex;justify-content:space-between}.on{background:#c45a00;color:#fff}.notes p{margin:0 0 6px}.notes ul{margin:0 0 6px;padding-left:20px}code{background:#f2f2f2;padding:0 3px}'
+       . $css . '</style></head><body>' . $body . '</body></html>';
     exit;
 }
 
