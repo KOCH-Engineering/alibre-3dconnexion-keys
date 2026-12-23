@@ -60,6 +60,12 @@ foreach (array_merge(glob("$data/*.zip") ?: [], glob("$data/*.json") ?: [], glob
     if (filemtime($f) < time() - KEEP_DAYS * 86400) @unlink($f);
 foreach (glob("$data/rate/*") ?: [] as $f) if (filemtime($f) < time() - 7200) @unlink($f);
 
+// larger than PHP takes at all: then PHP drops the whole upload, fields included - say so, not just "no file"
+function ini_bytes(string $v): int { $n = (int)$v; $u = strtolower(substr(trim($v), -1));
+    return $u === 'g' ? $n << 30 : ($u === 'm' ? $n << 20 : ($u === 'k' ? $n << 10 : $n)); }
+if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > ini_bytes((string)ini_get('post_max_size')) && ini_bytes((string)ini_get('post_max_size')) > 0)
+    done(413, ['ok' => false, 'error' => 'The report is larger than this server takes (' . ini_get('post_max_size') . ').']);
+
 // The add-on's report number: made by the add-on, so the "hello" and the upload can be matched
 $rid = preg_match('/^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$/', $_POST['rid'] ?? '') ? $_POST['rid'] : '';
 

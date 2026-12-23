@@ -127,6 +127,9 @@ usort($reports, fn($a, $b) => strcmp($b['id'], $a['id']));
 $b = '<div class="top"><div><h1>Report status</h1><small>' . date('Y-m-d H:i:s') . ' · reports are kept ' . KEEP_DAYS . ' days</small></div>'
    . '<div><a class="btn" href="?">Refresh</a> <a class="btn" href="?logout=1">Log out</a></div></div>';
 
+$b .= '<p class="dim">This server takes reports up to ' . h(ini_get('upload_max_filesize')) . ' (upload) / ' . h(ini_get('post_max_size'))
+    . ' (whole request); the script itself up to 10 MB. Reports are usually 40-110 KB.</p>';
+
 $b .= '<h2>Started, not finished (' . count($pending) . ')</h2>';
 if (!$pending) $b .= '<p class="dim">None - every send that started also arrived.</p>';
 else {
