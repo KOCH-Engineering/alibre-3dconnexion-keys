@@ -34,7 +34,7 @@ $cache = is_file($cacheFile) ? json_decode((string)file_get_contents($cacheFile)
 $fresh = isset($_GET['fresh']);
 if (!$cache || $fresh || time() - ($cache['at'] ?? 0) > CACHE_MIN * 60) {
     $new = ['at' => time(), 'repos' => []];
-    foreach (ADDONS as $name => $repo) $new['repos'][$repo] = github("$repo/releases?per_page=15");
+    foreach (ADDONS as $name => $repo) $new['repos'][$repo] = github("$repo/releases?per_page=100");
     // keep the old data for a repo GitHub did not answer for
     foreach ($new['repos'] as $repo => $r) if (isset($r['error']) && isset($cache['repos'][$repo]['data'])) $new['repos'][$repo] = $cache['repos'][$repo] + ['stale' => $r['error']];
     file_put_contents($cacheFile, json_encode($new), LOCK_EX);
@@ -48,6 +48,7 @@ function md(string $t): string {
         $l = h(rtrim($line));
         $l = preg_replace('/\*\*(.+?)\*\*/', '<b>$1</b>', $l);
         $l = preg_replace('/`([^`]+)`/', '<code>$1</code>', $l);
+        $l = preg_replace('/(?<![\w*])\*([^*\s][^*]*?)\*(?![\w*])/', '<i>$1</i>', $l);
         $l = preg_replace('/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/', '<a href="$2">$1</a>', $l);
         if (preg_match('/^\s*[-*] (.*)$/', $l, $m)) { if (!$inList) { $out .= '<ul>'; $inList = true; } $out .= '<li>' . $m[1] . '</li>'; continue; }
         if ($inList) { $out .= '</ul>'; $inList = false; }
@@ -101,13 +102,13 @@ $first = function (string $t): string {   // the release text's first point, as 
 $b .= '<p>' . ($all ? '<a class="btn" href="versions.php">Close all</a>' : '<a class="btn" href="?open=all">Open all</a>') . '</p>';
 foreach (ADDONS as $name => $repo) {
     $rel = array_values(array_filter($cache['repos'][$repo]['data'] ?? [], fn($x) => !$x['draft']));
-    $b .= '<h2>' . h($name) . ' - last ' . count($rel) . ' releases</h2>';
+    $b .= '<h2>' . h($name) . ' - ' . count($rel) . ' releases</h2>';
     if (!$rel) { $b .= '<p class="dim">None.</p>'; continue; }
     foreach ($rel as $x) {
         $body = trim((string)$x['body']);
-        $b .= '<details class="rel"' . ($all ? ' open' : '') . '><summary><b>' . h($x['tag_name']) . '</b>'
-            . ($x['prerelease'] ? ' <span class="bad">pre-release</span>' : '')
-            . ' <span class="dim">' . $age($x['published_at']) . '</span> &nbsp;' . h($first($body)) . '</summary>'
+        $b .= '<details class="rel"' . ($all ? ' open' : '') . '><summary><span class="c1"><b>' . h($x['tag_name']) . '</b>'
+            . ($x['prerelease'] ? ' <span class="bad">pre</span>' : '') . '</span>'
+            . '<span class="c2 dim">' . $age($x['published_at']) . '</span><span class="c3">' . h($first($body)) . '</span></summary>'
             . '<div class="notes">' . ($body !== '' ? md($body) : '<span class="dim">no text</span>')
             . '<small class="dim"><a href="' . h($x['html_url']) . '">On GitHub</a> · Files: ' . h(implode(', ', array_map(fn($a) => $a['name'], $x['assets'] ?? []))) . '</small></div></details>';
     }
