@@ -84,18 +84,26 @@ foreach (ADDONS as $name => $repo) {
 }
 $b .= '</table>';
 
-// history per add-on
+// history per add-on: one line per release, open it for the whole text (no script - ?open=all opens them all)
+$all = isset($_GET['open']);
+$first = function (string $t): string {   // the release text's first point, as one plain line
+    foreach (preg_split('/\r?\n/', $t) as $l) if (preg_match('/^\s*[-*] (.+)$/', $l, $m)) { $t = $m[1]; break; }
+    $t = trim(preg_replace('/[*`#]|\[([^\]]+)\]\([^)]*\)/', '$1', $t));
+    return mb_strlen($t) > 120 ? mb_substr($t, 0, 120) . '…' : $t;
+};
+$b .= '<p>' . ($all ? '<a class="btn" href="versions.php">Close all</a>' : '<a class="btn" href="?open=all">Open all</a>') . '</p>';
 foreach (ADDONS as $name => $repo) {
     $rel = array_values(array_filter($cache['repos'][$repo]['data'] ?? [], fn($x) => !$x['draft']));
     $b .= '<h2>' . h($name) . ' - last ' . count($rel) . ' releases</h2>';
     if (!$rel) { $b .= '<p class="dim">None.</p>'; continue; }
-    $b .= '<table><tr><th style="width:150px">Version</th><th style="width:170px">Released</th><th>What it brought</th></tr>';
-    foreach ($rel as $x)
-        $b .= '<tr><td><a href="' . h($x['html_url']) . '"><b>' . h($x['tag_name']) . '</b></a>' . ($x['prerelease'] ? '<br><span class="bad">pre-release</span>' : '') . '</td>'
-            . '<td>' . $when($x['published_at']) . '</td>'
-            . '<td class="notes">' . (trim((string)$x['body']) !== '' ? md((string)$x['body']) : '<span class="dim">no text</span>')
-            . '<small class="dim">Files: ' . h(implode(', ', array_map(fn($a) => $a['name'], $x['assets'] ?? []))) . '</small></td></tr>';
-    $b .= '</table>';
+    foreach ($rel as $x) {
+        $body = trim((string)$x['body']);
+        $b .= '<details class="rel"' . ($all ? ' open' : '') . '><summary><b>' . h($x['tag_name']) . '</b>'
+            . ($x['prerelease'] ? ' <span class="bad">pre-release</span>' : '')
+            . ' <span class="dim">' . date('Y-m-d', strtotime($x['published_at'])) . '</span> &nbsp;' . h($first($body)) . '</summary>'
+            . '<div class="notes">' . ($body !== '' ? md($body) : '<span class="dim">no text</span>')
+            . '<small class="dim"><a href="' . h($x['html_url']) . '">On GitHub</a> · Files: ' . h(implode(', ', array_map(fn($a) => $a['name'], $x['assets'] ?? []))) . '</small></div></details>';
+    }
 }
 
 page('Versions', $b);
