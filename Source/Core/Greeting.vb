@@ -108,7 +108,10 @@ Namespace Koch3DconnexionKeys
         ''' <summary>The key picture (24x24 PNG, drawn by tools/greeting_icons.py, in the DLL).</summary>
         Public Shared Function Png(f As KeyFunction) As Byte()
             Try
-                Dim name = "greeting-" & f.Command.Substring(CommandPrefix.Length) & ".png"
+                Dim sound = f.Command.Substring(CommandPrefix.Length)
+                ' "Tree trimmed" shows the Christmas tree - the only tree once "Over the trees" made room for Back to work
+                If sound = "xmas10" Then sound = "xmas4"
+                Dim name = "greeting-" & sound & ".png"
                 Using s = GetType(Greeting).Assembly.GetManifestResourceStream(name)
                     If s Is Nothing Then Return Nothing
                     Using ms As New MemoryStream()
