@@ -417,6 +417,13 @@ Namespace Koch3DconnexionKeys
             _runner.SetMap(_settings, _hidden)
             KeySound.Enabled = _settings.ClickSound
             Greeting.Prepare(Greeting.Active(_settings.Greeting))
+            Greeting.EndGreeting = Sub()
+                                       _settings.Greeting = ""
+                                       _settings.Save()
+                                       UpdateRunner()
+                                       If _applied <> "" Then WriteProfile(_settings, _hidden, _applied, "")
+                                       _log("Season greeting: turned off with Sound off - your own keys are back")
+                                   End Sub
             Jingle.Log = _log
             If _hidden.Count > 0 Then _log(_hidden.Count & " functions are run by the add-on")
         End Sub

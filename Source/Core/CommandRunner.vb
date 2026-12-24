@@ -123,7 +123,7 @@ Namespace Koch3DconnexionKeys
                                     _down.Add(k.vkCode)
                                     Dim fn = f
                                     If Greeting.IsGreeting(fn) Then              ' the season greeting: its jingle, nothing else
-                                        Greeting.Press(fn)
+                                        _invoker.BeginInvoke(New MethodInvoker(Sub() Greeting.Press(fn)))
                                         Return New IntPtr(1)
                                     End If
                                     KeySound.Play()

@@ -120,13 +120,30 @@ Namespace Koch3DconnexionKeys
             End Try
         End Function
 
-        ''' <summary>A greeting key was pressed: its tune - or, on the last key, the music stops.</summary>
+        ''' <summary>Turns the greeting off and writes your own keys back (set by Plugin).</summary>
+        Public Shared EndGreeting As Action
+        Private Shared _lastQuietStop As DateTime = DateTime.MinValue
+
+        ''' <summary>A greeting key was pressed: its tune. The last key, Sound off: stops the tune - and pressed twice
+        ''' while it is quiet, ends the greeting and your own keys are back (Henrik 2026-12-24: "en knap som sætter dette
+        ''' off og normale ikoner vises").</summary>
         Public Shared Sub Press(f As KeyFunction)
             Dim sound = f.Command.Substring(CommandPrefix.Length)
-            If sound = "stop" Then
-                Jingle.StopPlaying()
-            Else
+            If sound <> "stop" Then
                 Jingle.Play(sound)
+                Return
+            End If
+            If Jingle.IsPlaying Then
+                Jingle.StopPlaying()
+                Return
+            End If
+            If (DateTime.Now - _lastQuietStop).TotalSeconds < 8 Then        ' 8 s: in the radial menu it takes opening it again
+                _lastQuietStop = DateTime.MinValue
+                EndGreeting?.Invoke()
+                Toast.Show("Your own keys are back. The greeting can be turned on again in Settings… > Season greeting")
+            Else
+                _lastQuietStop = DateTime.Now
+                Toast.Show("Press Sound off again to go back to your own keys")
             End If
         End Sub
 

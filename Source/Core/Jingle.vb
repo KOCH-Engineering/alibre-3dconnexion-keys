@@ -30,6 +30,7 @@ Namespace Koch3DconnexionKeys
                                                  _player?.Stop()
                                                  _player = New SoundPlayer(New MemoryStream(wav))
                                                  _player.Play()
+                                                 _playingUntil = DateTime.Now.AddSeconds((wav.Length - 44) / (Rate * 2.0))
                                              End SyncLock
                                          Catch ex As Exception
                                              Log("Greeting sound failed: " & ex.Message)
@@ -37,11 +38,21 @@ Namespace Koch3DconnexionKeys
                                      End Sub)
         End Sub
 
+        Private Shared _playingUntil As DateTime = DateTime.MinValue
+
+        ''' <summary>True while a tune is playing.</summary>
+        Public Shared ReadOnly Property IsPlaying As Boolean
+            Get
+                Return DateTime.Now < _playingUntil
+            End Get
+        End Property
+
         ''' <summary>Stops the tune that is playing (the greeting's "Sound off" key).</summary>
         Public Shared Sub StopPlaying()
             Try
                 SyncLock _cache
                     _player?.Stop()
+                    _playingUntil = DateTime.MinValue
                 End SyncLock
             Catch
             End Try
