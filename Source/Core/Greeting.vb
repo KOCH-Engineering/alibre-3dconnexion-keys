@@ -48,22 +48,23 @@ Namespace Koch3DconnexionKeys
         End Function
 
         ' Which sound (and picture) is on which key: the story left to right, top to bottom, and the last key stops the
-        ' music (Henrik 2026-12-24: "en af knapperne til at være sluk lyd ... den sidste"; "Sleigh packed" and
-        ' "Up we go" made room for it). Sounds and pictures are named after Jingle.vb's sounds, "stop" = Sound off.
-        Private Shared ReadOnly XmasOrder As String() = {"xmas1", "xmas3", "xmas4", "xmas5", "xmas6", "xmas7",
-                                                         "xmas8", "xmas9", "xmas10", "xmas11", "xmas12", "stop"}
+        ' music, the very last brings your own keys back - one press, the name says it (Henrik 2026-12-24: "sluk lyd";
+        ' "det ved folk jo ikke!"). Sounds and pictures are named after Jingle.vb's sounds, "stop" = Sound off,
+        ' "mykeys" = My keys.
+        Private Shared ReadOnly XmasOrder As String() = {"xmas1", "xmas3", "xmas5", "xmas6", "xmas7", "xmas8",
+                                                         "xmas9", "xmas10", "xmas11", "xmas12", "stop", "mykeys"}
         Private Shared ReadOnly NyOrder As String() = {"ny1", "ny2", "ny3", "ny4", "ny6", "ny7",
-                                                       "ny8", "ny9", "ny10", "ny11", "ny12", "stop"}
+                                                       "ny8", "ny10", "ny11", "ny12", "stop", "mykeys"}
         Private Shared ReadOnly Names As New Dictionary(Of String, String) From {
             {"xmas1", "Ho ho ho!"}, {"xmas3", "Rudolph ready"}, {"xmas4", "Over the trees"}, {"xmas5", "Follow the star"},
             {"xmas6", "A gift for you"}, {"xmas7", "Let it snow"}, {"xmas8", "Stockings hung"}, {"xmas9", "Deck the halls"},
             {"xmas10", "Tree trimmed"}, {"xmas11", "Silent night"}, {"xmas12", "Merry Christmas!"},
             {"ny1", "Fireworks"}, {"ny2", "Midnight"}, {"ny3", "Pop the cork"}, {"ny4", "Cheers!"}, {"ny6", "Confetti"},
             {"ny7", "Auld lang syne"}, {"ny8", "Sing along"}, {"ny9", "Old friends"}, {"ny10", "With love"},
-            {"ny11", "A cup of kindness"}, {"ny12", "Happy New Year!"}, {"stop", "Sound off"}}
-        ' the radial menu's eight slots: which keys, clockwise from the top - Sound off last
-        Private Shared ReadOnly XmasRadial As Integer() = {1, 2, 3, 5, 8, 10, 11, 12}
-        Private Shared ReadOnly NyRadial As Integer() = {1, 2, 3, 4, 5, 10, 11, 12}
+            {"ny11", "A cup of kindness"}, {"ny12", "Happy New Year!"}, {"stop", "Sound off"}, {"mykeys", "My keys"}}
+        ' the radial menu's eight slots: which keys, clockwise from the top - Sound off and My keys last
+        Private Shared ReadOnly XmasRadial As Integer() = {1, 2, 4, 7, 9, 10, 11, 12}
+        Private Shared ReadOnly NyRadial As Integer() = {1, 2, 3, 4, 9, 10, 11, 12}
 
         Private Shared Function Abbrev(kind As String) As String
             Return If(kind = NewYear, "ny", "xmas")
@@ -125,35 +126,26 @@ Namespace Koch3DconnexionKeys
         ''' <summary>Shows the speech bubble again (Settings > "Show greeting"; set by Plugin). The argument is told
         ''' which greeting "Try it!" turned on, so the open settings window shows it too.</summary>
         Public Shared ShowBubbleAgain As Action(Of Action(Of String))
-        Private Shared _lastQuietStop As DateTime = DateTime.MinValue
-
-        ''' <summary>A greeting key was pressed: its tune. The last key, Sound off: stops the tune - and pressed twice
-        ''' while it is quiet, ends the greeting and your own keys are back (Henrik 2026-12-24: "en knap som sætter dette
-        ''' off og normale ikoner vises").</summary>
+        ''' <summary>A greeting key was pressed: its tune; Sound off stops it; My keys ends the greeting and your own
+        ''' keys are back.</summary>
         Public Shared Sub Press(f As KeyFunction)
             Dim sound = f.Command.Substring(CommandPrefix.Length)
-            If sound <> "stop" Then
-                Jingle.Play(sound)
-                Return
-            End If
-            If Jingle.IsPlaying Then
-                Jingle.StopPlaying()
-                Return
-            End If
-            If (DateTime.Now - _lastQuietStop).TotalSeconds < 8 Then        ' 8 s: in the radial menu it takes opening it again
-                _lastQuietStop = DateTime.MinValue
-                EndGreeting?.Invoke()
-                Toast.Show("Your own keys are back. The greeting can be turned on again in Settings… > Greeting")
-            Else
-                _lastQuietStop = DateTime.Now
-                Toast.Show("Press Sound off again to go back to your own keys")
-            End If
+            Select Case sound
+                Case "stop"
+                    Jingle.StopPlaying()
+                Case "mykeys"
+                    Jingle.StopPlaying()
+                    EndGreeting?.Invoke()
+                    Toast.Show("Your own keys are back. The greeting can be turned on again in Settings… > Greeting")
+                Case Else
+                    Jingle.Play(sound)
+            End Select
         End Sub
 
         ''' <summary>Makes the greeting's sounds in the background, so the first press plays at once.</summary>
         Public Shared Sub Prepare(kind As String)
             If kind = "" Then Return
-            Dim ks = KeyFunctions(kind).Select(Function(f) f.Command.Substring(CommandPrefix.Length)).Where(Function(k) k <> "stop").ToList()
+            Dim ks = KeyFunctions(kind).Select(Function(f) f.Command.Substring(CommandPrefix.Length)).Where(Function(k) k <> "stop" AndAlso k <> "mykeys").ToList()
             Threading.Tasks.Task.Run(Sub()
                                          For Each k In ks
                                              Try

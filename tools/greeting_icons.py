@@ -344,8 +344,17 @@ def sound_off(ctx):
     line(ctx, [(22, 8.5), (16.5, 15.5)], (0.9, 0.1, 0.1), 2.4)
 
 
+def my_keys(ctx):
+    """A U-turn arrow over a key: back to your own keys."""
+    rrect(ctx, 3, 13, 18, 9, 2, (0.35, 0.38, 0.45))
+    rrect(ctx, 4.5, 14.2, 15, 6, 1.4, (0.62, 0.65, 0.72))
+    ctx.move_to(17, 11); ctx.line_to(17, 7); ctx.curve_to(17, 2.5, 8, 2.5, 8, 7); ctx.line_to(8, 9.5)
+    c(ctx, (0.1, 0.45, 0.9)); ctx.set_line_width(2.4); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.stroke()
+    poly(ctx, [(4.5, 8.5), (11.5, 8.5), (8, 12.5)], (0.1, 0.45, 0.9))
+
+
 ICONS = {
-    "stop": sound_off,
+    "stop": sound_off, "mykeys": my_keys,
     "xmas1": santa, "xmas2": sleigh, "xmas3": reindeer, "xmas4": tree, "xmas5": christmas_star, "xmas6": gift,
     "xmas7": snowflake, "xmas8": stocking, "xmas9": holly, "xmas10": ornament, "xmas11": candle, "xmas12": bell,
     "ny1": fireworks, "ny2": clock, "ny3": champagne, "ny4": glasses, "ny5": rocket, "ny6": confetti,

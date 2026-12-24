@@ -365,7 +365,7 @@ Namespace Koch3DconnexionKeys
                 _greeting.SelectedIndex = If(_settings.Greeting = Greeting.Christmas, 1, If(_settings.Greeting = Greeting.NewYear, 2, 0))
                 r2Tip.SetToolTip(_greeting, "A Christmas or New Year greeting on the SpaceMouse until 6 January:" & vbCrLf &
                                             "twelve small pictures on the Enterprise's keys (or eight in the radial menu)," & vbCrLf &
-                                            "each key plays a tune, the last one stops it. Christmas turns into New Year on 30 December." & vbCrLf & "Off: your own keys are back.")
+                                            "each key plays a tune; Sound off stops it, My keys brings your own keys back." & vbCrLf & "Christmas turns into New Year on 30 December." & vbCrLf & "Off: your own keys are back.")
                 Controls.Add(_greeting)
                 ' the invitation again, for whoever wants it (Henrik 2026-12-24)
                 Dim again As New LinkLabel With {.Text = "Show greeting", .AutoSize = True, .Location = New Point(Ui.Px(638), Ui.Px(626))}

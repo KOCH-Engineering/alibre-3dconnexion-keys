@@ -126,8 +126,8 @@ Namespace Koch3DconnexionKeys
             If _turnedOn Then
                 title = "Now press a key!"
                 body = If(_enterprise,
-                          "Every key on your SpaceMouse plays a tune. The last key, Sound off, stops it - pressed twice, your own keys are back.",
-                          "Press MENU on your SpaceMouse (the left button on a Compact) and pick a slot - each plays a tune. Sound off twice: your own menu is back.")
+                          "Every key on your SpaceMouse plays a tune. Sound off stops it, My keys brings your own keys back.",
+                          "Press MENU on your SpaceMouse (the left button on a Compact) and pick a slot - each plays a tune. My keys brings your own menu back.")
             End If
             Using tf = Ui.F(13.0F, FontStyle.Bold), bf = Ui.F(9.0F), red As New SolidBrush(Color.FromArgb(&HC0, &H10, &H18)),
                   dark As New SolidBrush(Color.FromArgb(&H30, &H30, &H30))
