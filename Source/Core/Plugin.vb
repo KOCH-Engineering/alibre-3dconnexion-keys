@@ -152,6 +152,13 @@ Namespace Koch3DconnexionKeys
 
         ' ---------------------------------------------------------------- season greeting invitation (GreetingBubble.vb)
 
+        ''' <summary>The mode to write the keys for now - also while the settings window is open (its preview clears _applied).</summary>
+        Private Function ModeNow() As String
+            If _applied <> "" Then Return _applied
+            If _lastMode <> "" Then Return _lastMode
+            Return "Part"
+        End Function
+
         Private _bubbleTicks As Integer
         Private _bubbleShown As Boolean
 
@@ -181,7 +188,8 @@ Namespace Koch3DconnexionKeys
                                              _settings.Greeting = kind
                                              _settings.Save()
                                              UpdateRunner()
-                                             If _applied <> "" Then WriteProfile(_settings, _hidden, _applied, "")
+                                             WriteProfile(_settings, _hidden, ModeNow(), "")
+                                             Greeting.RaiseChanged(kind)
                                              _log("Season greeting: '" & kind & "' turned on from the speech bubble")
                                              turnedOn?.Invoke(kind)
                                          End Sub
@@ -436,8 +444,9 @@ Namespace Koch3DconnexionKeys
                                        _settings.Greeting = ""
                                        _settings.Save()
                                        UpdateRunner()
-                                       If _applied <> "" Then WriteProfile(_settings, _hidden, _applied, "")
-                                       _log("Season greeting: turned off with Sound off - your own keys are back")
+                                       WriteProfile(_settings, _hidden, ModeNow(), "")
+                                       Greeting.RaiseChanged("")
+                                       _log("Season greeting: turned off with Back to work - your own keys are back")
                                    End Sub
             Jingle.Log = _log
             If _hidden.Count > 0 Then _log(_hidden.Count & " functions are run by the add-on")

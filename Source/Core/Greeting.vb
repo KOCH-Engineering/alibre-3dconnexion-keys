@@ -123,6 +123,12 @@ Namespace Koch3DconnexionKeys
 
         ''' <summary>Turns the greeting off and writes your own keys back (set by Plugin).</summary>
         Public Shared EndGreeting As Action
+        ''' <summary>The greeting was turned on or off outside the settings window (speech bubble, Back to work) - an
+        ''' open settings window shows it, so its Save does not undo it.</summary>
+        Public Shared Event Changed(kind As String)
+        Public Shared Sub RaiseChanged(kind As String)
+            RaiseEvent Changed(kind)
+        End Sub
         ''' <summary>Shows the speech bubble again (Settings > "Show greeting"; set by Plugin). The argument is told
         ''' which greeting "Try it!" turned on, so the open settings window shows it too.</summary>
         Public Shared ShowBubbleAgain As Action(Of Action(Of String))

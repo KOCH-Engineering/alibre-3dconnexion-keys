@@ -370,7 +370,9 @@ Namespace Koch3DconnexionKeys
                 ' the invitation again, for whoever wants it (Henrik 2026-12-24)
                 Dim again As New LinkLabel With {.Text = "Show greeting", .AutoSize = True, .Location = New Point(Ui.Px(638), Ui.Px(626))}
                 r2Tip.SetToolTip(again, "Show the season greeting's speech bubble again")
-                AddHandler again.LinkClicked, Sub() Greeting.ShowBubbleAgain?.Invoke(Sub(k) _greeting.SelectedIndex = If(k = Greeting.NewYear, 2, 1))
+                AddHandler again.LinkClicked, Sub() Greeting.ShowBubbleAgain?.Invoke(Nothing)
+                AddHandler Greeting.Changed, AddressOf OnGreetingChanged
+                AddHandler FormClosed, Sub() RemoveHandler Greeting.Changed, AddressOf OnGreetingChanged
                 Controls.Add(again)
             End If
 
@@ -1233,6 +1235,12 @@ Namespace Koch3DconnexionKeys
         End Sub
 
         Private _greeting As ComboBox
+
+        Private Sub OnGreetingChanged(kind As String)
+            If _greeting Is Nothing OrElse _greeting.IsDisposed Then Return
+            _greeting.SelectedIndex = If(kind = Greeting.NewYear, 2, If(kind = Greeting.Christmas, 1, 0))
+            _settings.Greeting = kind           ' this window's copy too - its preview and its Save follow
+        End Sub
 
         Private Function GreetingChoice() As String
             If _greeting Is Nothing Then Return ""
