@@ -155,13 +155,13 @@ Namespace Koch3DconnexionKeys
         Private _bubbleTicks As Integer
         Private _bubbleShown As Boolean
 
-        ''' <summary>The greeting the speech bubble is for now: Christmas until 27 December, then New Year, and the mark
+        ''' <summary>The greeting the speech bubble is for now: Christmas until 29 December, then New Year, and the mark
         ''' it gets in GreetingOffered ("Christmas2026", "NewYear2027"); "" outside the season.</summary>
         Private Function OfferKind(ByRef mark As String) As String
             Dim d = Date.Today
             mark = ""
             If Not Greeting.InSeason(d) Then Return ""
-            Dim kind = If(d.Month = 12 AndAlso d.Day <= 27, Greeting.Christmas, Greeting.NewYear)
+            Dim kind = If(Greeting.IsNewYearTime(d), Greeting.NewYear, Greeting.Christmas)
             mark = kind & If(kind = Greeting.NewYear AndAlso d.Month = 12, d.Year + 1, d.Year)
             Return kind
         End Function
@@ -188,13 +188,14 @@ Namespace Koch3DconnexionKeys
                     Return
                 End If
                 MarkOffered(mark)                          ' offered once, whatever the user does with it
-                Dim bubble As New GreetingBubble(kind, Form.ActiveForm)
+                Dim hasEnterprise = False, hasKeyboard = False
+                DxWareProfile.DetectDevices(hasEnterprise, hasKeyboard)
+                Dim bubble As New GreetingBubble(kind, Form.ActiveForm, hasEnterprise)
                 AddHandler bubble.TryIt, Sub()
                                              _settings.Greeting = kind
                                              _settings.Save()
                                              UpdateRunner()
                                              If _applied <> "" Then WriteProfile(_settings, _hidden, _applied, "")
-                                             Greeting.Press(Greeting.KeyFunctions(kind)(11))
                                              _log("Season greeting: '" & kind & "' turned on from the speech bubble")
                                          End Sub
                 bubble.Show()

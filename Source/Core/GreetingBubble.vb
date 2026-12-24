@@ -20,8 +20,13 @@ Namespace Koch3DconnexionKeys
         Private ReadOnly _snow As New List(Of PointF)
         Public Event TryIt()
 
-        Public Sub New(kind As String, near As Form)
+        Private ReadOnly _enterprise As Boolean
+        Private _turnedOn As Boolean
+        Private ReadOnly _notNow As Button        ' after "Try it!": the bubble tells how to play, the user does it
+
+        Public Sub New(kind As String, near As Form, enterprise As Boolean)
             _kind = kind
+            _enterprise = enterprise
             FormBorderStyle = FormBorderStyle.None
             ShowInTaskbar = False
             TopMost = True
@@ -44,12 +49,18 @@ Namespace Koch3DconnexionKeys
                                           .Font = Ui.F(9.5F, FontStyle.Bold), .Size = New Size(Ui.Px(96), Ui.Px(30)),
                                           .Location = New Point(Ui.Px(128), Ui.Px(122)), .Cursor = Cursors.Hand}
             tryIt.FlatAppearance.BorderSize = 0
+            ' "Try it!" turns it on and then shows how to play it - no sound by itself (Henrik 2026-12-24: "det skulle
+            ' folk kunne guides til selv at gøre")
             AddHandler tryIt.Click, Sub()
                                         RaiseEvent TryIt()
-                                        Close()
+                                        _turnedOn = True
+                                        tryIt.Visible = False
+                                        _notNow.Text = "OK"
+                                        Invalidate()
                                     End Sub
-            Dim notNow As New Button With {.Text = "Not now", .FlatStyle = FlatStyle.Flat, .BackColor = Color.White, .ForeColor = Color.FromArgb(&H44, &H44, &H44),
+            _notNow = New Button With {.Text = "Not now", .FlatStyle = FlatStyle.Flat, .BackColor = Color.White, .ForeColor = Color.FromArgb(&H44, &H44, &H44),
                                            .Size = New Size(Ui.Px(84), Ui.Px(30)), .Location = New Point(Ui.Px(232), Ui.Px(122)), .Cursor = Cursors.Hand}
+            Dim notNow = _notNow
             notNow.FlatAppearance.BorderColor = Color.FromArgb(&HBB, &HBB, &HBB)
             AddHandler notNow.Click, Sub() Close()
             Controls.Add(tryIt)
@@ -111,7 +122,13 @@ Namespace Koch3DconnexionKeys
             Dim title = If(_kind = Greeting.NewYear, "Happy New Year!", "Merry Christmas!")
             Dim body = If(_kind = Greeting.NewYear,
                           "Try the New Year greeting on your SpaceMouse: fireworks, champagne and Auld Lang Syne - a sound on every key.",
-                          "Try the Christmas greeting on your SpaceMouse: Santa, his sleigh and a tune on every key.")
+                          "Try the Christmas greeting on your SpaceMouse: Santa, Rudolph and a tune on every key.")
+            If _turnedOn Then
+                title = "Now press a key!"
+                body = If(_enterprise,
+                          "Every key on your SpaceMouse plays a tune - the last key, Sound off, stops it.",
+                          "Press MENU on your SpaceMouse (the left button on a Compact) and pick a slot - each plays a tune. Sound off stops it.")
+            End If
             Using tf = Ui.F(13.0F, FontStyle.Bold), bf = Ui.F(9.0F), red As New SolidBrush(Color.FromArgb(&HC0, &H10, &H18)),
                   dark As New SolidBrush(Color.FromArgb(&H30, &H30, &H30))
                 g.DrawString(title, tf, red, New RectangleF(b.X + Ui.Px(12), b.Y + Ui.Px(8), b.Width - Ui.Px(24), Ui.Px(26)))

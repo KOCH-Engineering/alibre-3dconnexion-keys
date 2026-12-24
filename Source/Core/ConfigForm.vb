@@ -355,7 +355,7 @@ Namespace Koch3DconnexionKeys
                                            .Location = New Point(Ui.Px(22), Ui.Px(626)), .Size = New Size(Ui.Px(720), Ui.Px(18)), .AutoEllipsis = True}
             Controls.Add(profile)
 
-            ' the season greeting (Greeting.vb) - only 1 December to 6 January; picking one plays its last jingle
+            ' the season greeting (Greeting.vb) - only 1 December to 6 January; the keys play the tunes, not this list
             If Greeting.InSeason(Date.Today) Then
                 profile.Width = Ui.Px(430)
                 Dim gl As New Label With {.Text = "Season greeting:", .AutoSize = True, .Location = New Point(Ui.Px(470), Ui.Px(626))}
@@ -365,11 +365,7 @@ Namespace Koch3DconnexionKeys
                 _greeting.SelectedIndex = If(_settings.Greeting = Greeting.Christmas, 1, If(_settings.Greeting = Greeting.NewYear, 2, 0))
                 r2Tip.SetToolTip(_greeting, "A Christmas or New Year greeting on the SpaceMouse until 6 January:" & vbCrLf &
                                             "twelve small pictures on the Enterprise's keys (or eight in the radial menu)," & vbCrLf &
-                                            "each key plays a tune. Off: your own keys are back.")
-                AddHandler _greeting.SelectedIndexChanged, Sub()
-                                                               Dim k = GreetingChoice()
-                                                               If k <> "" Then Greeting.Press(Greeting.KeyFunctions(k)(11))
-                                                           End Sub
+                                            "each key plays a tune, the last one stops it. Christmas turns into New Year on 30 December." & vbCrLf & "Off: your own keys are back.")
                 Controls.Add(_greeting)
             End If
 

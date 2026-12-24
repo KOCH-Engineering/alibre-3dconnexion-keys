@@ -336,7 +336,16 @@ def sparkle(ctx):
     circle(ctx, 12, 12, 1.6, WHITE)
 
 
+def sound_off(ctx):
+    """A speaker with a red cross: the key that stops the music."""
+    poly(ctx, [(3, 9), (8, 9), (14, 3.5), (14, 20.5), (8, 15), (3, 15)], (0.35, 0.38, 0.45))
+    rrect(ctx, 3, 9, 5, 6, 0.8, (0.5, 0.53, 0.6))
+    line(ctx, [(16.5, 8.5), (22, 15.5)], (0.9, 0.1, 0.1), 2.4)
+    line(ctx, [(22, 8.5), (16.5, 15.5)], (0.9, 0.1, 0.1), 2.4)
+
+
 ICONS = {
+    "stop": sound_off,
     "xmas1": santa, "xmas2": sleigh, "xmas3": reindeer, "xmas4": tree, "xmas5": christmas_star, "xmas6": gift,
     "xmas7": snowflake, "xmas8": stocking, "xmas9": holly, "xmas10": ornament, "xmas11": candle, "xmas12": bell,
     "ny1": fireworks, "ny2": clock, "ny3": champagne, "ny4": glasses, "ny5": rocket, "ny6": confetti,

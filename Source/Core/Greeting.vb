@@ -31,29 +31,47 @@ Namespace Koch3DconnexionKeys
             Return Enabled AndAlso (day.Month = 12 OrElse (day.Month = 1 AndAlso day.Day <= 6))
         End Function
 
-        ''' <summary>The greeting to show now: the setting, if it is in season; else "".</summary>
+        ''' <summary>From this day in December the New Year takes over (Henrik 2026-12-24: "dagen før"): the day before New Year's Eve.</summary>
+        Public Const NewYearFrom As Integer = 30
+
+        ''' <summary>The greeting to show now: the setting, if it is in season; else "". Christmas turns into New Year
+        ''' by itself from 30 December.</summary>
         Public Shared Function Active(setting As String) As String
             If String.IsNullOrEmpty(setting) OrElse Not InSeason(Date.Today) Then Return ""
+            If setting = Christmas AndAlso IsNewYearTime(Date.Today) Then Return NewYear
             If setting = Christmas OrElse setting = NewYear Then Return setting
             Return ""
         End Function
 
-        Private Shared ReadOnly XmasNames As String() = {"Ho ho ho!", "Sleigh packed", "Rudolph ready", "Over the trees", "Follow the star", "A gift for you",
-                                                  "Let it snow", "Stockings hung", "Deck the halls", "Tree trimmed", "Silent night", "Merry Christmas!"}
-        Private Shared ReadOnly NyNames As String() = {"Fireworks", "Midnight", "Pop the cork", "Cheers!", "Up we go", "Confetti",
-                                                "Auld lang syne", "Sing along", "Old friends", "With love", "A cup of kindness", "Happy New Year!"}
-        ' the radial menu's eight slots: which of the twelve, clockwise from the top
-        Private Shared ReadOnly XmasRadial As Integer() = {1, 2, 3, 6, 9, 11, 7, 12}
-        Private Shared ReadOnly NyRadial As Integer() = {1, 2, 3, 4, 6, 11, 7, 12}
+        Public Shared Function IsNewYearTime(day As Date) As Boolean
+            Return day.Month = 1 OrElse (day.Month = 12 AndAlso day.Day >= NewYearFrom)
+        End Function
+
+        ' Which sound (and picture) is on which key: the story left to right, top to bottom, and the last key stops the
+        ' music (Henrik 2026-12-24: "en af knapperne til at være sluk lyd ... den sidste"; "Sleigh packed" and
+        ' "Up we go" made room for it). Sounds and pictures are named after Jingle.vb's sounds, "stop" = Sound off.
+        Private Shared ReadOnly XmasOrder As String() = {"xmas1", "xmas3", "xmas4", "xmas5", "xmas6", "xmas7",
+                                                         "xmas8", "xmas9", "xmas10", "xmas11", "xmas12", "stop"}
+        Private Shared ReadOnly NyOrder As String() = {"ny1", "ny2", "ny3", "ny4", "ny6", "ny7",
+                                                       "ny8", "ny9", "ny10", "ny11", "ny12", "stop"}
+        Private Shared ReadOnly Names As New Dictionary(Of String, String) From {
+            {"xmas1", "Ho ho ho!"}, {"xmas3", "Rudolph ready"}, {"xmas4", "Over the trees"}, {"xmas5", "Follow the star"},
+            {"xmas6", "A gift for you"}, {"xmas7", "Let it snow"}, {"xmas8", "Stockings hung"}, {"xmas9", "Deck the halls"},
+            {"xmas10", "Tree trimmed"}, {"xmas11", "Silent night"}, {"xmas12", "Merry Christmas!"},
+            {"ny1", "Fireworks"}, {"ny2", "Midnight"}, {"ny3", "Pop the cork"}, {"ny4", "Cheers!"}, {"ny6", "Confetti"},
+            {"ny7", "Auld lang syne"}, {"ny8", "Sing along"}, {"ny9", "Old friends"}, {"ny10", "With love"},
+            {"ny11", "A cup of kindness"}, {"ny12", "Happy New Year!"}, {"stop", "Sound off"}}
+        ' the radial menu's eight slots: which keys, clockwise from the top - Sound off last
+        Private Shared ReadOnly XmasRadial As Integer() = {1, 2, 3, 5, 8, 10, 11, 12}
+        Private Shared ReadOnly NyRadial As Integer() = {1, 2, 3, 4, 5, 10, 11, 12}
 
         Private Shared Function Abbrev(kind As String) As String
             Return If(kind = NewYear, "ny", "xmas")
         End Function
 
         Private Shared Function Make(kind As String, n As Integer) As KeyFunction
-            Dim names = If(kind = NewYear, NyNames, XmasNames)
-            Dim key = Abbrev(kind) & n
-            Return New KeyFunction With {.Id = IdPrefix & key, .Name = names(n - 1), .Category = "General", .Command = CommandPrefix & key}
+            Dim sound = If(kind = NewYear, NyOrder, XmasOrder)(n - 1)
+            Return New KeyFunction With {.Id = IdPrefix & Abbrev(kind) & "_" & n, .Name = Names(sound), .Category = "General", .Command = CommandPrefix & sound}
         End Function
 
         ''' <summary>The twelve keys of a greeting.</summary>
@@ -70,14 +88,15 @@ Namespace Koch3DconnexionKeys
             Return f IsNot Nothing AndAlso f.Command IsNot Nothing AndAlso f.Command.StartsWith(CommandPrefix, StringComparison.Ordinal)
         End Function
 
-        ''' <summary>A greeting function by its id ("greet_xmas3"), or Nothing.</summary>
+        ''' <summary>A greeting function by its id ("greet_xmas_3"), or Nothing.</summary>
         Public Shared Function Find(id As String) As KeyFunction
             If id Is Nothing OrElse Not id.StartsWith(IdPrefix, StringComparison.Ordinal) Then Return Nothing
-            Dim key = id.Substring(IdPrefix.Length)
-            Dim kind = If(key.StartsWith("ny"), NewYear, Christmas)
+            Dim p = id.Substring(IdPrefix.Length).Split("_"c)
             Dim n As Integer
-            If Not Integer.TryParse(key.Substring(Abbrev(kind).Length), n) OrElse n < 1 OrElse n > 12 Then Return Nothing
-            Return Make(kind, n)
+            If p.Length <> 2 OrElse Not Integer.TryParse(p(1), n) OrElse n < 1 OrElse n > 12 Then Return Nothing
+            If p(0) = "ny" Then Return Make(NewYear, n)
+            If p(0) = "xmas" Then Return Make(Christmas, n)
+            Return Nothing
         End Function
 
         ''' <summary>The ids of the greeting's functions on keys and radial menu (they need invisible keys).</summary>
@@ -101,15 +120,20 @@ Namespace Koch3DconnexionKeys
             End Try
         End Function
 
-        ''' <summary>A greeting key was pressed: its jingle.</summary>
+        ''' <summary>A greeting key was pressed: its tune - or, on the last key, the music stops.</summary>
         Public Shared Sub Press(f As KeyFunction)
-            Jingle.Play(f.Command.Substring(CommandPrefix.Length))
+            Dim sound = f.Command.Substring(CommandPrefix.Length)
+            If sound = "stop" Then
+                Jingle.StopPlaying()
+            Else
+                Jingle.Play(sound)
+            End If
         End Sub
 
         ''' <summary>Makes the greeting's sounds in the background, so the first press plays at once.</summary>
         Public Shared Sub Prepare(kind As String)
             If kind = "" Then Return
-            Dim ks = KeyFunctions(kind).Select(Function(f) f.Command.Substring(CommandPrefix.Length)).ToList()
+            Dim ks = KeyFunctions(kind).Select(Function(f) f.Command.Substring(CommandPrefix.Length)).Where(Function(k) k <> "stop").ToList()
             Threading.Tasks.Task.Run(Sub()
                                          For Each k In ks
                                              Try

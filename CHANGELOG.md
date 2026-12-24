@@ -1,7 +1,8 @@
 # Changelog
 
 ## 0.16.0 – 2026-12-24
-- Season greeting (until 6 January): Settings → *Season greeting* → Christmas or New Year. On a SpaceMouse Enterprise the twelve keys tell a little picture story, and each key plays a tune; without an Enterprise the radial menu shows it with eight slots. Off: your own keys are back. The greeting turns itself off after 6 January. A small speech bubble offers it once, a little after Alibre has started.
+- Season greeting (until 6 January): Settings → *Season greeting* → Christmas or New Year. On a SpaceMouse Enterprise the twelve keys tell a little picture story and each key plays a tune; the last key, *Sound off*, stops it. Without an Enterprise the radial menu shows it with eight slots. Christmas turns into New Year by itself on 30 December, and the greeting turns itself off after 6 January. Off: your own keys are back.
+- A small speech bubble offers the greeting once, a little after Alibre has started.
 
 ## 0.15.4 – 2026-12-23
 - Report a problem: a report that cannot be sent right away is kept and sent by itself the next time Alibre Design starts – no e-mail program needed. The add-on's log notes each step of sending.

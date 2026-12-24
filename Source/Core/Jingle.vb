@@ -37,6 +37,16 @@ Namespace Koch3DconnexionKeys
                                      End Sub)
         End Sub
 
+        ''' <summary>Stops the tune that is playing (the greeting's "Sound off" key).</summary>
+        Public Shared Sub StopPlaying()
+            Try
+                SyncLock _cache
+                    _player?.Stop()
+                End SyncLock
+            Catch
+            End Try
+        End Sub
+
         ''' <summary>The WAV bytes for a greeting key (made once, then kept).</summary>
         Public Shared Function Wave(id As String) As Byte()
             SyncLock _cache
