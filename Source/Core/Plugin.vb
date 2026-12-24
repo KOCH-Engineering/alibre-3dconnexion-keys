@@ -150,6 +150,50 @@ Namespace Koch3DconnexionKeys
         Private _sketchMissingLogged As Boolean
         Private _prewarmed As Boolean
 
+        ' ---------------------------------------------------------------- season greeting invitation (GreetingBubble.vb)
+
+        Private _bubbleTicks As Integer
+        Private _bubbleShown As Boolean
+
+        ''' <summary>The greeting the speech bubble offers now: Christmas until 27 December, then New Year; "" when none.</summary>
+        Private Function OfferNow() As String
+            Dim d = Date.Today
+            If Not Greeting.InSeason(d) OrElse Greeting.Active(_settings.Greeting) <> "" Then Return ""
+            Dim kind = If(d.Month = 12 AndAlso d.Day <= 27, Greeting.Christmas, Greeting.NewYear)
+            Dim mark = kind & If(kind = Greeting.NewYear AndAlso d.Month = 12, d.Year + 1, d.Year)
+            If (If(_settings.GreetingOffered, "")).Split(","c).Contains(mark) Then Return ""
+            Return kind
+        End Function
+
+        ''' <summary>Every tick: about 20 s after a design window is in front, once per greeting.</summary>
+        Private Sub MaybeOfferGreeting(ctx As String)
+            If _bubbleShown OrElse ctx = "" Then Return
+            _bubbleTicks += 1
+            If _bubbleTicks < 40 Then Return              ' 40 ticks of 0.5 s
+            _bubbleShown = True
+            Dim kind = OfferNow()
+            If kind = "" Then Return
+            Try
+                Dim d = Date.Today
+                Dim mark = kind & If(kind = Greeting.NewYear AndAlso d.Month = 12, d.Year + 1, d.Year)
+                _settings.GreetingOffered = String.Join(",", (If(_settings.GreetingOffered, "")).Split({","c}, StringSplitOptions.RemoveEmptyEntries).Concat({mark}))
+                _settings.Save()                          ' offered once, whatever the user does with it
+                Dim bubble As New GreetingBubble(kind, Form.ActiveForm)
+                AddHandler bubble.TryIt, Sub()
+                                             _settings.Greeting = kind
+                                             _settings.Save()
+                                             UpdateRunner()
+                                             If _applied <> "" Then WriteProfile(_settings, _hidden, _applied, "")
+                                             Greeting.Press(Greeting.KeyFunctions(kind)(11))
+                                             _log("Season greeting: '" & kind & "' turned on from the speech bubble")
+                                         End Sub
+                bubble.Show()
+                _log("Season greeting: speech bubble shown (" & kind & ")")
+            Catch ex As Exception
+                _log("Season greeting bubble failed: " & ex.Message)
+            End Try
+        End Sub
+
         Private Sub OnTick(sender As Object, e As EventArgs)
             ReloadIfCoreChanged()
             If _reloading Then Return
@@ -160,6 +204,7 @@ Namespace Koch3DconnexionKeys
                 ctx = _getContext()
             Catch
             End Try
+            MaybeOfferGreeting(ctx)
             ' read Alibre's command list in the background ~5 s after the first design window, so the dialog opens fast
             If Not _prewarmed AndAlso ctx <> "" Then
                 _designTicks += 1

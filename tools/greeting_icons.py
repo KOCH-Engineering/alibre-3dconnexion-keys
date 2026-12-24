@@ -368,4 +368,7 @@ if __name__ == "__main__":
     os.makedirs(out, exist_ok=True)
     for n in ICONS:
         draw(n, 24 * scale).write_to_png(os.path.join(out, f"greeting-{n}.png"))
+    if scale == 1:      # the invitation's big pictures (GreetingBubble.vb)
+        draw("xmas1", 96).write_to_png(os.path.join(out, "greeting-big-xmas.png"))
+        draw("ny1", 96).write_to_png(os.path.join(out, "greeting-big-ny.png"))
     print(len(ICONS), "icons")

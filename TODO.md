@@ -44,6 +44,7 @@ The rule for everything: **the add-on does what the user would do with the mouse
   zip) and the last lines of requests.log, also as a download. Only reads data/ - changes nothing. Not linked from anywhere, not indexed.
 
 ## Season greeting 2026/27 - take it out again (Henrik 2026-12-24)
-- The first regular version after 6 January 2027 removes it completely: Greeting.vb, Jingle.vb, Source/Core/images/greeting-*.png,
+- The first regular version after 6 January 2027 removes it completely: Greeting.vb, Jingle.vb, GreetingBubble.vb (and its part of
+  Plugin.vb: MaybeOfferGreeting, OfferNow), Source/Core/images/greeting-*.png, the GreetingOffered setting,
   the Greeting setting (Model.vb), the combo in ConfigForm, the lines in Plugin.WriteProfile / UpdateRunner, Icons.LcdPng,
   CommandRunner (HookProc and Run), tools/greeting_*.py. A saved <Greeting> in settings.xml is then simply ignored.

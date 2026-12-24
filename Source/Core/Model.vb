@@ -109,6 +109,8 @@ Namespace Koch3DconnexionKeys
         Public Property Radial2 As Boolean
         ''' <summary>The season greeting on the SpaceMouse: "" (off), "Christmas" or "NewYear" - only shown 1 Dec - 6 Jan (Greeting.vb).</summary>
         Public Property Greeting As String = ""
+        ''' <summary>Which season greetings were offered with the speech bubble, e.g. "Christmas2026,NewYear2027" (GreetingBubble.vb).</summary>
+        Public Property GreetingOffered As String = ""
         ''' <summary>A click sound when a key is pressed; off by default (Henrik 2026-12-19).</summary>
         Public Property ClickSound As Boolean
         ''' <summary>A small use count on each key in the preview (Henrik 2026-12-19).</summary>
@@ -221,6 +223,7 @@ Namespace Koch3DconnexionKeys
                 New XElement("Radial2", Radial2),
                 New XElement("ClickSound", ClickSound),
                 New XElement("Greeting", If(Greeting, "")),
+                New XElement("GreetingOffered", If(GreetingOffered, "")),
                 New XElement("ShowUseCount", ShowUseCount),
                 New XElement("Seeded", String.Join(",", Seeded)))
             For Each c In Contexts.All
@@ -291,6 +294,8 @@ Namespace Koch3DconnexionKeys
             If suc IsNot Nothing Then s.ShowUseCount = String.Equals(suc.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase)
             Dim gr = root.Element("Greeting")
             If gr IsNot Nothing Then s.Greeting = gr.Value.Trim()
+            Dim go = root.Element("GreetingOffered")
+            If go IsNot Nothing Then s.GreetingOffered = go.Value.Trim()
             Dim cs = root.Element("ClickSound")
             If cs IsNot Nothing Then s.ClickSound = String.Equals(cs.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase)
             Dim r2 = root.Element("Radial2")
