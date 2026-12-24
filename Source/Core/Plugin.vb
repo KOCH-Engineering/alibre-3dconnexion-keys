@@ -360,6 +360,8 @@ Namespace Koch3DconnexionKeys
             _hidden = _settings.HiddenKeys()
             _runner.SetMap(_settings, _hidden)
             KeySound.Enabled = _settings.ClickSound
+            Greeting.Prepare(Greeting.Active(_settings.Greeting))
+            Jingle.Log = _log
             If _hidden.Count > 0 Then _log(_hidden.Count & " functions are run by the add-on")
         End Sub
 
@@ -437,6 +439,25 @@ Namespace Koch3DconnexionKeys
                         radials(k2) = r2
                     End If
                 Next
+                ' the season greeting (Greeting.vb): on the Enterprise's twelve keys, or - without an Enterprise - in the
+                ' radial menu; the same in every mode
+                Dim greet = Greeting.Active(s.Greeting)
+                If greet <> "" Then
+                    Dim hasEnterprise = False, hasKeyboard = False
+                    DxWareProfile.DetectDevices(hasEnterprise, hasKeyboard)
+                    If hasEnterprise Then
+                        Dim gk = Greeting.KeyFunctions(greet)
+                        For i = 0 To Contexts.KeyCount - 1
+                            fs(i) = Effective(gk(i), hidden)
+                        Next
+                    Else
+                        Dim gr = Greeting.RadialFunctions(greet).Select(Function(f) Effective(f, hidden)).ToArray()
+                        For Each k In radials.Keys.ToList()
+                            radials(k) = gr
+                        Next
+                    End If
+                    note &= " with the " & greet & " greeting on the " & If(hasEnterprise, "keys", "radial menu")
+                End If
                 DxWareProfile.LastRemoved.Clear()
                 Dim file = DxWareProfile.Write(fs, kb, radials, ctx, AddressOf Icons.LcdPng)
                 _log("Applied " & ctx & " layout" & note & " to " & file)

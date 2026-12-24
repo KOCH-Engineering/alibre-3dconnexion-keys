@@ -121,8 +121,12 @@ Namespace Koch3DconnexionKeys
                             If isDown Then
                                 If Not _down.Contains(k.vkCode) AndAlso f IsNot Nothing Then
                                     _down.Add(k.vkCode)
-                                    KeySound.Play()
                                     Dim fn = f
+                                    If Greeting.IsGreeting(fn) Then              ' the season greeting: its jingle, nothing else
+                                        Greeting.Press(fn)
+                                        Return New IntPtr(1)
+                                    End If
+                                    KeySound.Play()
                                     _invoker.BeginInvoke(New MethodInvoker(Sub() Pressed(fn)))
                                     _invoker.BeginInvoke(New MethodInvoker(Sub() RunInLastWindow(fn)))
                                 End If
@@ -267,6 +271,10 @@ Namespace Koch3DconnexionKeys
         End Function
 
         Private Sub Run(f As KeyFunction, form As Form)
+            If Greeting.IsGreeting(f) Then          ' the season greeting: its jingle
+                Greeting.Press(f)
+                Return
+            End If
             Try
                 Dim item As Object = Nothing
                 Dim candidates As New List(Of Form) From {form}

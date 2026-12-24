@@ -70,6 +70,10 @@ Namespace Koch3DconnexionKeys
 
         ''' <summary>24x24 PNG bytes for the 3DxWare profile.</summary>
         Public Function LcdPng(f As KeyFunction) As Byte()
+            If Greeting.IsGreeting(f) Then
+                Dim g = Greeting.Png(f)
+                If g IsNot Nothing Then Return g
+            End If
             Using bmp = Render(f, LcdSize), ms As New MemoryStream()
                 bmp.Save(ms, ImageFormat.Png)
                 Return ms.ToArray()

@@ -107,6 +107,8 @@ Namespace Koch3DconnexionKeys
         ' Radial menu with 8 slots (default) or 4 bigger ones (easier to hit by tilting the cap)
         ''' <summary>Radial menu 2 on the right button (Compact / Wireless); off by default - that button is Fit.</summary>
         Public Property Radial2 As Boolean
+        ''' <summary>The season greeting on the SpaceMouse: "" (off), "Christmas" or "NewYear" - only shown 1 Dec - 6 Jan (Greeting.vb).</summary>
+        Public Property Greeting As String = ""
         ''' <summary>A click sound when a key is pressed; off by default (Henrik 2026-12-19).</summary>
         Public Property ClickSound As Boolean
         ''' <summary>A small use count on each key in the preview (Henrik 2026-12-19).</summary>
@@ -146,6 +148,7 @@ Namespace Koch3DconnexionKeys
 
         Public Function Find(id As String) As KeyFunction
             If String.IsNullOrEmpty(id) Then Return Nothing
+            If id.StartsWith("greet_", StringComparison.Ordinal) Then Return Koch3DconnexionKeys.Greeting.Find(id)
             Return Functions.FirstOrDefault(Function(f) f.Id = id)
         End Function
 
@@ -168,6 +171,9 @@ Namespace Koch3DconnexionKeys
                       .Select(Function(id) Find(id)).Where(Function(f) f IsNot Nothing) _
                       .OrderBy(Function(f) If(String.IsNullOrWhiteSpace(f.Shortcut), 0, 1)).ThenBy(Function(f) f.Id, StringComparer.Ordinal) _
                       .Select(Function(f) f.Id).ToList()
+            ' the season greeting's keys first - they are on the keys while it is on (Greeting.vb)
+            Dim g = Koch3DconnexionKeys.Greeting.Active(Greeting)
+            If g <> "" Then ids.InsertRange(0, Koch3DconnexionKeys.Greeting.Ids(g))
             Dim map As New Dictionary(Of String, String)
             For k = 0 To Math.Min(ids.Count, mods.Length * 12) - 1
                 map(ids(k)) = mods(k \ 12) & "F" & (13 + k Mod 12)
@@ -214,6 +220,7 @@ Namespace Koch3DconnexionKeys
                 New XElement("RadialSize", RadialSize),
                 New XElement("Radial2", Radial2),
                 New XElement("ClickSound", ClickSound),
+                New XElement("Greeting", If(Greeting, "")),
                 New XElement("ShowUseCount", ShowUseCount),
                 New XElement("Seeded", String.Join(",", Seeded)))
             For Each c In Contexts.All
@@ -282,6 +289,8 @@ Namespace Koch3DconnexionKeys
             End If
             Dim suc = root.Element("ShowUseCount")
             If suc IsNot Nothing Then s.ShowUseCount = String.Equals(suc.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase)
+            Dim gr = root.Element("Greeting")
+            If gr IsNot Nothing Then s.Greeting = gr.Value.Trim()
             Dim cs = root.Element("ClickSound")
             If cs IsNot Nothing Then s.ClickSound = String.Equals(cs.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase)
             Dim r2 = root.Element("Radial2")

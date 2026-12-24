@@ -355,6 +355,24 @@ Namespace Koch3DconnexionKeys
                                            .Location = New Point(Ui.Px(22), Ui.Px(626)), .Size = New Size(Ui.Px(720), Ui.Px(18)), .AutoEllipsis = True}
             Controls.Add(profile)
 
+            ' the season greeting (Greeting.vb) - only 1 December to 6 January; picking one plays its last jingle
+            If Greeting.InSeason(Date.Today) Then
+                profile.Width = Ui.Px(430)
+                Dim gl As New Label With {.Text = "Season greeting:", .AutoSize = True, .Location = New Point(Ui.Px(470), Ui.Px(626))}
+                Controls.Add(gl)
+                _greeting = New ComboBox With {.DropDownStyle = ComboBoxStyle.DropDownList, .Location = New Point(Ui.Px(580), Ui.Px(622)), .Width = Ui.Px(160)}
+                _greeting.Items.AddRange({"Off", "Christmas", "New Year"})
+                _greeting.SelectedIndex = If(_settings.Greeting = Greeting.Christmas, 1, If(_settings.Greeting = Greeting.NewYear, 2, 0))
+                r2Tip.SetToolTip(_greeting, "A Christmas or New Year greeting on the SpaceMouse until 6 January:" & vbCrLf &
+                                            "twelve small pictures on the Enterprise's keys (or eight in the radial menu)," & vbCrLf &
+                                            "each key plays a tune. Off: your own keys are back.")
+                AddHandler _greeting.SelectedIndexChanged, Sub()
+                                                               Dim k = GreetingChoice()
+                                                               If k <> "" Then Greeting.Press(Greeting.KeyFunctions(k)(11))
+                                                           End Sub
+                Controls.Add(_greeting)
+            End If
+
             ' bottom buttons
             Dim sep As New Label With {.BorderStyle = BorderStyle.Fixed3D, .Location = New Point(Ui.Px(20), Ui.Px(652)), .Size = New Size(Ui.Px(720), Ui.Px(2))}
             Controls.Add(sep)
@@ -1213,9 +1231,21 @@ Namespace Koch3DconnexionKeys
             End Using
         End Sub
 
+        Private _greeting As ComboBox
+
+        Private Function GreetingChoice() As String
+            If _greeting Is Nothing Then Return ""
+            Select Case _greeting.SelectedIndex
+                Case 1 : Return Greeting.Christmas
+                Case 2 : Return Greeting.NewYear
+            End Select
+            Return ""
+        End Function
+
         Private Sub OnSave(sender As Object, e As EventArgs)
             _settings.AutoSwitch = _auto.Checked
             _settings.ClickSound = _click.Checked
+            If _greeting IsNot Nothing Then _settings.Greeting = GreetingChoice()
             ' warn about functions without a shortcut
             Dim missing As New List(Of String)
             For Each c In Contexts.AllLayoutKeys()
