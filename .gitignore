@@ -11,3 +11,4 @@ test/
 dlg_screen.png
 picker.png
 *.exe
+__pycache__/
