@@ -22,9 +22,13 @@ Namespace Koch3DconnexionKeys
         Private Const IdPrefix As String = "greet_"
         Private Const CommandPrefix As String = "greeting:"
 
+        ''' <summary>One switch for the whole greeting: False = gone everywhere (no setting, no keys, no sounds) -
+        ''' to pause it in a version without taking the code out.</summary>
+        Public Const Enabled As Boolean = True
+
         ''' <summary>1 December - 6 January.</summary>
         Public Shared Function InSeason(day As Date) As Boolean
-            Return day.Month = 12 OrElse (day.Month = 1 AndAlso day.Day <= 6)
+            Return Enabled AndAlso (day.Month = 12 OrElse (day.Month = 1 AndAlso day.Day <= 6))
         End Function
 
         ''' <summary>The greeting to show now: the setting, if it is in season; else "".</summary>
