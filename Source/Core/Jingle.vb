@@ -58,37 +58,40 @@ Namespace Koch3DconnexionKeys
 
         Private Shared Function Make(id As String) As Double()
             Select Case id
-                ' --- Christmas, top row: the greeting, Jingle Bells in pieces with sleigh bells
+                ' --- Christmas, top row: Jingle Bells in pieces - pressed 1 to 6 it plays the chorus; each its own sound
                 Case "xmas1" : Return Mix(Tune("B4 B4 B4:2", 200), Sleigh(1.6))
-                Case "xmas2" : Return Mix(Tune("B4 B4 B4:2", 200), Sleigh(1.6))
-                Case "xmas3" : Return Mix(Tune("B4 D5 G4:1.5 A4:0.5 B4:4", 200), Sleigh(2.6))
-                Case "xmas4" : Return Mix(Tune("C5 C5 C5:1.5 C5:0.5 C5 B4 B4 B4:0.5 B4:0.5", 200), Sleigh(2.6))
-                Case "xmas5" : Return Mix(Tune("B4 A4 A4 B4 A4:2 D5:2", 200), Sleigh(2.6))
-                Case "xmas6" : Return Mix(Tune(JbChorus1 & " | " & JbChorus2, 200), Sleigh(9.8))
-                ' --- Christmas, bottom row: one tune each
-                Case "xmas7" : Return Tune("D4 B4 A4 G4 D4:3 | D4 B4 A4 G4 E4:3 | E4 C5 B4 A4 F#4:3 | D5 D5 C5 A4 B4:3", 170)   ' Dashing through the snow
+                Case "xmas2" : Return Mix(Tune("B4 B4 B4:2", 200, Inst.Marimba), Sleigh(1.6))
+                Case "xmas3" : Return Mix(Tune("B4 D5 G4:1.5 A4:0.5 B4:4", 200, Inst.Brass, 0.4), OomPah("G G", 200))
+                Case "xmas4" : Return Tune("C5 C5 C5:1.5 C5:0.5 C5 B4 B4 B4:0.5 B4:0.5", 200, Inst.Pluck)
+                Case "xmas5" : Return Mix(Tune("B4 A4 A4 B4 A4:2 D5:2", 200, Inst.Flute, 0.5), Sleigh(2.6))
+                Case "xmas6" : Return Mix(Tune(JbChorus1 & " | " & JbChorus2, 200, Inst.Brass, 0.38), OomPah("G G G G C G D G", 200), Sleigh(9.8))
+                ' --- Christmas, bottom row: one tune each, each on its own instrument
+                Case "xmas7" : Return Mix(Tune("D4 B4 A4 G4 D4:3 | D4 B4 A4 G4 E4:3 | E4 C5 B4 A4 F#4:3 | D5 D5 C5 A4 B4:3", 170, Inst.Banjo, 0.6),
+                                          OomPah("G G C D", 170))                                                                     ' Dashing through the snow
                 Case "xmas8" : Return Tune("D4 | G4 G4:0.5 A4:0.5 G4:0.5 F#4:0.5 E4 E4 | E4 A4 A4:0.5 B4:0.5 A4:0.5 G4:0.5 F#4 D4 | " &
-                                           "D4 B4 B4:0.5 C5:0.5 B4:0.5 A4:0.5 G4 E4 | D4:0.5 D4:0.5 E4 A4 F#4 G4:2", 160)    ' We Wish You a Merry Christmas
-                Case "xmas9" : Return Tune("D5:1.5 C5:0.5 B4 A4 G4 A4 B4 G4 | A4:0.5 B4:0.5 C5:0.5 A4:0.5 B4:1.5 A4:0.5 G4 F#4 G4:2", 150)   ' Deck the Halls
-                Case "xmas10" : Return Tune("D4 | G4:0.75 G4:0.25 G4:1.5 A4:0.5 | B4:0.75 B4:0.25 B4:1.5 B4:0.5 | A4:0.5 B4:0.5 C5 F#4 A4 G4:2", 120)   ' O Christmas Tree
-                Case "xmas11" : Return Tune("G4:1.5 A4:0.5 G4 E4:3 | G4:1.5 A4:0.5 G4 E4:3 | D5:2 D5 B4:3 | C5:2 C5 G4:3", 140)   ' Silent Night
-                Case "xmas12" : Return Mix(Tune(JbChorus1 & " | " & JbChorus2, 220), Sleigh(9.0), Bells(0.0))   ' all of it, with a bell to start
+                                           "D4 B4 B4:0.5 C5:0.5 B4:0.5 A4:0.5 G4 E4 | D4:0.5 D4:0.5 E4 A4 F#4 G4:2", 160, Inst.Marimba, 0.7)   ' We Wish You a Merry Christmas
+                Case "xmas9" : Return Tune("D5:1.5 C5:0.5 B4 A4 G4 A4 B4 G4 | A4:0.5 B4:0.5 C5:0.5 A4:0.5 B4:1.5 A4:0.5 G4 F#4 G4:2", 150, Inst.Pluck)   ' Deck the Halls
+                Case "xmas10" : Return Tune("D4 | G4:0.75 G4:0.25 G4:1.5 A4:0.5 | B4:0.75 B4:0.25 B4:1.5 B4:0.5 | A4:0.5 B4:0.5 C5 F#4 A4 G4:2", 110, Inst.Flute)   ' O Christmas Tree
+                Case "xmas11" : Return Tune("G4:1.5 A4:0.5 G4 E4:3 | G4:1.5 A4:0.5 G4 E4:3 | D5:2 D5 B4:3 | C5:2 C5 G4:3", 120, Inst.Organ, 0.45)   ' Silent Night
+                Case "xmas12" : Return Mix(Tune(JbChorus1 & " | " & JbChorus2, 220, Inst.Box), OomPah("G G G G C G D G", 220), Sleigh(9.0), Bells(0.0))   ' all of it
                 ' --- New Year, top row: the greeting with effects
                 Case "ny1" : Return Fireworks(3)
                 Case "ny2" : Return Clock(12)
                 Case "ny3" : Return Champagne()
                 Case "ny4" : Return Glasses()
-                Case "ny5" : Return Mix(Tune("G4:0.5 C5:0.5 E5:0.5 G5:1.5 E5:0.5 G5:3", 150), Fireworks(1, 1.6))   ' fanfare
+                Case "ny5" : Return Mix(Tune("G4:0.5 C5:0.5 E5:0.5 G5:1.5 E5:0.5 G5:3", 150, Inst.Brass, 0.45), Fireworks(1, 1.6))   ' fanfare
                 Case "ny6" : Return Countdown()
-                ' --- New Year, bottom row: Auld Lang Syne in pieces (in G)
-                Case "ny7" : Return Tune("D4 | G4:1.5 G4:0.5 G4 B4 | A4:1.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:1.5 G4:0.5 B4 D5 | E5:3", 100)
-                Case "ny8" : Return Tune("E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:1.5 E4:0.5 E4 D4 | G4:3", 100)
-                Case "ny9" : Return Tune("E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 E5 | D5:1.5 B4:0.5 B4 D5 | E5:3", 100)
+                ' --- New Year, bottom row: Auld Lang Syne (in G), each line on its own instrument
+                Case "ny7" : Return Tune("D4 | G4:1.5 G4:0.5 G4 B4 | A4:1.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:1.5 G4:0.5 B4 D5 | E5:3", 100, Inst.Flute)
+                Case "ny8" : Return Tune("E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:1.5 E4:0.5 E4 D4 | G4:3", 100, Inst.Organ, 0.45)
+                Case "ny9" : Return Tune("E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 E5 | D5:1.5 B4:0.5 B4 D5 | E5:3", 100, Inst.Pluck)
                 Case "ny10" : Return Tune("E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:1.5 E4:0.5 E4 D4 | G4:3", 100)
-                Case "ny11" : Return Tune("D4 | G4:1.5 G4:0.5 G4 B4 | A4:1.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:1.5 G4:0.5 B4 D5 | E5:3 | " &
-                                          "E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:1.5 E4:0.5 E4 D4 | G4:3", 105)   ' the verse
+                Case "ny11" : Return Mix(Tune("D4 | G4:1.5 G4:0.5 G4 B4 | A4:1.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:1.5 G4:0.5 B4 D5 | E5:3 | " &
+                                              "E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:1.5 E4:0.5 E4 D4 | G4:3", 105, Inst.Organ, 0.35),
+                                         Tune("D4 | G4:1.5 G4:0.5 G4 B4 | A4:1.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:1.5 G4:0.5 B4 D5 | E5:3 | " &
+                                              "E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:1.5 E4:0.5 E4 D4 | G4:3", 105, Inst.Flute, 0.35))   ' the verse
                 Case "ny12" : Return Mix(Tune("E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 E5 | D5:1.5 B4:0.5 B4 D5 | E5:3 | " &
-                                              "E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:1.5 E4:0.5 E4 D4 | G4:3", 105),
+                                              "E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:1.5 E4:0.5 E4 D4 | G4:3", 105, Inst.Brass, 0.4),
                                          Fireworks(2, 17.5))   ' the chorus, fireworks at the end
             End Select
             Return Nothing
@@ -96,8 +99,24 @@ Namespace Koch3DconnexionKeys
 
         ' ---------------------------------------------------------------- the music box
 
+        ''' <summary>An oom-pah bass under a tune: per bar of four beats root - fifth - root - fifth (chords like "G C D G").</summary>
+        Private Shared Function OomPah(chords As String, bpm As Double) As Double()
+            Dim beat = 60.0 / bpm
+            Dim bars = chords.Split({" "c}, StringSplitOptions.RemoveEmptyEntries)
+            Dim s(CInt((0.05 + bars.Length * 4 * beat + 1.5) * Rate) - 1) As Double
+            For b = 0 To bars.Length - 1
+                Dim root = Freq(bars(b) & "2")
+                If root < 90 Then root *= 2
+                For i = 0 To 3
+                    Dim f = If(i Mod 2 = 0, root, root * 1.5)
+                    Note(s, Inst.Bass, 0.05 + (b * 4 + i) * beat, f, beat * 0.8, If(i Mod 2 = 0, 0.42, 0.3))
+                Next
+            Next
+            Return s
+        End Function
+
         ''' <summary>"B4 B4 B4:2 | …" - note[octave][:beats], beats default 1, "R" a rest, "|" only for reading.</summary>
-        Private Shared Function Tune(notes As String, bpm As Double) As Double()
+        Private Shared Function Tune(notes As String, bpm As Double, Optional inst As Inst = Inst.Box, Optional level As Double = 0.55) As Double()
             Dim beat = 60.0 / bpm
             Dim events As New List(Of Tuple(Of Double, Double, Double))     ' start, frequency, length
             Dim t = 0.05
@@ -110,7 +129,7 @@ Namespace Koch3DconnexionKeys
             Next
             Dim s(CInt((t + 1.6) * Rate) - 1) As Double
             For Each e In events
-                Bell(s, e.Item1, e.Item2, Math.Max(e.Item3, 0.25), 0.55)
+                Note(s, inst, e.Item1, e.Item2, Math.Max(e.Item3, 0.12), level)
             Next
             Return s
         End Function
@@ -142,6 +161,91 @@ Namespace Koch3DconnexionKeys
                 Dim attack = Math.Min(1.0, t / 0.004)
                 Dim release = If(t > length + 0.9, Math.Max(0, 1 - (t - length - 0.9) / 0.3), 1.0)
                 s(k) += level * attack * release * v
+            Next
+        End Sub
+
+        ' ---------------------------------------------------------------- instruments (so the tunes don't all sound alike)
+
+        Private Enum Inst
+            Box         ' music box / glockenspiel
+            Flute       ' soft, breathy, a little vibrato
+            Organ       ' warm and held - Silent Night
+            Pluck       ' harpsichord (plucked string)
+            Banjo       ' brighter pluck, short
+            Marimba     ' wooden mallet
+            Brass       ' bright and bold, with a swell
+            Bass        ' low plucked bass for the oom-pah
+        End Enum
+
+        Private Shared Sub Note(s As Double(), inst As Inst, at As Double, f As Double, length As Double, level As Double)
+            Select Case inst
+                Case Inst.Box : Bell(s, at, f, length, level)
+                Case Inst.Pluck : PluckString(s, at, f, length, level, 0.996, 0.5)
+                Case Inst.Banjo : PluckString(s, at, f, length * 0.7, level, 0.99, 0.15)
+                Case Inst.Bass : PluckString(s, at, f, length, level * 1.4, 0.997, 0.6)
+                Case Else : Additive(s, inst, at, f, length, level)
+            End Select
+        End Sub
+
+        ''' <summary>Flute, organ, marimba, brass: a few harmonics with their own envelope.</summary>
+        Private Shared Sub Additive(s As Double(), inst As Inst, at As Double, f As Double, length As Double, level As Double)
+            Dim h As Double(), a As Double(), attack As Double, release As Double, decay As Double, vib As Double
+            Select Case inst
+                Case Inst.Flute : h = {1, 2, 3} : a = {1, 0.25, 0.08} : attack = 0.05 : release = 0.15 : decay = 0 : vib = 0.006
+                Case Inst.Organ : h = {1, 2, 3, 4, 6} : a = {1, 0.6, 0.35, 0.25, 0.12} : attack = 0.06 : release = 0.25 : decay = 0 : vib = 0
+                Case Inst.Marimba : h = {1, 3.9, 9.2} : a = {1, 0.35, 0.08} : attack = 0.003 : release = 0.05 : decay = 0.35 : vib = 0
+                Case Else : h = {1, 2, 3, 4, 5, 6} : a = {1, 0.8, 0.6, 0.45, 0.3, 0.2} : attack = 0.04 : release = 0.08 : decay = 0 : vib = 0.004   ' brass
+            End Select
+            Dim start = CInt(at * Rate)
+            Dim hold = If(decay > 0, length + 0.6, length * 0.92)
+            Dim n = CInt((hold + release) * Rate)
+            Dim rnd As New Random(CInt(f))
+            Dim phase(h.Length - 1) As Double
+            For i = 0 To n - 1
+                Dim k = start + i
+                If k >= s.Length Then Exit For
+                Dim t = i / CDbl(Rate)
+                Dim env = Math.Min(1.0, t / attack)
+                If decay > 0 Then env *= Math.Exp(-t / decay)
+                If t > hold Then env *= Math.Max(0, 1 - (t - hold) / release)
+                Dim fv = f * (1 + vib * Math.Sin(2 * Math.PI * 5.2 * t) * Math.Min(1, t / 0.25))
+                Dim v = 0.0
+                For j = 0 To h.Length - 1
+                    Dim fj = fv * h(j)
+                    If fj > Rate / 2.2 Then Continue For
+                    phase(j) += 2 * Math.PI * fj / Rate
+                    Dim aj = a(j)
+                    If inst = Inst.Brass Then aj *= Math.Min(1.0, 0.35 + t / 0.12)        ' brightens as it swells
+                    v += aj * Math.Sin(phase(j))
+                Next
+                If inst = Inst.Flute Then v += 0.04 * (rnd.NextDouble() * 2 - 1) * Math.Exp(-t / 0.08)   ' breath
+                s(k) += level * 0.55 * env * v
+            Next
+        End Sub
+
+        ''' <summary>A plucked string (Karplus-Strong): harpsichord, banjo, bass.</summary>
+        Private Shared Sub PluckString(s As Double(), at As Double, f As Double, length As Double, level As Double, damping As Double, mellow As Double)
+            Dim period = Math.Max(2, CInt(Math.Round(Rate / f + 0.5)))       ' the averaging with the next sample takes half a sample off
+            Dim buf(period - 1) As Double
+            Dim rnd As New Random(CInt(f * 7))
+            Dim prev = 0.0
+            For i = 0 To period - 1                       ' the pluck: noise, softened by 'mellow' (0 bright - 1 soft)
+                prev = mellow * prev + (1 - mellow) * (rnd.NextDouble() * 2 - 1)
+                buf(i) = prev
+            Next
+            Dim start = CInt(at * Rate)
+            Dim n = CInt((length + 0.9) * Rate)
+            Dim idx = 0
+            For i = 0 To n - 1
+                Dim k = start + i
+                If k >= s.Length Then Exit For
+                Dim nxt = (idx + 1) Mod period
+                Dim v = buf(idx)
+                buf(idx) = damping * 0.5 * (buf(idx) + buf(nxt))
+                Dim t = i / CDbl(Rate)
+                Dim rel = If(t > length + 0.6, Math.Max(0, 1 - (t - length - 0.6) / 0.3), 1.0)
+                s(k) += level * 0.8 * rel * v
+                idx = nxt
             Next
         End Sub
 
