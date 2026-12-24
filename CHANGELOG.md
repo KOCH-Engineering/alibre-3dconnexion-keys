@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.16.0 – 2026-12-24
-- Season greeting (until 6 January): Settings → *Greeting* → Christmas or New Year. On a SpaceMouse Enterprise the twelve keys tell a little picture story and each key plays a tune; *Sound off* stops it and *My keys* brings your own keys back. Without an Enterprise the radial menu shows it with eight slots. Christmas turns into New Year by itself on 30 December, and the greeting turns itself off after 6 January. Off: your own keys are back.
+- Season greeting (until 6 January): Settings → *Greeting* → Christmas or New Year. On a SpaceMouse Enterprise the twelve keys tell a little picture story and each key plays a tune; *Sound off* stops it and *Back to work* brings your own keys back. Without an Enterprise the radial menu shows it with eight slots. Christmas turns into New Year by itself on 30 December, and the greeting turns itself off after 6 January. Off: your own keys are back.
 - A small speech bubble offers the greeting once, a little after Alibre has started.
 
 ## 0.15.4 – 2026-12-23

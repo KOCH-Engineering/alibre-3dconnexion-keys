@@ -61,7 +61,7 @@ Namespace Koch3DconnexionKeys
             {"xmas10", "Tree trimmed"}, {"xmas11", "Silent night"}, {"xmas12", "Merry Christmas!"},
             {"ny1", "Fireworks"}, {"ny2", "Midnight"}, {"ny3", "Pop the cork"}, {"ny4", "Cheers!"}, {"ny6", "Confetti"},
             {"ny7", "Auld lang syne"}, {"ny8", "Sing along"}, {"ny9", "Old friends"}, {"ny10", "With love"},
-            {"ny11", "A cup of kindness"}, {"ny12", "Happy New Year!"}, {"stop", "Sound off"}, {"mykeys", "My keys"}}
+            {"ny11", "A cup of kindness"}, {"ny12", "Happy New Year!"}, {"stop", "Sound off"}, {"mykeys", "Back to work"}}
         ' the radial menu's eight slots: which keys, clockwise from the top - Sound off and My keys last
         Private Shared ReadOnly XmasRadial As Integer() = {1, 2, 4, 7, 9, 10, 11, 12}
         Private Shared ReadOnly NyRadial As Integer() = {1, 2, 3, 4, 9, 10, 11, 12}
