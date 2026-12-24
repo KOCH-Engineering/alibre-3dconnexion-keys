@@ -120,7 +120,7 @@ Namespace Koch3DconnexionKeys
             ' who it is from, signed at the bottom right of the bubble
             Using sf = Ui.F(8.5F, FontStyle.Italic Or FontStyle.Bold), sb As New SolidBrush(Color.FromArgb(&HC4, &H5A, &H0)),
                   fmt As New StringFormat With {.Alignment = StringAlignment.Far}
-                g.DrawString("- KOCH Engineering", sf, sb, New RectangleF(b.X, b.Bottom - Ui.Px(22), b.Width - Ui.Px(14), Ui.Px(18)), fmt)
+                g.DrawString("KOCH Engineering", sf, sb, New RectangleF(b.X, b.Bottom - Ui.Px(22), b.Width - Ui.Px(14), Ui.Px(18)), fmt)
             End Using
             Using small = Ui.F(7.5F), grey As New SolidBrush(Color.FromArgb(&HB8, &HC0, &HD8))
                 g.DrawString("Until 6 January · 3Dconnexion Keys › Settings… › Season greeting", small, grey, Ui.Px(110), Ui.Px(154) - Ui.Px(2))
