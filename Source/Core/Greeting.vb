@@ -122,6 +122,9 @@ Namespace Koch3DconnexionKeys
 
         ''' <summary>Turns the greeting off and writes your own keys back (set by Plugin).</summary>
         Public Shared EndGreeting As Action
+        ''' <summary>Shows the speech bubble again (Settings > "Show greeting"; set by Plugin). The argument is told
+        ''' which greeting "Try it!" turned on, so the open settings window shows it too.</summary>
+        Public Shared ShowBubbleAgain As Action(Of Action(Of String))
         Private Shared _lastQuietStop As DateTime = DateTime.MinValue
 
         ''' <summary>A greeting key was pressed: its tune. The last key, Sound off: stops the tune - and pressed twice
@@ -140,7 +143,7 @@ Namespace Koch3DconnexionKeys
             If (DateTime.Now - _lastQuietStop).TotalSeconds < 8 Then        ' 8 s: in the radial menu it takes opening it again
                 _lastQuietStop = DateTime.MinValue
                 EndGreeting?.Invoke()
-                Toast.Show("Your own keys are back. The greeting can be turned on again in Settings… > Season greeting")
+                Toast.Show("Your own keys are back. The greeting can be turned on again in Settings… > Greeting")
             Else
                 _lastQuietStop = DateTime.Now
                 Toast.Show("Press Sound off again to go back to your own keys")

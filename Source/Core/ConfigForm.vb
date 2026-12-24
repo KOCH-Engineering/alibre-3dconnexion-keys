@@ -358,15 +358,20 @@ Namespace Koch3DconnexionKeys
             ' the season greeting (Greeting.vb) - only 1 December to 6 January; the keys play the tunes, not this list
             If Greeting.InSeason(Date.Today) Then
                 profile.Width = Ui.Px(430)
-                Dim gl As New Label With {.Text = "Season greeting:", .AutoSize = True, .Location = New Point(Ui.Px(470), Ui.Px(626))}
+                Dim gl As New Label With {.Text = "Greeting:", .AutoSize = True, .Location = New Point(Ui.Px(470), Ui.Px(626))}
                 Controls.Add(gl)
-                _greeting = New ComboBox With {.DropDownStyle = ComboBoxStyle.DropDownList, .Location = New Point(Ui.Px(580), Ui.Px(622)), .Width = Ui.Px(160)}
+                _greeting = New ComboBox With {.DropDownStyle = ComboBoxStyle.DropDownList, .Location = New Point(Ui.Px(530), Ui.Px(622)), .Width = Ui.Px(100)}
                 _greeting.Items.AddRange({"Off", "Christmas", "New Year"})
                 _greeting.SelectedIndex = If(_settings.Greeting = Greeting.Christmas, 1, If(_settings.Greeting = Greeting.NewYear, 2, 0))
                 r2Tip.SetToolTip(_greeting, "A Christmas or New Year greeting on the SpaceMouse until 6 January:" & vbCrLf &
                                             "twelve small pictures on the Enterprise's keys (or eight in the radial menu)," & vbCrLf &
                                             "each key plays a tune, the last one stops it. Christmas turns into New Year on 30 December." & vbCrLf & "Off: your own keys are back.")
                 Controls.Add(_greeting)
+                ' the invitation again, for whoever wants it (Henrik 2026-12-24)
+                Dim again As New LinkLabel With {.Text = "Show greeting", .AutoSize = True, .Location = New Point(Ui.Px(638), Ui.Px(626))}
+                r2Tip.SetToolTip(again, "Show the season greeting's speech bubble again")
+                AddHandler again.LinkClicked, Sub() Greeting.ShowBubbleAgain?.Invoke(Sub(k) _greeting.SelectedIndex = If(k = Greeting.NewYear, 2, 1))
+                Controls.Add(again)
             End If
 
             ' bottom buttons

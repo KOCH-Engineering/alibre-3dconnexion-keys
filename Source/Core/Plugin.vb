@@ -171,6 +171,27 @@ Namespace Koch3DconnexionKeys
             _settings.Save()
         End Sub
 
+        ''' <summary>Shows the speech bubble for a greeting (also from Settings > "Bubble").</summary>
+        Private Sub ShowBubble(kind As String, Optional turnedOn As Action(Of String) = Nothing)
+            Try
+                Dim hasEnterprise = False, hasKeyboard = False
+                DxWareProfile.DetectDevices(hasEnterprise, hasKeyboard)
+                Dim bubble As New GreetingBubble(kind, Form.ActiveForm, hasEnterprise)
+                AddHandler bubble.TryIt, Sub()
+                                             _settings.Greeting = kind
+                                             _settings.Save()
+                                             UpdateRunner()
+                                             If _applied <> "" Then WriteProfile(_settings, _hidden, _applied, "")
+                                             _log("Season greeting: '" & kind & "' turned on from the speech bubble")
+                                             turnedOn?.Invoke(kind)
+                                         End Sub
+                bubble.Show()
+                _log("Season greeting: speech bubble shown (" & kind & ")")
+            Catch ex As Exception
+                _log("Season greeting bubble failed: " & ex.Message)
+            End Try
+        End Sub
+
         ''' <summary>Every tick: about 20 s after a design window is in front, once per greeting. Someone who has the
         ''' greeting on already knows it - that counts as offered, so the bubble never comes after they turn it off.</summary>
         Private Sub MaybeOfferGreeting(ctx As String)
@@ -188,18 +209,7 @@ Namespace Koch3DconnexionKeys
                     Return
                 End If
                 MarkOffered(mark)                          ' offered once, whatever the user does with it
-                Dim hasEnterprise = False, hasKeyboard = False
-                DxWareProfile.DetectDevices(hasEnterprise, hasKeyboard)
-                Dim bubble As New GreetingBubble(kind, Form.ActiveForm, hasEnterprise)
-                AddHandler bubble.TryIt, Sub()
-                                             _settings.Greeting = kind
-                                             _settings.Save()
-                                             UpdateRunner()
-                                             If _applied <> "" Then WriteProfile(_settings, _hidden, _applied, "")
-                                             _log("Season greeting: '" & kind & "' turned on from the speech bubble")
-                                         End Sub
-                bubble.Show()
-                _log("Season greeting: speech bubble shown (" & kind & ")")
+                ShowBubble(kind)
             Catch ex As Exception
                 _log("Season greeting bubble failed: " & ex.Message)
             End Try
@@ -417,6 +427,11 @@ Namespace Koch3DconnexionKeys
             _runner.SetMap(_settings, _hidden)
             KeySound.Enabled = _settings.ClickSound
             Greeting.Prepare(Greeting.Active(_settings.Greeting))
+            Greeting.ShowBubbleAgain = Sub(turnedOn)
+                                           Dim m = ""
+                                           Dim k = OfferKind(m)
+                                           If k <> "" Then ShowBubble(k, turnedOn)
+                                       End Sub
             Greeting.EndGreeting = Sub()
                                        _settings.Greeting = ""
                                        _settings.Save()

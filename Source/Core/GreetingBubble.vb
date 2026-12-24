@@ -140,7 +140,7 @@ Namespace Koch3DconnexionKeys
                 g.DrawString("KOCH Engineering", sf, sb, New RectangleF(b.X, b.Bottom - Ui.Px(22), b.Width - Ui.Px(14), Ui.Px(18)), fmt)
             End Using
             Using small = Ui.F(7.5F), grey As New SolidBrush(Color.FromArgb(&HB8, &HC0, &HD8))
-                g.DrawString("Until 6 January · 3Dconnexion Keys › Settings… › Season greeting", small, grey, Ui.Px(110), Ui.Px(154) - Ui.Px(2))
+                g.DrawString("Until 6 January · 3Dconnexion Keys › Settings… › Greeting", small, grey, Ui.Px(110), Ui.Px(154) - Ui.Px(2))
             End Using
         End Sub
 
