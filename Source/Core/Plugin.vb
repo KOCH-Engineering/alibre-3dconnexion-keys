@@ -155,29 +155,39 @@ Namespace Koch3DconnexionKeys
         Private _bubbleTicks As Integer
         Private _bubbleShown As Boolean
 
-        ''' <summary>The greeting the speech bubble offers now: Christmas until 27 December, then New Year; "" when none.</summary>
-        Private Function OfferNow() As String
+        ''' <summary>The greeting the speech bubble is for now: Christmas until 27 December, then New Year, and the mark
+        ''' it gets in GreetingOffered ("Christmas2026", "NewYear2027"); "" outside the season.</summary>
+        Private Function OfferKind(ByRef mark As String) As String
             Dim d = Date.Today
-            If Not Greeting.InSeason(d) OrElse Greeting.Active(_settings.Greeting) <> "" Then Return ""
+            mark = ""
+            If Not Greeting.InSeason(d) Then Return ""
             Dim kind = If(d.Month = 12 AndAlso d.Day <= 27, Greeting.Christmas, Greeting.NewYear)
-            Dim mark = kind & If(kind = Greeting.NewYear AndAlso d.Month = 12, d.Year + 1, d.Year)
-            If (If(_settings.GreetingOffered, "")).Split(","c).Contains(mark) Then Return ""
+            mark = kind & If(kind = Greeting.NewYear AndAlso d.Month = 12, d.Year + 1, d.Year)
             Return kind
         End Function
 
-        ''' <summary>Every tick: about 20 s after a design window is in front, once per greeting.</summary>
+        Private Sub MarkOffered(mark As String)
+            _settings.GreetingOffered = String.Join(",", (If(_settings.GreetingOffered, "")).Split({","c}, StringSplitOptions.RemoveEmptyEntries).Concat({mark}))
+            _settings.Save()
+        End Sub
+
+        ''' <summary>Every tick: about 20 s after a design window is in front, once per greeting. Someone who has the
+        ''' greeting on already knows it - that counts as offered, so the bubble never comes after they turn it off.</summary>
         Private Sub MaybeOfferGreeting(ctx As String)
             If _bubbleShown OrElse ctx = "" Then Return
             _bubbleTicks += 1
             If _bubbleTicks < 40 Then Return              ' 40 ticks of 0.5 s
             _bubbleShown = True
-            Dim kind = OfferNow()
-            If kind = "" Then Return
+            Dim mark = ""
+            Dim kind = OfferKind(mark)
+            If kind = "" OrElse (If(_settings.GreetingOffered, "")).Split(","c).Contains(mark) Then Return
             Try
-                Dim d = Date.Today
-                Dim mark = kind & If(kind = Greeting.NewYear AndAlso d.Month = 12, d.Year + 1, d.Year)
-                _settings.GreetingOffered = String.Join(",", (If(_settings.GreetingOffered, "")).Split({","c}, StringSplitOptions.RemoveEmptyEntries).Concat({mark}))
-                _settings.Save()                          ' offered once, whatever the user does with it
+                If Greeting.Active(_settings.Greeting) <> "" Then
+                    MarkOffered(mark)
+                    _log("Season greeting: no speech bubble - the " & _settings.Greeting & " greeting is on already")
+                    Return
+                End If
+                MarkOffered(mark)                          ' offered once, whatever the user does with it
                 Dim bubble As New GreetingBubble(kind, Form.ActiveForm)
                 AddHandler bubble.TryIt, Sub()
                                              _settings.Greeting = kind
